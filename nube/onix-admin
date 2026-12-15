@@ -1,0 +1,266 @@
+#!/bin/bash
+# Lo único que el usuario de Ónix (ubuntu) puede hacer como administrador en la nube. Lo instala
+# nube/seguridad_paso1.sh en /usr/local/sbin/onix-admin (dueño root) y /etc/sudoers.d/onix-admin deja que ubuntu lo
+# corra con «sudo -n». Cada acción es fija: no recibe rutas ni comandos de quien lo llama, así que no sirve para
+# volverse administrador de todo.
+#
+#   onix-admin reiniciar <servicio>   onix, onix-chrome, onix-walkie, onix-nube, onix-sincro, onix-pantalla,
+#                                     onix-escritorio, onix-vnc, onix-novnc
+#   onix-admin reiniciar-luego        reinicia a Ónix en 2 s (para que alcance a contestar antes)
+#   onix-admin panel                  copia el panel nuevo (de ~/onix) a /opt/onix-nube y lo reinicia
+#   onix-admin panel-regresar         regresa el panel de antes (~/.onix/panel-anterior) si una actualización falló
+#   onix-admin actualizar             corre la actualización desde ~/dev/onix (como ubuntu, aparte de Ónix)
+#   onix-admin sincro-instalar        deja la sincronización de archivos (Syncthing) como servicio
+#   onix-admin endurecer              actualizaciones de seguridad automáticas y freno a quien adivina claves de SSH
+#   onix-admin estado                 cómo están los servicios
+#   onix-admin puertos                qué escucha en dónde; avisa si algo quedó abierto a todas las direcciones
+#   onix-admin firewall [ssh-tailscale]  cierra lo que entra por internet salvo SSH (o SSH solo por Tailscale), el
+#                                     WireGuard del Pin y Tailscale. Se regresa solo en 10 min si no confirmas
+#   onix-admin firewall-confirmar     ya probaste que entras (SSH nuevo): se queda y se guarda para los reinicios
+#   onix-admin firewall-quitar        quita esas reglas (como estaba antes)
+#   onix-admin escuchar-todas         la nube vuelve a escuchar en todas las direcciones (si algo dejó de llegar)
+#   onix-admin escuchar-privado       solo 127.0.0.1 + Tailscale (+ WireGuard del Pin): lo normal
+set -euo pipefail
+USUARIO=ubuntu
+CASA=/home/$USUARIO
+PANEL=/opt/onix-nube
+SERVICIOS="onix onix-chrome onix-walkie onix-nube onix-sincro onix-pantalla onix-escritorio onix-vnc onix-novnc"
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+[ "$(id -u)" = 0 ] || { echo "onix-admin: córrelo con sudo -n" >&2; exit 1; }
+
+# Lee un archivo COMO ubuntu (no como root): así un enlace raro que apunte a algo de root no se puede copiar.
+leer_como_usuario() { runuser -u "$USUARIO" -- cat -- "$1"; }
+
+copiar_al_panel() {   # carpeta de origen, archivos...
+  local origen="$1"; shift
+  local tmp; tmp="$(mktemp -d)"
+  for f in "$@"; do
+    local src="$origen/$f"
+    [ "$f" = mcp_onix.py ] && [ "$origen" = "$CASA/onix/nube" ] && src="$CASA/onix/nucleo/mcp_onix.py"
+    if runuser -u "$USUARIO" -- test -f "$src"; then
+      leer_como_usuario "$src" > "$tmp/$f"
+    fi
+  done
+  for f in "$tmp"/*; do
+    [ -e "$f" ] || continue
+    install -o onix -g onix -m 644 "$f" "$PANEL/$(basename "$f")"
+  done
+  rm -rf "$tmp"
+}
+
+# El panel (onix-nube) con lo justo: sin poder ganar privilegios, /usr y /etc de solo lectura, /tmp propio, sin tocar
+# el kernel. Va como «drop-in»: no cambia la unidad que dejó el instalador, y se pone cada vez que se sube el panel.
+endurecer_panel() {
+  local d=/etc/systemd/system/onix-nube.service.d
+  mkdir -p "$d"
+  cat > "$d/endurecer.conf.nuevo" <<'UNIDAD'
+[Service]
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictRealtime=yes
+UMask=0077
+UNIDAD
+  if ! cmp -s "$d/endurecer.conf.nuevo" "$d/endurecer.conf" 2>/dev/null; then
+    mv "$d/endurecer.conf.nuevo" "$d/endurecer.conf"
+  else
+    rm -f "$d/endurecer.conf.nuevo"
+  fi
+}
+
+# ---------------------------------------------------------------- red: quién escucha y qué entra
+PUERTO_WG=51820
+REGRESO_FW=onix-firewall-regresar
+
+puertos() {
+  local avisos=0 proto dir proc ip puerto estado caddy=0
+  systemctl is-active --quiet caddy 2>/dev/null && caddy=1
+  echo "Quién escucha (protocolo, dirección, proceso). Lo normal: 127.0.0.1, la IP de Tailscale (100.x) o 10.77.0.1."
+  while read -r proto dir proc; do
+    ip="${dir%:*}"; puerto="${dir##*:}"; estado=""
+    case "$ip" in
+      0.0.0.0|\*|"[::]"|"::"|"[::]%"*)
+        case "$proto:$puerto" in
+          tcp:22) estado="(SSH: público a propósito, con fail2ban)" ;;
+          udp:41641|udp:"$PUERTO_WG"|udp:68|udp:546|udp:5353) estado="(Tailscale/WireGuard/sistema)" ;;
+          tcp:80|tcp:443) [ "$caddy" = 1 ] && estado="(Caddy, el https de los clientes)" || { estado="AVISO: abierto a todas"; avisos=$((avisos+1)); } ;;
+          *) estado="AVISO: abierto a todas las direcciones"; avisos=$((avisos+1)) ;;
+        esac ;;
+    esac
+    printf '%-4s %-26s %-38s %s\n' "$proto" "$dir" "$(printf '%s' "$proc" | sed -E 's/users:\(\("([^"]+)".*/\1/')" "$estado"
+  done < <(ss -H -tulnp 2>/dev/null | awk '{print $1, $5, $7}' | sort -u)
+  if [ "$avisos" -gt 0 ]; then
+    echo "Hay $avisos puerto(s) en todas las direcciones. El firewall (onix-admin firewall) los tapa igual; revísalos."
+  else
+    echo "Nada abierto a internet sin querer."
+  fi
+}
+
+firewall_quitar() {
+  local t
+  for t in iptables ip6tables; do
+    command -v "$t" >/dev/null || continue
+    while "$t" -D INPUT -j ONIX-ENTRADA 2>/dev/null; do :; done
+    "$t" -F ONIX-ENTRADA 2>/dev/null || true
+    "$t" -X ONIX-ENTRADA 2>/dev/null || true
+  done
+}
+
+firewall_poner() {   # $1: "ssh-tailscale" para que SSH entre solo por Tailscale
+  local ssh_publico=1 caddy=0
+  [ "${1:-}" = ssh-tailscale ] && ssh_publico=0
+  systemctl is-active --quiet caddy 2>/dev/null && caddy=1
+  if [ "$ssh_publico" = 0 ] && ! ip -4 addr show dev tailscale0 2>/dev/null | grep -q 'inet 100\.'; then
+    echo "onix-admin: Tailscale no está arriba; no cierro SSH por internet (te quedarías fuera)." >&2
+    ssh_publico=1
+  fi
+  # IPv4: una cadena propia hasta arriba de INPUT. RETURN = sigue con las reglas de siempre (Oracle, WireGuard).
+  iptables -N ONIX-ENTRADA 2>/dev/null || true
+  iptables -F ONIX-ENTRADA
+  iptables -A ONIX-ENTRADA -i lo -j RETURN
+  iptables -A ONIX-ENTRADA -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+  iptables -A ONIX-ENTRADA -i tailscale0 -j RETURN
+  iptables -A ONIX-ENTRADA -i wg-pin -j RETURN
+  iptables -A ONIX-ENTRADA -p icmp -j RETURN
+  iptables -A ONIX-ENTRADA -p udp --sport 67 --dport 68 -j RETURN
+  iptables -A ONIX-ENTRADA -p udp --dport 41641 -j RETURN
+  iptables -A ONIX-ENTRADA -p udp --dport "$PUERTO_WG" -j RETURN
+  [ "$ssh_publico" = 1 ] && iptables -A ONIX-ENTRADA -p tcp --dport 22 -j RETURN
+  [ "$caddy" = 1 ] && iptables -A ONIX-ENTRADA -p tcp -m multiport --dports 80,443 -j RETURN
+  iptables -A ONIX-ENTRADA -j DROP
+  iptables -C INPUT -j ONIX-ENTRADA 2>/dev/null || iptables -I INPUT 1 -j ONIX-ENTRADA
+  # IPv6: lo mismo
+  if command -v ip6tables >/dev/null; then
+    ip6tables -N ONIX-ENTRADA 2>/dev/null || true
+    ip6tables -F ONIX-ENTRADA
+    ip6tables -A ONIX-ENTRADA -i lo -j RETURN
+    ip6tables -A ONIX-ENTRADA -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+    ip6tables -A ONIX-ENTRADA -i tailscale0 -j RETURN
+    ip6tables -A ONIX-ENTRADA -p ipv6-icmp -j RETURN
+    ip6tables -A ONIX-ENTRADA -p udp --dport 546 -j RETURN
+    ip6tables -A ONIX-ENTRADA -p udp --dport 41641 -j RETURN
+    [ "$ssh_publico" = 1 ] && ip6tables -A ONIX-ENTRADA -p tcp --dport 22 -j RETURN
+    [ "$caddy" = 1 ] && ip6tables -A ONIX-ENTRADA -p tcp -m multiport --dports 80,443 -j RETURN
+    ip6tables -A ONIX-ENTRADA -j DROP
+    ip6tables -C INPUT -j ONIX-ENTRADA 2>/dev/null || ip6tables -I INPUT 1 -j ONIX-ENTRADA
+  fi
+  # red de seguridad: si en 10 min nadie confirma desde una conexión NUEVA, se quita solo
+  systemctl stop "$REGRESO_FW.timer" >/dev/null 2>&1 || true
+  systemctl reset-failed "$REGRESO_FW.service" "$REGRESO_FW.timer" >/dev/null 2>&1 || true
+  systemd-run --quiet --unit="$REGRESO_FW" --on-active=10min /usr/local/sbin/onix-admin firewall-quitar
+  echo "onix-admin: firewall puesto (SSH $([ "$ssh_publico" = 1 ] && echo 'por internet y Tailscale' || echo 'SOLO por Tailscale')). Confirma en 10 min con una conexión SSH nueva: onix-admin firewall-confirmar"
+}
+
+escuchar_modo() {   # todas | privado
+  local s d
+  for s in onix-nube onix; do
+    d="/etc/systemd/system/$s.service.d"
+    if [ "$1" = todas ]; then
+      mkdir -p "$d"
+      printf '[Service]\nEnvironment=ONIX_ESCUCHAR=todas\n' > "$d/escuchar.conf"
+    else
+      rm -f "$d/escuchar.conf"
+    fi
+  done
+  systemctl daemon-reload
+  systemctl restart onix-nube || true
+  systemctl restart onix || true
+}
+
+accion="${1:-}"
+case "$accion" in
+  reiniciar)
+    s="${2:-}"
+    case " $SERVICIOS " in *" $s "*) systemctl restart "$s" ;; *) echo "onix-admin: no conozco el servicio «$s»" >&2; exit 2 ;; esac ;;
+  reiniciar-luego)
+    systemd-run --quiet --on-active=2 --unit="onix-reinicio-$(date +%s)" systemctl restart onix ;;
+  panel)
+    copiar_al_panel "$CASA/onix/nube" servidor.py panel.html app.html widget_scriptable.js mcp_onix.py push_nube.py push_web.py escuchar.py seguridad_app.py seguridad_rutas.py entrega.py reflejo.py avisos_mensajes.py totp.py
+    [ -f "$PANEL/nube.json" ] && chown onix:onix "$PANEL/nube.json" && chmod 600 "$PANEL/nube.json"
+    for f in "$PANEL"/*.db "$PANEL"/*.db-wal "$PANEL"/*.db-shm; do [ -e "$f" ] && chmod 600 "$f"; done
+    endurecer_panel
+    systemctl daemon-reload
+    systemctl restart onix-nube
+    tailscale serve reset >/dev/null 2>&1 || true
+    # el reset borra también tu app: se vuelven a poner (la tuya y el portal; los clientes con clientes.py servir)
+    tailscale serve --bg --https=8443 http://127.0.0.1:8780 >/dev/null 2>&1 || true
+    tailscale serve --bg --https=9143 http://127.0.0.1:8700 >/dev/null 2>&1 || true ;;
+  panel-regresar)
+    copiar_al_panel "$CASA/.onix/panel-anterior" servidor.py panel.html app.html widget_scriptable.js mcp_onix.py push_nube.py push_web.py escuchar.py seguridad_app.py seguridad_rutas.py entrega.py reflejo.py avisos_mensajes.py totp.py
+    systemctl restart onix-nube ;;
+  actualizar)
+    systemd-run --quiet --unit="onix-actualizar-$(date +%s)" --collect --uid="$USUARIO" --setenv=HOME="$CASA" \
+      bash "$CASA/dev/onix/nube/actualizar_desde_nube.sh" ;;
+  sincro-instalar)
+    cat > /etc/systemd/system/onix-sincro.service <<UNIDAD
+[Unit]
+Description=Onix: tus archivos entre tu PC y la nube (Syncthing)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=$USUARIO
+Environment=HOME=$CASA
+Environment=STGUIADDRESS=127.0.0.1:8384
+Environment=STNODEFAULTFOLDER=1
+Environment=STNOUPGRADE=1
+ExecStart=$CASA/.local/share/onix-sincro/syncthing serve --no-browser --home=$CASA/.config/onix-sincro
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+UNIDAD
+    systemctl daemon-reload
+    systemctl reset-failed onix-sincro.service 2>/dev/null || true
+    systemctl enable --now onix-sincro.service >/dev/null 2>&1
+    systemctl restart onix-sincro.service ;;
+  endurecer)
+    # actualizaciones de seguridad solas (Ubuntu) y fail2ban para SSH; nada de esto pide contraseña ni cambia puertos
+    export DEBIAN_FRONTEND=noninteractive
+    if ! dpkg -s unattended-upgrades >/dev/null 2>&1 || ! dpkg -s fail2ban >/dev/null 2>&1; then
+      timeout 600 apt-get install -y -qq unattended-upgrades fail2ban >/dev/null 2>&1 || echo "onix-admin: no pude instalar unattended-upgrades/fail2ban"
+    fi
+    printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades
+    if dpkg -s fail2ban >/dev/null 2>&1; then
+      mkdir -p /etc/fail2ban/jail.d
+      printf '[sshd]\nenabled = true\nmaxretry = 5\nfindtime = 10m\nbantime = 1h\nignoreip = 127.0.0.1/8 100.64.0.0/10\n' > /etc/fail2ban/jail.d/onix.conf
+      systemctl enable --now fail2ban >/dev/null 2>&1 || true
+      systemctl restart fail2ban >/dev/null 2>&1 || true
+    fi
+    endurecer_panel
+    systemctl daemon-reload
+    echo "onix-admin: endurecido (actualizaciones automáticas, fail2ban en SSH, panel con lo justo)" ;;
+  estado)
+    for s in $SERVICIOS; do printf '%-16s %s\n' "$s" "$(systemctl is-active "$s" 2>/dev/null || true)"; done ;;
+  puertos)
+    puertos ;;
+  firewall)
+    case "${2:-}" in ""|ssh-tailscale) firewall_poner "${2:-}" ;; *) echo "onix-admin: firewall [ssh-tailscale]" >&2; exit 2 ;; esac ;;
+  firewall-confirmar)
+    systemctl stop "$REGRESO_FW.timer" >/dev/null 2>&1 || true
+    if iptables -C INPUT -j ONIX-ENTRADA 2>/dev/null; then
+      netfilter-persistent save >/dev/null 2>&1 || echo "onix-admin: no pude guardarlo para los reinicios (netfilter-persistent)"
+      echo "onix-admin: firewall confirmado y guardado"
+    else
+      echo "onix-admin: no hay firewall de Ónix puesto (¿ya se regresó solo?)"
+    fi ;;
+  firewall-quitar)
+    systemctl stop "$REGRESO_FW.timer" >/dev/null 2>&1 || true
+    firewall_quitar
+    netfilter-persistent save >/dev/null 2>&1 || true
+    echo "onix-admin: firewall de Ónix quitado (quedan las reglas de siempre)" ;;
+  escuchar-todas)
+    escuchar_modo todas; echo "onix-admin: la nube escucha otra vez en todas las direcciones" ;;
+  escuchar-privado)
+    escuchar_modo privado; echo "onix-admin: la nube escucha solo en 127.0.0.1 y Tailscale" ;;
+  *)
+    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2 ;;
+esac

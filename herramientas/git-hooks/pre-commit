@@ -1,0 +1,4 @@
+#!/bin/sh
+# Antes de cada commit: que no se cuele una llave o contrasena (herramientas/buscar_secretos.py).
+# Se activa una vez con:  git config core.hooksPath herramientas/git-hooks
+exec python3 "$(git rev-parse --show-toplevel)/herramientas/buscar_secretos.py" --staged

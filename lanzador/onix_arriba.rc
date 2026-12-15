@@ -1,0 +1,34 @@
+#pragma code_page(65001)
+#include <winver.h>
+
+1 ICON "onix.ico"
+1 24 "onix_arriba.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION     3,40,0,0
+ PRODUCTVERSION  3,40,0,0
+ FILEFLAGSMASK   0x3fL
+ FILEFLAGS       0x0L
+ FILEOS          VOS_NT_WINDOWS32
+ FILETYPE        VFT_APP
+ FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080a04b0"
+    BEGIN
+      VALUE "CompanyName",      "GAMZ"
+      VALUE "FileDescription",  "Ónix"
+      VALUE "FileVersion",      "3.40"
+      VALUE "InternalName",     "Onix"
+      VALUE "LegalCopyright",   "© 2026 Gael Méndez"
+      VALUE "OriginalFilename", "Onix.exe"
+      VALUE "ProductName",      "Ónix"
+      VALUE "ProductVersion",   "3.40"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x080a, 1200
+  END
+END

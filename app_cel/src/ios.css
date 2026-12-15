@@ -1,0 +1,523 @@
+/* Ónix como app de iPhone (va después de app.css y le gana).
+   La idea: que se sienta del sistema, no una página. Letra de Apple (SF), fondo agrupado gris clarito / negro puro,
+   las listas en tarjetas redondeadas como Ajustes, barras translúcidas con desenfoque, la barra de pestañas flotando
+   como en iOS 26, botones en cápsula y hojas que suben con esquinas grandes. Lo de la marca es poquito y a propósito:
+   blanco y negro, y los ojos. */
+
+:root {
+  /* colores del sistema (los mismos valores que usa iOS) */
+  /* la paleta de onixpin.com: papel y tinta cálidos, y los colores de la página para los acentos */
+  /* menos polarizado: ni negro ni blanco puros. Papel suave, tarjetas casi blancas, texto café oscuro */
+  --fondo: #F1ECE3;                    /* papel */
+  --hoja: #FBF8F2;                     /* las tarjetas y las hojas */
+  --campo: #E7E1D6;                    /* campos, chips, botones grises */
+  --linea: rgba(42, 39, 35, .14);      /* separadores */
+  --linea-suave: rgba(42, 39, 35, .08);
+  --tinta: #2A2723;                    /* café carbón, no negro */
+  --tinta-2: rgba(42, 39, 35, .80);
+  --tinta-3: #6B665E;                  /* 4.8:1 sobre el papel: pasa WCAG AA en textos chicos */
+  --tinta-4: rgba(42, 39, 35, .40);
+  --acento: #2F64C9;                   /* lo que se toca (ligas, «Ver todo», interruptores): azul, sin morado */
+  --acento-suave: rgba(47, 100, 201, .10);
+  --ojo: #3A3631;                      /* los ojos, del color del texto */
+  --boton: #3A3631; --boton-t: #FBF8F2;
+  --ok: #1E8A4C; --mal: #C2321B; --vivo: #E5484D;
+  --amarillo: #9A6B00; --verde: #1E8A4C; --azul: #2F64C9; --rosa: #B83E82; --rojo: #C2321B; --coral: #C2491B;
+  --vidrio: rgba(255, 255, 255, .75);  /* vidrio (receta de iOS 26: blur 16 + saturación 180%) */
+  --vidrio-luz: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 0 .5px rgba(255, 255, 255, .35);
+  --vidrio-borde: rgba(0, 0, 0, .08);
+  --sombra-flota: 0 10px 30px rgba(0, 0, 0, .12), 0 1px 3px rgba(0, 0, 0, .08);
+  --radio: 24px;                       /* tarjetas (iOS 26) */
+  --ios: cubic-bezier(.32, .72, 0, 1); /* la curva de los movimientos del sistema */
+  --sans: -apple-system, "SF Pro Text", "SF Pro", system-ui, "Helvetica Neue", sans-serif;
+  --display: -apple-system, "SF Pro Display", "SF Pro", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --barra: 74px;                       /* espacio que deja la barra flotante */
+  --sobre-tabs: calc(max(10px, calc(var(--abajo) - 12px)) + 72px);   /* justo arriba de la barra flotante */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* como la página: negro, tarjetas carbón y grafito, texto crema y piedra */
+    /* grises cálidos en vez de negro puro, y crema suave en vez de blanco */
+    --fondo: #121110; --hoja: #1C1A18; --campo: #2A2724;
+    --linea: rgba(236, 230, 220, .12); --linea-suave: rgba(236, 230, 220, .07);
+    --tinta: #ECE6DC; --tinta-2: rgba(236, 230, 220, .78); --tinta-3: #9A958C; --tinta-4: rgba(236, 230, 220, .30);
+    --acento: #8CC0FF; --acento-suave: rgba(140, 192, 255, .14); --ojo: #DCD3C3;
+    --boton: #DCD3C3; --boton-t: #1C1A18;
+    --ok: #6EE7A8; --mal: #F2665E; --vivo: #F2665E;
+    --amarillo: #FFD45C; --verde: #6EE7A8; --azul: #7DB7FF; --rosa: #F491CC; --rojo: #F2665E; --coral: #FF9466;
+    --vidrio: rgba(42, 39, 36, .7); --vidrio-borde: rgba(236, 230, 220, .1);
+    --vidrio-luz: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 .5px rgba(255, 255, 255, .06);
+    --sombra-flota: 0 10px 30px rgba(0, 0, 0, .5);
+    --pin: #1C1A18;
+  }
+}
+
+html, body { font-family: var(--sans); font-size: 17px; letter-spacing: -0.025em; }   /* el tracking de SF a 17 pt */
+
+/* ------------------------------------------------ barras de arriba: translúcidas al deslizar */
+.navbar { border-bottom: .5px solid transparent; transition: background-color .2s, border-color .2s; }
+.navbar.solida { background: var(--vidrio); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  border-bottom-color: var(--linea); }
+.navbar .t { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.atras { font-size: 17px; }
+.titulo-grande { padding: 54px 20px 8px; }
+.titulo-grande h1 { font-family: var(--display); font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: .011em; }
+.titulo-grande .sub { font-size: 15px; color: var(--tinta-3); margin-top: 2px; }
+.det-cab h1 { font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; }
+.panel-barra { background: var(--vidrio); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: .5px solid var(--linea); }
+.panel-barra .t { font-size: 17px; }
+
+/* ------------------------------------------------ secciones: tarjetas redondeadas como Ajustes */
+.grupo { margin-top: 32px; }
+.grupo > .cab { padding: 0 32px 8px; font-size: 13px; font-weight: 400; color: var(--tinta-3); letter-spacing: 0; text-transform: none; }
+.grupo > .cab b, .grupo > .cab strong { font-weight: 600; }
+.lista { border-top: 0; margin: 0 16px; background: var(--hoja); border-radius: var(--radio); overflow: hidden; }
+.lista:empty { display: none; }
+.fila { position: relative; min-height: 52px; padding: 12px 16px; gap: 14px; border-bottom: 0; background: transparent;
+  transition: background-color .15s; }
+.fila::after { content: ""; position: absolute; left: 16px; right: 0; bottom: 0; height: .5px; background: var(--linea); }
+.fila.con-icono::after { left: 54px; }
+.lista > .fila:last-child::after, .lista > :last-child .fila::after, .lista > :last-child.fila::after { display: none; }
+.fila:active { background: var(--campo); }
+.fila .t { font-size: 17px; letter-spacing: -0.02em; }
+.fila .s { font-size: 14px; color: var(--tinta-3); margin-top: 1px; }
+.fila .valor { font-size: 17px; color: var(--tinta-3); }
+.fila .chev { color: var(--tinta-4); }
+.fila .ico { width: 24px; color: var(--tinta); }
+.pie { padding: 8px 32px 0; font-size: 13px; color: var(--tinta-3); line-height: 1.4; }
+.plegable { margin: 0 16px; padding: 14px 16px; border-top: 0; color: var(--tinta); font-size: 17px; font-weight: 600; }
+.ver-mas { margin: 0; color: var(--tinta); border-bottom: 0; font-weight: 500; }
+.cab-ver { color: var(--tinta-2); font-size: 15px; font-weight: 500; }
+.vacio { color: var(--tinta-3); }
+
+/* Lo que viene y otras listas propias: también dentro de tarjeta */
+.viene { border-bottom: 0; padding: 12px 16px; }
+.viene + .viene::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: .5px; background: var(--linea); }
+.viene-riel { left: 16px; right: 16px; }
+.viene-riel > span { background: var(--tinta); }
+.viene-cuando.corre { font-family: var(--sans); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; }
+
+/* ------------------------------------------------ Inicio */
+.estado-linea { padding: 0 20px 2px; font-size: 14px; gap: 6px 16px; }
+.estado-linea b { font-weight: 500; }
+.luz { width: 7px; height: 7px; }
+.atajos { gap: 10px; margin: 18px 16px 0; }
+.atajo { border: 0; background: var(--hoja); border-radius: 20px; min-height: 82px; gap: 8px; font-size: 13px; font-weight: 500;
+  color: var(--tinta); letter-spacing: -0.01em; }
+.atajo svg { width: 24px; height: 24px; }
+.atajo:active { background: var(--hoja); filter: brightness(.94); transform: scale(.96); }
+@media (prefers-color-scheme: dark) { .atajo:active { filter: brightness(1.25); } }
+.estados { margin: 0 16px; padding: 4px 16px; border-top: 0; background: var(--hoja); border-radius: var(--radio); }
+.estado-celda { border-bottom: .5px solid var(--linea); }
+.grafica, .cifras { margin-left: 16px; margin-right: 16px; padding: 16px; background: var(--hoja); border-radius: var(--radio); border-top: 0; }
+.cifras { margin-top: 12px; }
+.cifras > div { padding: 0; }
+.g-num { font-family: var(--display); font-weight: 700; letter-spacing: -0.03em; }
+.c-num { font-family: var(--display); font-weight: 700; }
+.barra .col span { border-radius: 4px 4px 1px 1px; }
+.barra .dia { font-family: var(--sans); font-size: 11px; font-weight: 500; }
+.medidores, .canales { margin: 0 16px; padding: 16px; background: var(--hoja); border-radius: var(--radio); }
+.m-riel, .c-riel { height: 8px; border-radius: 4px; }
+
+/* ------------------------------------------------ botones en cápsula */
+.btn { height: 50px; border-radius: 25px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.btn.borde { background: var(--campo); border: 0; color: var(--tinta); }
+.btn.peligro { background: var(--mal); color: #fff; }
+.btn.peligro-t { color: var(--mal); }
+.mini { border-radius: 999px !important; }
+.icono-btn { font-size: 17px; }
+.cuadro { border-radius: 50%; }
+.cuadro.linea-b { border: 0; background: var(--campo); }
+
+/* interruptor: la pastilla de iOS (blanco/negro de la marca en vez del verde) */
+.interruptor { width: 51px; height: 31px; border-radius: 31px; border: 0; background: var(--campo); }
+.interruptor i { top: 2px; width: 27px; height: 27px; border-radius: 27px; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16); }
+.interruptor[aria-checked="true"] { background: var(--tinta); }
+.interruptor[aria-checked="true"] i { background: var(--hoja); }
+@media (prefers-color-scheme: dark) { .interruptor[aria-checked="true"] i { background: #000; } }
+
+/* control segmentado (Hoy / Semana, Claro / Oscuro…) */
+.seg-ajuste { background: var(--campo); border-radius: 9px; padding: 2px; border: 0; gap: 0; }
+.seg-ajuste button { border-radius: 7px; border: 0 !important; font-size: 13px; font-weight: 500; min-height: 28px; }
+.seg-ajuste button[aria-pressed="true"] { background: var(--hoja); color: var(--tinta); font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+@media (prefers-color-scheme: dark) { .seg-ajuste button[aria-pressed="true"] { background: #636366; } }
+
+/* chips y pestañas de un detalle: cápsulas */
+.chip { height: 32px; padding: 0 14px; border-radius: 16px; border: 0; background: var(--campo); color: var(--tinta); font-size: 15px; }
+.chip[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); }
+.segmentos { background: var(--fondo); border-bottom: 0; gap: 8px; padding: 8px 16px; margin-top: 16px; }
+.segmentos button { height: 34px; padding: 0 14px; border-radius: 17px; background: var(--campo); color: var(--tinta); font-size: 15px; font-weight: 500; }
+.segmentos button[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); font-weight: 600; }
+.segmentos button[aria-pressed="true"]::after { display: none; }
+
+/* buscador como el de iOS */
+.buscador { margin: 0 16px; height: 38px; border-radius: 12px; background: var(--campo); color: var(--tinta-3); }
+.buscador input { font-size: 17px; }
+
+/* campos */
+.campo { height: 50px; border-radius: 12px; background: var(--campo); padding: 0 14px; font-size: 17px; }
+.campo.area { border-radius: 14px; }
+.hora-in, .texto-in, .sel-in { border-radius: 10px; }
+
+/* ------------------------------------------------ barra de pestañas flotante (vidrio, como iOS 26) */
+.tabs { left: 16px; right: 16px; bottom: max(10px, calc(var(--abajo) - 12px)); height: 64px; padding: 0 6px;
+  border-radius: 32px; border: .5px solid var(--vidrio-borde); background: var(--vidrio);
+  -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); box-shadow: var(--vidrio-luz), var(--sombra-flota); }
+.tabs button { position: relative; gap: 2px; font-size: 10.5px; font-weight: 600; color: var(--tinta-2); letter-spacing: 0;
+  border-radius: 26px; margin: 6px 0; transition: color .15s, background-color .25s cubic-bezier(.2, 0, 0, 1); }
+.tabs button[aria-current="page"] { color: var(--tinta); background: var(--campo); }
+.tabs button svg { width: 25px; height: 25px; }
+.tabs button:active { transform: scale(.94); transition: transform .1s; }
+
+/* lo que va pegado abajo (reproductor, escribir) flota arriba de la barra */
+.player { left: 12px; right: 12px; bottom: var(--sobre-tabs); border-radius: 22px; border: .5px solid var(--vidrio-borde);
+  background: var(--vidrio); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: var(--sombra-flota); padding: 8px 14px 8px 8px; }
+.player .play { border-radius: 50%; }
+.player .riel div { height: 4px; border-radius: 2px; }
+.player .riel span { top: 0; height: 4px; border-radius: 2px; }
+.player .tiempos { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12px; }
+.componer { bottom: var(--sobre-tabs); background: transparent; border-top: 0; padding: 6px 12px; }
+.componer textarea { border-radius: 20px; background: var(--hoja); border: .5px solid var(--linea); padding: 8px 14px; min-height: 40px; }
+.componer .cuadro { width: 40px; height: 40px; }
+body.con-teclado .componer, body.escribiendo .componer { background: var(--fondo); }
+
+/* ------------------------------------------------ Ónix (plática): burbujas como Mensajes */
+.yo { border-radius: 20px; background: var(--campo); padding: 9px 14px; line-height: 1.35; }
+@media (prefers-color-scheme: light) { .yo { background: #E9E9EB; } }
+.el { line-height: 1.45; }
+.bienvenida h2 { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 36px; }
+
+/* ------------------------------------------------ hojas que suben */
+.velo { background: rgba(0, 0, 0, .3); }
+.hoja-modal { border-radius: 28px 28px 0 0; border-top: 0; background: var(--hoja); }
+@media (prefers-color-scheme: light) { .hoja-modal { background: var(--fondo); } .hoja-modal .lista { background: var(--hoja); } }
+.hoja-modal .agarre { width: 36px; height: 5px; border-radius: 3px; background: var(--tinta-4); margin-top: 2px; }
+.hoja-modal h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; text-align: left; }
+.hoja-modal .lista { margin: 0 16px; }
+@media (prefers-color-scheme: dark) { .hoja-modal .lista { background: #2C2C2E; } }
+
+/* avisos: cápsula flotante con vidrio */
+.aviso { left: 50%; right: auto; transform: translateX(-50%); max-width: calc(100% - 32px); width: max-content; border-radius: 24px;
+  padding: 12px 18px; background: var(--vidrio); color: var(--tinta); -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px); border: .5px solid var(--vidrio-borde); box-shadow: var(--sombra-flota); font-weight: 500; }
+
+/* ------------------------------------------------ detalle de una grabación y estudio */
+.det-cab .meta { color: var(--tinta-3); font-size: 15px; }
+.texto h3 { font-size: 20px; color: var(--tinta); font-weight: 700; letter-spacing: -0.02em; border-top: 0; padding-top: 0; margin: 28px 0 6px; }
+.marca { color: var(--tinta-2); font-family: var(--sans); font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none;
+  background: var(--campo); border-radius: 6px; padding: 1px 6px; min-width: 0; font-size: 13px; }
+.opcion { border-radius: 14px; border: 0; background: var(--hoja); padding: 14px 16px; }
+.opcion.bien { background: rgba(52, 199, 89, .16); }
+.opcion.mal { background: rgba(255, 59, 48, .14); }
+.tarjeta { border-radius: 18px; border: 0; background: var(--hoja); }
+.pregunta { border-top: 0; }
+.renglon { border-bottom: .5px solid var(--linea); }
+
+/* rejillas (Tu PC, timer): botones grises sueltos */
+.rejilla, .timer-rejilla { gap: 8px; border-top: 0; }
+.rejilla > button, .timer-rejilla button { border: 0 !important; border-radius: 14px; background: var(--hoja); }
+.rejilla > button[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); }
+.timer-rejilla button { font-family: var(--sans); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hoja-modal .rejilla > button, .hoja-modal .timer-rejilla button { background: var(--hoja); }
+@media (prefers-color-scheme: dark) { .hoja-modal .rejilla > button, .hoja-modal .timer-rejilla button { background: #2C2C2E; } }
+
+/* pasos guiados */
+.paso-n { border-radius: 50%; border: 0; background: var(--tinta); color: var(--fondo); }
+.paso-copia { border-radius: 12px; }
+.paso-copia-t { color: var(--tinta); }
+
+/* colores de la gomita */
+.color-gomita .muestra { border-radius: 50%; }
+
+/* textos de una línea (filas) con el peso de iOS */
+.mono { font-family: var(--mono); }
+
+
+/* ------------------------------------------------ Inicio: cómo está todo (los ojos son el estado) */
+.estado-tarjeta { display: flex; align-items: center; gap: 18px; margin: 14px 16px 0; padding: 16px 18px; background: var(--hoja);
+  border-radius: var(--radio); }
+.et-lineas { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.et-l { display: flex; gap: 6px; font-size: 15px; letter-spacing: -0.015em; color: var(--tinta-3); }
+.et-l span { width: 44px; flex: none; }
+.et-l b { font-weight: 500; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.et-l.apagado b { color: var(--tinta-3); font-weight: 400; }
+
+/* atajos: botones redondos en una fila que se desliza (Centro de control) */
+.redondos { display: flex; gap: 19px; overflow-x: auto; padding: 18px 20px 2px; scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain; touch-action: pan-x pan-y; scroll-padding-inline: 20px; }
+.redondo { flex: none; width: 64px; display: grid; justify-items: center; gap: 7px; scroll-snap-align: start; }
+.r-c { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--hoja); color: var(--tinta);
+  transition: transform .15s var(--ios), background-color .15s; }
+.r-c svg { width: 24px; height: 24px; }
+.redondo:active .r-c { transform: scale(.92); background: var(--campo); }
+.r-n { font-size: 12px; font-weight: 500; color: var(--tinta-2); letter-spacing: 0; text-align: center; line-height: 1.2; }
+
+/* iOS 27: si pediste menos transparencia, las barras son sólidas */
+@media (prefers-reduced-transparency: reduce) {
+  .tabs, .player, .aviso, .navbar.solida, .panel-barra { background: var(--hoja) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+
+/* botones chiquitos de las filas (Quitar, Editar): gris del sistema, sin borde */
+.mini { border: 0 !important; background: var(--campo) !important; color: var(--tinta) !important; height: 30px; padding: 0 12px;
+  font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+
+/* barra de pestañas: las cinco del mismo ancho (antes «Grabaciones» empujaba y la pastilla quedaba chueca) */
+.tabs { padding: 0 4px; }
+.tabs button { flex: 1 1 0; min-width: 0; margin: 6px 0; padding: 0; font-size: 10px; font-weight: 590; letter-spacing: -.1px; }
+.tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* la barra de arriba al deslizar: como iOS 26, sin franja gris; un difuminado suave que se desvanece hacia abajo */
+.navbar.solida { background: color-mix(in srgb, var(--fondo) 80%, transparent); border-bottom-color: transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  height: calc(var(--arriba) + 56px); }
+.navbar.solida .izq, .navbar.solida .der { bottom: 12px; }
+.navbar.solida .t { margin-bottom: 12px; }
+
+/* =============================================================== pasada 2: subpantallas */
+
+/* avisos: centrados de verdad (motion pone su propio transform y se comía el translateX: el aviso se salía) */
+.aviso { left: 16px; right: 16px; margin: 0 auto; width: fit-content; transform: none; text-align: center; }
+
+/* interruptor: el verde de iOS (negro se veía pesado y nada nativo); la bolita siempre blanca */
+.interruptor[aria-checked="true"] { background: var(--ok); }
+.interruptor[aria-checked="true"] i { background: #fff; }
+@media (prefers-color-scheme: dark) { .interruptor[aria-checked="true"] i { background: #fff; } }
+
+/* el título chiquito de arriba nunca se encima con «‹ Atrás» ni con los botones de la derecha */
+.navbar .t { max-width: calc(100% - 200px); }
+
+/* ---------------- detalle de una grabación */
+.det-cab { padding-top: 54px; }
+.det-cab h1 { font-size: 28px; line-height: 33px; letter-spacing: -0.015em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.det-cab .meta { margin-top: 8px; gap: 2px 12px; font-size: 15px; }
+.det-cab .meta .mono { font-family: var(--sans); font-size: 15px !important; font-variant-numeric: tabular-nums; }
+.segmentos { margin-top: 12px; padding: 8px 16px 10px; scrollbar-width: none; scroll-padding-inline: 16px; }
+.segmentos button { flex: none; }
+.texto { padding-top: 14px; line-height: 1.5; }
+.texto .parrafo { margin-bottom: 14px; }
+.texto h3 { font-size: 20px; line-height: 25px; margin: 30px 0 4px; }
+.renglon { padding: 11px 0; gap: 12px; }
+.renglon:last-child { border-bottom: 0; }
+.renglon.punto b { display: block; font-weight: 600; }
+.renglon.punto .det { display: block; color: var(--tinta-2); font-size: 16px; line-height: 1.4; margin-top: 2px; }
+.renglon.punto .det::first-letter { text-transform: uppercase; }
+.marca { flex: none; align-self: baseline; border-radius: 999px; padding: 2px 8px; font-size: 13px; line-height: 18px; min-width: 46px; text-align: center;
+  color: var(--tinta); }
+.marca:active { background: var(--tinta-4); }
+/* transcripción: quién habla en gris tranquilo, sin mayúsculas ni letra de máquina; el minuto no se estira */
+.seg { grid-template-columns: auto 1fr; gap: 12px; padding: 12px 0; align-items: start; border-left: 0; }
+.seg .marca { align-self: start; margin-top: 2px; }
+.seg .quien { font-family: var(--sans); text-transform: none; letter-spacing: -0.01em; font-size: 14px; font-weight: 600; color: var(--tinta-2); margin-bottom: 1px; }
+.seg.ahora { margin-left: 0; padding-left: 0; }
+.seg.ahora .marca { background: var(--tinta); color: var(--fondo); }
+/* fuentes (el minuto donde se dijo) y la cita que se abre */
+.fuente { font-family: var(--sans); font-size: 12px; font-weight: 600; border: 0; background: var(--campo); border-radius: 999px; padding: 0 8px; color: var(--tinta-2); }
+.fuente.on { background: var(--tinta); color: var(--fondo); }
+.cita { border-left: 0; border-radius: 16px; background: var(--hoja); padding: 12px 14px 14px; color: var(--tinta); font-size: 16px; }
+.cita-cab { font-family: var(--sans); font-size: 13px; color: var(--tinta-3); margin-bottom: 6px; gap: 8px; }
+.cita-cab .mini { height: 28px; font-size: 13px; padding: 0 10px; }
+.plantilla-usada { border-top: 0; margin-top: 28px; padding: 14px 16px; background: var(--hoja); border-radius: 16px; font-size: 15px; align-items: center; }
+.plantilla-usada b { color: var(--tinta); font-weight: 500; }
+.plantilla-usada .cambiar { font-size: 15px; }
+/* reproductor: nada de cajitas; botones de icono, la velocidad en cápsula gris */
+.player { padding: 8px 14px 8px 8px; gap: 4px; }
+.player .play { width: 46px; height: 46px; background: var(--tinta); color: var(--fondo); }
+.player .salto { width: 40px; color: var(--tinta); }
+.player .salto svg { width: 24px; height: 24px; }
+.player .vel { border: 0; background: var(--campo); border-radius: 999px; font-family: var(--sans); font-weight: 600; font-size: 13px; color: var(--tinta);
+  font-variant-numeric: tabular-nums; min-width: 42px; height: 28px; }
+.player .linea { padding-left: 8px; }
+.player .riel div { background: var(--tinta-4); }
+.player .tiempos { color: var(--tinta-3); margin-top: -2px; }
+/* mapa: la hoja sin marco de caja y los botones como los de Fotos */
+.lienzo-zona { border: 0; border-radius: 18px; }
+@media (prefers-color-scheme: dark) { .lienzo-zona { background: #1C1C1E; background-image: radial-gradient(#2c2c2e 1px, transparent 1px); } }
+.lienzo-botones button { border: 0; background: var(--campo); border-radius: 999px; height: 36px; color: var(--tinta); }
+.lienzo-botones button:active { transform: scale(.95); }
+/* repaso: la ficha es una tarjeta limpia (sin la raya de ficha bibliográfica), con las de atrás asomando */
+.mazo-pila > span { border: 0; border-radius: 22px; background: var(--hoja); }
+.mazo-pila .mp-atras2, .mazo-pila .mp-atras { box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.mazo-pila .mp-ficha { background-image: none; padding: 20px 20px 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, .08); }
+@media (prefers-color-scheme: dark) { .mazo-pila .mp-atras { background: #2C2C2E; } .mazo-pila .mp-atras2 { background: #3A3A3C; } .mazo-pila .mp-ficha { box-shadow: none; } }
+.mazo-pila .mp-frente { padding-top: 0; font-size: 21px; line-height: 1.25; letter-spacing: -0.02em; }
+.mazo-barra { height: 4px; border-radius: 2px; background: var(--campo); overflow: hidden; }
+.mazo-barra span { background: var(--ok); }
+.pregunta .q { font-weight: 600; }
+.opcion { margin-top: 8px; font-size: 16px; }
+.explica { color: var(--tinta-2); font-size: 15px; }
+
+/* ---------------- walkie: cada amigo en un círculo de su color, el puntito verde en la esquina */
+.wk-avatar { width: 36px; height: 36px; border-radius: 50%; }
+.wk-avatar.grande { width: 76px; height: 76px; }
+.wk-punto { left: auto; right: -2px; top: auto; bottom: -1px; margin: 0; width: 11px; height: 11px; border: 2px solid var(--hoja); opacity: 1; display: none; }
+.wk-punto.on { display: block; }
+.wk-lista .fila.con-icono::after { left: 66px; }
+.wk-burbuja { background: var(--tinta); color: var(--fondo); font-weight: 600; font-size: 13px; }
+
+/* ---------------- Tu PC: segmentado + botones redondos, sin raya debajo */
+.pc-barra { border-bottom: 0; margin: 14px 16px 0; gap: 10px; }
+.pc-barra .pc-modos { flex: 1; width: auto; position: static; margin: 0; }
+.pc-barra .pc-modos button { min-height: 32px; font-size: 14px; }
+.pc-redondo { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--campo); color: var(--tinta); flex: none;
+  transition: transform .12s var(--ios), background-color .15s; }
+.pc-redondo svg { width: 17px; height: 17px; }
+.pc-redondo:active { transform: scale(.92); }
+.pc-redondo[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); }
+.pc-ayuda { margin: 10px 20px 0; font-size: 13px; color: var(--tinta-3); line-height: 1.4; }
+.pc-marco { border-radius: 14px; overflow: hidden; }
+.pc-escribir { margin: 10px 16px 12px; border-radius: 12px; padding-left: 14px; }
+.pc-escribir input { font-size: 17px; }
+.rejilla > button { min-height: 48px; font-size: 15px; font-weight: 500; line-height: 1.2; padding: 6px 8px; }
+.rejilla > button:active { transform: scale(.96); }
+.pc-pegar { gap: 8px; }
+
+/* la letra de máquina solo para código: horas, cuentas y etiquetas van en SF con números tabulares */
+.mono, .fv-cuenta, .cv-hora, .analisis svg text, .bv-pasos li::marker { font-family: var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.analisis .mono { font-family: var(--sans); text-transform: none; letter-spacing: 0; font-size: 13px; }
+.analisis svg text { letter-spacing: 0; }
+
+/* ---------------- Actividad y uso: como Tiempo en pantalla (selectores del sistema y cada bloque en su tarjeta) */
+.analisis .an-desliza { padding: 12px 16px 48px; }
+.an-sel { border: 0; background: var(--campo); border-radius: 9px; padding: 2px; }
+.an-sel + .an-sel, .an-sel ~ .an-sel { margin-top: 10px; }
+.an-sel button { height: 30px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--tinta); transition: background-color .2s; }
+.an-sel button + button { border-left: 0; }
+.an-sel button[aria-pressed="true"] { background: var(--hoja); color: var(--tinta); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+@media (prefers-color-scheme: dark) { .an-sel button[aria-pressed="true"] { background: #636366; } }
+.an-principal { border-bottom: 0; padding: 22px 4px 4px; gap: 18px; }
+.an-cifra { font: 700 68px/1 var(--display); letter-spacing: -0.03em; }
+.an-nota { margin-top: 6px; color: var(--tinta-3); }
+.an-datos { border-top: 0; margin-top: 18px; background: var(--hoja); border-radius: var(--radio); padding: 2px 16px 16px; }
+.an-datos.ip { border-bottom: 0; padding-bottom: 16px; margin-bottom: 0; }
+.an-dato:nth-child(2n) { border-left-width: .5px; }
+.an-dato:nth-child(n+3) { border-top-width: .5px; }
+.an-dato .v { font-weight: 600; font-family: var(--display); }
+.an-bloque { border-bottom: 0; background: var(--hoja); border-radius: var(--radio); padding: 16px; margin-top: 16px; }
+.an-cab { margin-bottom: 14px; }
+.an-cab h2 { font: 600 17px/1.3 var(--sans); letter-spacing: -0.02em; }
+.analisis .an-mini { color: var(--tinta-2); font-weight: 500; }
+.an-riel { height: 6px; border-radius: 3px; background: var(--campo); }
+.an-orden { border-bottom-width: .5px; }
+.an-orden:first-of-type { border-top: 0; }
+.an-mini-tabla th, .an-mini-tabla td { border-bottom-width: .5px; }
+
+/* la barra de arriba casi opaca al deslizar: el texto de abajo no se lee a través */
+.navbar.solida { background: color-mix(in srgb, var(--fondo) 92%, transparent); }
+
+/* ---------------- Ajustes: tu tarjeta arriba (como la de tu cuenta en el iPhone) */
+button.perfil { display: flex; align-items: center; gap: 14px; width: auto; margin: 14px 16px 0; padding: 14px 16px; background: var(--hoja);
+  border-radius: var(--radio); text-align: left; transition: background-color .15s; }
+button.perfil:active { background: var(--campo); }
+.perfil-a { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--tinta); color: var(--fondo);
+  font: 600 26px/1 var(--display); letter-spacing: 0; }
+.perfil-a svg { width: 28px; height: 28px; }
+.perfil-txt { flex: 1; min-width: 0; }
+.perfil-n { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.perfil-s { color: var(--tinta-3); font-size: 14px; line-height: 1.35; margin-top: 2px; }
+button.perfil .chev { color: var(--tinta-4); }
+
+/* campos dentro de una fila: el valor a la derecha, sin cajita (como Ajustes del iPhone) */
+.fila .texto-in { background: transparent; color: var(--tinta-3); padding: 0; height: 34px; font-size: 17px; }
+.fila .texto-in:focus { color: var(--tinta); }
+.fila .texto-in { width: 160px; }
+.lista textarea, .campo.area { background: var(--campo); border: 0 !important; border-radius: 12px; padding: 10px 12px; resize: none; }
+/* hora y listas dentro de una fila: la cápsula gris de iOS (como la hora en Alarmas), sin el marco del navegador */
+.fila .hora-in, .fila .sel-in { -webkit-appearance: none; appearance: none; border: 0; color: var(--tinta); background: var(--campo); height: 34px;
+  padding: 0 12px; border-radius: 8px; font-size: 17px; font-variant-numeric: tabular-nums; text-align: center; text-align-last: center; }
+
+/* firma: hoja blanca de verdad (la tinta es negra, así que se queda blanca también en modo oscuro, como un papel) */
+.firma-pad { background: #fff; border-radius: 20px; }
+.firma-linea { background: #C7C7CC; }
+.firma-guia { color: #8E8E93; }
+
+/* el título grande pasa por debajo de la barra (ya opaca) y el chiquito sale hasta que el grande se fue, como en iOS */
+.navbar.solida:not(.con-titulo) .t { opacity: 0; }
+
+/* Tu PC: las teclas en cinco columnas sin que «Deshacer» se salga; todas del mismo alto, alineadas con las tarjetas */
+.rejilla { margin: 0 16px; gap: 8px; }
+.rejilla > button { min-width: 0; height: 50px; min-height: 0; padding: 0 4px; font-size: 15px; font-weight: 500; letter-spacing: -0.02em;
+  display: grid; place-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rejilla.cinco { gap: 6px; }
+.rejilla.cinco > button { font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; padding: 0 2px; border-radius: 12px; }
+.rejilla.tres > button { white-space: normal; line-height: 1.15; }
+.rejilla.cuatro { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rejilla.cuatro > button { font-size: 15px; font-weight: 600; border-radius: 14px; }
+.pad-h:has(> .pc-pegar) { padding-left: 16px; padding-right: 16px; }
+
+/* interruptor: medidas exactas de iOS (51 × 31, perilla de 27 centrada), sin borde que la empuje */
+.interruptor { width: 51px; height: 31px; border: 0; border-radius: 16px; box-sizing: border-box; padding: 0; align-self: center; }
+.interruptor i { border-radius: 14px; }
+/* Walkie: la cara pegada a la orilla como en Contactos (antes heredaba 34 px de aire del puntito viejo) */
+.wk-lista { padding: 0; gap: 0; }
+.wk-lista .fila { padding-left: 16px; }
+.wk-lista .fila .ico { width: 36px; margin-right: 0; }
+
+/* ---------------- Pin › Carátulas › Tu carátula: la vista previa redonda y sus opciones */
+.cara-vista { display: grid; place-items: center; padding: 10px 0 26px; }
+.cara-vista svg { overflow: visible; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .22)) drop-shadow(0 2px 4px rgba(0, 0, 0, .18)); }
+.cara-vista .cv-txt { font: 500 14px var(--sans); letter-spacing: -0.005em; }
+.cara-vista .cv-txt.b { font-weight: 700; }
+.cara-vista .cv-num { font: 500 15px var(--display, var(--sans)); font-variant-numeric: tabular-nums; }
+.cara-vista .cv-hora { font: 300 30px var(--display, var(--sans)); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.cara-vista .cv-txt.b { font-size: 15px; }
+/* los ojos parpadean como en el Pin (cada ~5 s, a veces doble) */
+.cara-vista .cv-ojos { transform-box: fill-box; transform-origin: center; animation: cv-parpadeo 5.2s infinite; }
+@keyframes cv-parpadeo { 0%, 88%, 100% { transform: scaleY(1); } 90% { transform: scaleY(.08); } 92.5% { transform: scaleY(1); }
+  95% { transform: scaleY(.08); } 97% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .cara-vista .cv-ojos { animation: none; } }
+.cara-cab { margin-top: 22px; }
+.cara-op { padding: 14px 12px 16px; display: grid; gap: 16px; }
+.cara-ojos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.cara-ojo { display: grid; justify-items: center; gap: 7px; background: none; border: 0; padding: 0; color: var(--tenue); font-size: 12px;
+  -webkit-tap-highlight-color: transparent; }
+.cara-ojo .cara-mini { width: 52px; height: 52px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 0 2.5px transparent; transition: box-shadow .2s, transform .15s; }
+.cara-ojo[aria-pressed="true"] .mini { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 0 2px var(--hoja), 0 0 0 4px var(--c); }
+.cara-ojo[aria-pressed="true"] .n { color: var(--tinta); font-weight: 600; }
+.cara-ojo:active .mini { transform: scale(.93); }
+.cara-colores { display: flex; justify-content: space-between; padding: 12px 6px 0; border-top: .5px solid var(--linea); }
+.cara-color { width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; background: var(--c);
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .18); transition: box-shadow .2s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.cara-color[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--hoja), 0 0 0 4.5px var(--c); }
+.cara-color:active { transform: scale(.9); }
+.cara-ojo .cara-mini { display: block; flex: none; margin: 0; }
+.cara-ojo .cara-mini { outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s, transform .15s; box-shadow: none !important; }
+.cara-ojo[aria-pressed="true"] .cara-mini { outline-color: var(--c); }
+
+/* Toques cómodos (auditoría de UX, nov 2026): chips y botones chicos de 36 pt; con el área invisible de
+   app.css (::after) el toque mide 44 pt. Va al final para ganarle a las alturas de arriba. */
+.chip, .mini { height: 36px; }
+.cita-cab .mini { height: 34px; }
+.chip::after, .mini::after { top: -5px; bottom: -5px; }
+/* el rojo de «Cerrar sesión» / «Borrar» sobre blanco daba 3.7:1; este da 5.2:1 (en oscuro se queda el de antes) */
+@media (prefers-color-scheme: light) {
+  .fila.peligro .t, .icono-btn.peligro, .btn.peligro-t, .fila.v-vence.urgente .valor, .fila.v-vence.vencido .valor { color: #D70015; }
+  .btn.peligro { background: #D70015; }
+}
+
+/* ------------------------------------------------ los colores de onixpin.com
+   Como en la página: cada tema con su color (Salud verde, Dinero amarillo, tu día azul), la proteína coral, los carbs
+   amarillos, la grasa verde, y lo que urge con una raya amarilla. El fondo y el texto se quedan neutros. */
+.tono-verde { --tono: var(--verde); } .tono-amarillo { --tono: var(--amarillo); } .tono-azul { --tono: var(--azul); }
+.tono-coral { --tono: var(--coral); } .tono-rosa { --tono: var(--rosa); } .tono-rojo { --tono: var(--rojo); }
+.v-rejilla[class*="tono-"] .v-celda-t svg, .ico-tono svg, .ico-tono { color: var(--tono); }
+.medidor[class*="tono-"] .m-riel span { background: var(--tono); }
+.v-macros .c::before, .v-macros .g::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.v-macros .c::before { background: var(--amarillo); } .v-macros .g::before { background: var(--verde); }
+
+/* mientras una pantalla entra o sale (main.jsx, empujando): barras sólidas, sin desenfoque. En el iPhone el desenfoque
+   de lo que se mueve por detrás dejaba copias de la pantalla al regresar (2 dic 2026) */
+body.empujando .tabs, body.empujando .navbar.solida, body.empujando .panel-barra, body.empujando .player {
+  background: var(--hoja) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* con zoom de dos dedos (teclado.js pone html.con-zoom mientras visualViewport.scale > 1; el zoom se queda, por
+   accesibilidad): nada de desenfoque ni de capas promovidas, y lo que tapa la pantalla de hasta arriba no se pinta. En el
+   iPhone, al acercar, las capas se volvían a pintar a destiempo y parpadeaba enseñando la pantalla de atrás (3 dic 2026) */
+html.con-zoom * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.con-zoom .pila.empujada { will-change: auto; }
+html.con-zoom .pila[data-tab]:has(> .pila.empujada) > :not(:last-child) { visibility: hidden; }

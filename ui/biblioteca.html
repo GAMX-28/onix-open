@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grabaciones</title>
+<style>
+:root {
+  /* mismos tonos que la isla y Ajustes: grises neutros en escalones, un solo acento (el lila de los ojos) */
+  --fondo: #0B0B0D;
+  --hundido: #111113;
+  --panel: #161618;
+  --encima: #1C1C1F;
+  --linea: #232327;
+  --texto: #F5F5F7;
+  --tenue: #A1A1A8;
+  --suave: #6E6E76;
+  --lila: #B8A1FF;
+  --lila-tinte: rgba(184, 161, 255, .16);
+  --arena: #E0C08A;
+  --bien: #30D158;
+  --mal: #FF6961;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --serif: "New York", ui-serif, "Iowan Old Style", Charter, "Sitka Text", Georgia, serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --fondo: #FFFFFF; --hundido: #F7F7F8; --panel: #FFFFFF; --encima: #FFFFFF; --linea: #E5E5EA;
+    --texto: #1D1D1F; --tenue: #6E6E73; --suave: #8E8E93; --lila: #6E52D9; --lila-tinte: rgba(110, 82, 217, .10);
+    --arena: #9A7A3C; --bien: #28A745; --mal: #E5372B; color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 14px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--lila); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--lila-tinte); }
+
+/* ---------- armazón */
+.app { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+aside { background: var(--hundido); border-right: 1px solid var(--linea); display: flex; flex-direction: column; min-height: 0; }
+main { min-width: 0; min-height: 0; overflow-y: auto; }
+
+/* ---------- lateral */
+.buscador { padding: 18px 16px 10px; }
+.buscador input { width: 100%; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px;
+  padding: 9px 12px; outline: none; }
+.buscador input::placeholder { color: var(--suave); }
+.buscador input:focus { border-color: var(--lila); }
+.materias { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 4px 16px 12px; border-bottom: 1px solid var(--linea); }
+.materias button { background: none; border: 0; padding: 4px 0; color: var(--tenue); }
+.materias button[aria-pressed="true"] { color: var(--texto); box-shadow: inset 0 -2px 0 var(--lila); }
+.materias button:hover { color: var(--texto); }
+.lista { overflow-y: auto; flex: 1; padding: 6px 8px 20px; }
+.grupo { color: var(--suave); font-size: 12.5px; padding: 14px 8px 6px; }
+.item { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px;
+  padding: 9px 10px 10px; color: var(--texto); }
+.item:hover { background: var(--panel); }
+.item[aria-current="true"] { background: var(--panel); box-shadow: inset 2px 0 0 var(--lila); }
+.item b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item span { display: block; color: var(--tenue); font-size: 12.5px; margin-top: 2px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.grabando { margin: 10px 16px 0; color: var(--lila); font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.grabando::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mal); }
+
+/* ---------- cabeza de la grabación */
+.cabeza { padding: 30px 40px 0; max-width: 1180px; }
+.fila-titulo { display: flex; align-items: flex-start; gap: 16px; }
+h1 { font: 700 28px/1.15 var(--display); letter-spacing: -.02em; margin: 0; flex: 1;
+  outline: none; border-radius: 4px; }
+h1[contenteditable="true"] { box-shadow: 0 0 0 1px var(--linea); padding: 0 4px; margin-left: -4px; }
+.meta { color: var(--tenue); margin-top: 6px; }
+.meta button { background: none; border: 0; padding: 0; color: var(--tenue); border-bottom: 1px dashed var(--suave); }
+.meta button:hover { color: var(--texto); }
+.acciones { display: flex; gap: 6px; flex-shrink: 0; padding-top: 2px; }
+.boton { background: var(--encima); border: 1px solid var(--linea); border-radius: 16px; padding: 6px 14px; font-weight: 500; }
+.boton:hover { background: var(--linea); }
+.boton:hover { border-color: var(--suave); }
+.boton.primario { background: var(--lila); border-color: var(--lila); color: #16121f; font-weight: 500; }
+.menu { position: relative; }
+.menu-lista { position: absolute; right: 0; top: calc(100% + 6px); background: var(--encima); border: 1px solid var(--linea);
+  border-radius: 10px; padding: 6px; min-width: 230px; z-index: 20; display: none;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35); }
+.menu[data-abierto] .menu-lista { display: block; }
+.menu-lista button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px;
+  padding: 8px 10px; }
+.menu-lista button small { display: block; color: var(--suave); font-size: 12px; }
+.menu-lista button:hover { background: var(--lila-tinte); }
+.menu-lista hr { border: 0; border-top: 1px solid var(--linea); margin: 6px 4px; }
+.menu-lista .peligro { color: var(--mal); }
+
+/* ---------- la cinta */
+.cinta { margin-top: 26px; position: relative; user-select: none; }
+.cinta svg { display: block; width: 100%; height: 92px; cursor: pointer; overflow: visible; }
+.cinta .globo { position: absolute; top: -6px; transform: translate(-50%, -100%); background: var(--encima);
+  border: 1px solid var(--linea); border-radius: 6px; padding: 4px 8px; font-size: 12.5px; white-space: nowrap;
+  pointer-events: none; display: none; }
+.reproductor { display: flex; align-items: center; gap: 14px; padding: 14px 0 18px; border-bottom: 1px solid var(--linea); }
+.play { width: 38px; height: 38px; border-radius: 50%; background: var(--lila); border: 0; display: grid;
+  place-items: center; flex-shrink: 0; }
+.play svg { fill: #16121f; }
+.play:disabled { opacity: .35; cursor: default; }
+.tiempo { color: var(--tenue); min-width: 108px; }
+.tiempo b { color: var(--texto); font-weight: 500; }
+.capitulo-actual { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chico { white-space: nowrap; background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 8px; color: var(--tenue); }
+.chico:hover { color: var(--texto); border-color: var(--linea); }
+
+/* ---------- pestañas */
+.pestanas { display: flex; gap: 24px; padding: 0 40px; border-bottom: 1px solid var(--linea); position: sticky; top: 0;
+  background: var(--fondo); z-index: 10; }
+.pestanas button { white-space: nowrap; background: none; border: 0; padding: 14px 0 12px; color: var(--tenue); }
+.pestanas button[aria-selected="true"] { color: var(--texto); }
+.pestanas button { transition: color .2s ease; }
+/* la rayita de la pestaña elegida se desliza a la nueva (como en la app del cel), con un rebotito */
+.pestanas .raya { position: absolute; bottom: -1px; left: 0; height: 2px; border-radius: 2px; background: var(--lila);
+  width: var(--w, 0); transform: translateX(var(--x, 0)); pointer-events: none;
+  transition: transform .34s cubic-bezier(.34, 1.36, .5, 1), width .34s cubic-bezier(.34, 1.36, .5, 1); }
+.pestanas .raya.quieta { transition: none; }
+@keyframes entra-pestana { from { opacity: 0; transform: translateY(4px); } }
+.cuerpo.entra { animation: entra-pestana .22s cubic-bezier(.2, .8, .2, 1); }
+.pestanas button:hover { color: var(--texto); }
+.cuerpo { padding: 28px 40px 80px; max-width: 1180px; }
+
+/* ---------- notas */
+.notas { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; }
+.lectura { font: 16.5px/1.7 var(--serif); max-width: 66ch; }
+.lectura p { margin: 0 0 1em; }
+h2 { font-size: 15px; font-weight: 600; margin: 34px 0 12px; }
+.notas h2:first-child, .lateral-notas h2:first-child { margin-top: 0; }
+.puntos { list-style: none; margin: 0; padding: 0; max-width: 72ch; }
+.puntos li { display: grid; grid-template-columns: 58px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linea); }
+.puntos li:first-child { border-top: 0; }
+.marca { background: none; border: 0; padding: 1px 0; color: var(--lila); text-align: left; align-self: start; }
+.marca:hover { text-decoration: underline; }
+.marca:disabled { color: var(--suave); cursor: default; text-decoration: none; }
+.puntos b { font-weight: 600; }
+.fuente-pc { margin-top: 6px; color: var(--tenue); font-size: 13px; }
+.fuente-pc summary { cursor: pointer; }
+.fuente-pc blockquote { margin: 6px 0 0; padding: 6px 10px; border-left: 2px solid var(--linea); }
+.lateral-notas ul { list-style: none; margin: 0; padding: 0; }
+.lateral-notas li { padding: 7px 0; border-top: 1px solid var(--linea); color: var(--texto); }
+.lateral-notas li:first-child { border-top: 0; }
+.lateral-notas li small { display: block; color: var(--tenue); }
+.lateral-notas .capitulos li { display: grid; grid-template-columns: 58px 1fr; gap: 8px; }
+.vacio-chico { color: var(--suave); }
+
+/* ---------- transcripción */
+.herramientas { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; }
+.herramientas input { flex: 0 1 340px; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px;
+  padding: 7px 11px; outline: none; }
+.herramientas input:focus { border-color: var(--lila); }
+.herramientas .cuenta { color: var(--tenue); }
+.transcripcion { max-width: 78ch; }
+.parrafo { display: grid; grid-template-columns: 70px 1fr; gap: 14px; padding: 8px 0; }
+.parrafo .lado { padding-top: 3px; }
+.parrafo .lado .marca { display: block; }
+.quien { display: block; background: none; border: 0; padding: 0; margin-top: 2px; color: var(--tenue); font-size: 12.5px;
+  text-align: left; }
+.quien[data-t="Llamada"], .quien.llamada { color: var(--arena); }
+.quien:hover { text-decoration: underline; }
+.parrafo p { margin: 0; font: 16px/1.72 var(--serif); }
+.frase { cursor: pointer; border-radius: 3px; }
+.frase:hover { background: var(--lila-tinte); }
+.frase.ahora { background: var(--lila-tinte); box-shadow: 0 0 0 2px var(--lila-tinte); }
+mark { background: rgba(216, 195, 155, .3); color: inherit; border-radius: 2px; }
+mark.aqui { background: var(--arena); color: #1d1b22; }
+
+/* ---------- mapas */
+.lienzo { background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; overflow: auto; }
+.lienzo svg { display: block; min-width: 760px; width: 100%; }
+.nota-pie { color: var(--suave); margin-top: 10px; font-size: 13px; }
+.concepto rect { fill: var(--encima); stroke: var(--linea); }
+.concepto.central rect { stroke: var(--lila); }
+.concepto text { fill: var(--texto); font-size: 13.5px; font-weight: 500; }
+.concepto { cursor: grab; }
+.enlace line { stroke: var(--suave); stroke-width: 1.1; }
+.enlace text { fill: var(--tenue); font-size: 11.5px; }
+
+/* ---------- estudiar */
+.modos { display: flex; gap: 6px; margin-bottom: 22px; }
+.modos button { background: none; border: 1px solid var(--linea); border-radius: 999px; padding: 6px 14px; color: var(--tenue); }
+.modos button[aria-pressed="true"] { color: var(--texto); border-color: var(--lila); background: var(--lila-tinte); }
+.tarjeta { max-width: 620px; min-height: 250px; border: 1px solid var(--linea); border-radius: 14px; background: var(--panel);
+  padding: 34px 36px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+.tarjeta .lado-a { font: 22px/1.4 var(--serif); }
+.tarjeta .lado-b { font: 17px/1.6 var(--serif); color: var(--texto); margin-top: 18px; padding-top: 18px;
+  border-top: 1px solid var(--linea); }
+.tarjeta small { color: var(--suave); margin-top: 22px; }
+.controles-estudio { display: flex; gap: 8px; align-items: center; margin-top: 16px; max-width: 620px; }
+.controles-estudio .avance { color: var(--tenue); margin-right: auto; }
+.pregunta { max-width: 660px; }
+.pregunta h3 { font: 20px/1.45 var(--serif); font-weight: 400; margin: 0 0 18px; }
+.opcion { display: block; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--linea);
+  border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+.opcion:hover:not(:disabled) { border-color: var(--suave); }
+.opcion.correcta { border-color: var(--bien); box-shadow: inset 3px 0 0 var(--bien); }
+.opcion.incorrecta { border-color: var(--mal); box-shadow: inset 3px 0 0 var(--mal); }
+.opcion:disabled { cursor: default; }
+.explicacion { color: var(--tenue); margin: 12px 0 0; }
+.al-cel { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--linea); display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; max-width: 660px; }
+.al-cel span { color: var(--tenue); margin-right: 6px; }
+
+/* ---------- resultados de búsqueda */
+.resultados { padding: 30px 40px 80px; max-width: 900px; }
+.resultados h1 { margin-bottom: 4px; }
+.respuesta { margin: 22px 0 10px; padding: 18px 20px; border-radius: 12px; background: var(--panel); border: 1px solid var(--linea);
+  font: 16.5px/1.65 var(--serif); }
+.respuesta .cita { font: 12.5px var(--sans); color: var(--lila); vertical-align: super; background: none; border: 0; padding: 0 1px; }
+.res-grupo { margin-top: 26px; }
+.res-grupo h3 { font-size: 15px; font-weight: 600; margin: 0; }
+.res-grupo h3 small { font-weight: 400; color: var(--tenue); }
+.res { display: grid; grid-template-columns: 58px 1fr; gap: 10px; width: 100%; text-align: left; background: none; border: 0;
+  border-radius: 8px; padding: 8px 6px; }
+.res:hover { background: var(--panel); }
+.res span:last-child { font: 15px/1.6 var(--serif); }
+.res em { font-style: normal; background: rgba(216, 195, 155, .3); border-radius: 2px; }
+.res .tipo { color: var(--tenue); font: 12.5px var(--sans); margin-right: 6px; }
+
+/* ---------- vacío, diálogos, avisos */
+.vacio { display: grid; place-items: center; height: 100%; padding: 40px; }
+.vacio div { max-width: 420px; }
+.vacio h1 { margin-bottom: 10px; }
+.vacio p { color: var(--tenue); font-size: 15px; }
+dialog { background: var(--encima); color: var(--texto); border: 1px solid var(--linea); border-radius: 14px; padding: 24px;
+  width: min(560px, 92vw); }
+dialog::backdrop { background: rgba(8, 7, 10, .6); }
+dialog h2 { margin-top: 0; font-size: 17px; }
+dialog p { color: var(--tenue); margin-top: 0; }
+.opciones-plantilla label { display: flex; gap: 10px; align-items: flex-start; padding: 9px 4px; border-top: 1px solid var(--linea); }
+.opciones-plantilla label:first-child { border-top: 0; }
+.opciones-plantilla small { display: block; color: var(--tenue); }
+dialog textarea, dialog input[type=text] { width: 100%; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px;
+  padding: 9px 11px; outline: none; }
+dialog textarea { min-height: 110px; resize: vertical; }
+.pie-dialogo { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.aviso { position: fixed; left: 320px; bottom: 22px; background: var(--encima); border: 1px solid var(--linea); border-radius: 10px;
+  padding: 10px 14px; max-width: 460px; box-shadow: 0 12px 32px rgba(0, 0, 0, .35); opacity: 0; transform: translateY(8px);
+  transition: opacity .18s, transform .18s; pointer-events: none; }
+.aviso.ver { opacity: 1; transform: none; }
+.cargando { color: var(--suave); padding: 40px; }
+
+@media (max-width: 980px) { .notas { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .reproductor { gap: 8px; }
+  .app { grid-template-columns: 1fr; }
+  aside { height: auto; max-height: 45vh; }
+  .cabeza, .cuerpo, .resultados { padding-left: 16px; padding-right: 16px; }
+  .pestanas { padding: 0 16px; gap: 18px; overflow-x: auto; }
+  .fila-titulo { flex-direction: column; }
+  .aviso { left: 16px; right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="buscador"><input id="q" type="search" placeholder="Buscar en tus grabaciones" autocomplete="off"
+      aria-label="Buscar en tus grabaciones"></div>
+    <div class="materias" id="materias" role="group" aria-label="Filtrar por materia"></div>
+    <div id="grabando" class="grabando" hidden>Grabando ahorita</div>
+    <nav class="lista" id="lista" aria-label="Grabaciones"></nav>
+  </aside>
+  <main id="principal"><div class="cargando">Abriendo tus grabaciones</div></main>
+</div>
+<audio id="audio" preload="metadata"></audio>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<dialog id="dlg-rehacer">
+  <h2>Volver a hacer las notas</h2>
+  <p>Escoge cómo enfocarlas. Usa Claude una vez (Haiku) y las notas de ahorita se guardan en la carpeta por si quieres regresar.</p>
+  <div class="opciones-plantilla" id="plantillas"></div>
+  <details style="margin-top:14px">
+    <summary style="cursor:pointer;color:var(--tenue)">Crear una plantilla tuya</summary>
+    <div style="display:grid;gap:8px;margin-top:10px">
+      <input type="text" id="pl-nombre" placeholder="Nombre, por ejemplo Laboratorio de física">
+      <textarea id="pl-enfoque" placeholder="Qué quieres que saque, por ejemplo: los pasos del experimento, las mediciones con sus unidades y los errores que mencionó el profe."></textarea>
+      <div><button class="boton" id="pl-guardar" type="button">Guardar plantilla</button></div>
+    </div>
+  </details>
+  <div class="pie-dialogo">
+    <button class="boton" type="button" data-cerrar>Cancelar</button>
+    <button class="boton primario" type="button" id="rehacer-ya">Hacer las notas</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-texto">
+  <h2 id="dt-titulo"></h2>
+  <p id="dt-ayuda"></p>
+  <input type="text" id="dt-valor">
+  <div class="pie-dialogo">
+    <button class="boton" type="button" data-cerrar>Cancelar</button>
+    <button class="boton primario" type="button" id="dt-ok">Guardar</button>
+  </div>
+</dialog>
+
+<script src="/mapa.js"></script>
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const audio = $("#audio");
+const E = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+const estado = { lista: [], materias: [], materia: "", actual: null, pestana: "notas", grabando: false };
+// un color por persona: tú en lila, la llamada en arena, y los demás en tonos que se distinguen sin gritar
+const TONOS = ["#8fc1b5", "#9db4e8", "#e0a3b8", "#c9b37e", "#a8d08d"];
+function colorDe(nombre) {
+  if (!nombre) return "var(--tenue)";
+  if (nombre === "Tú") return "var(--lila)";
+  if (nombre === "Llamada") return "var(--arena)";
+  const orden = [...new Set((estado.actual?.segmentos || []).map((s) => s.hablante).filter((h) => h && h !== "Tú" && h !== "Llamada"))];
+  const i = orden.indexOf(nombre);
+  return TONOS[(i < 0 ? 0 : i) % TONOS.length];
+}
+
+function mmss(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`;
+}
+function duracionTexto(s) {
+  const m = Math.round((s || 0) / 60);
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + " min" : ""}`.trim();
+}
+function fechaCorta(t) {
+  const d = new Date(t * 1000), hoy = new Date();
+  const ayer = new Date(hoy); ayer.setDate(hoy.getDate() - 1);
+  const hora = d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === hoy.toDateString()) return `hoy, ${hora}`;
+  if (d.toDateString() === ayer.toDateString()) return `ayer, ${hora}`;
+  return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES_L[d.getMonth()]}`;
+}
+function grupoDe(t) {
+  const d = new Date(t * 1000), hoy = new Date();
+  const dias = Math.floor((new Date(hoy.toDateString()) - new Date(d.toDateString())) / 864e5);
+  if (dias < 7) return "Esta semana";
+  if (dias < 14) return "La semana pasada";
+  if (d.getFullYear() === hoy.getFullYear()) return MESES_L[d.getMonth()][0].toUpperCase() + MESES_L[d.getMonth()].slice(1);
+  return `${MESES_L[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+let avisoT;
+function aviso(texto) {
+  const a = $("#aviso"); a.textContent = texto; a.classList.add("ver");
+  clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove("ver"), 4200);
+}
+
+async function api(ruta, datos) {
+  const op = datos === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Onix": "1" }, body: JSON.stringify(datos) };
+  const r = await fetch("/api/" + ruta, op);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Ónix no contestó, revisa que siga abierto");
+  return j;
+}
+
+/* ================================================================== lista */
+async function cargarLista(sincronizar) {
+  const j = await api("lista" + (sincronizar ? "?sincronizar=1" : ""));
+  estado.lista = j.grabaciones; estado.materias = j.materias; estado.grabando = j.grabando;
+  $("#grabando").hidden = !estado.grabando;
+  pintarMaterias(); pintarLista();
+}
+function pintarMaterias() {
+  const m = $("#materias");
+  if (!estado.materias.length) { m.hidden = true; return; }
+  m.hidden = false;
+  m.innerHTML = [["", "Todas"], ...estado.materias.map((x) => [x, x])]
+    .map(([v, t]) => `<button type="button" data-m="${E(v)}" aria-pressed="${estado.materia === v}">${E(t)}</button>`).join("");
+}
+function pintarLista() {
+  const items = estado.lista.filter((g) => !estado.materia || g.materia === estado.materia);
+  let grupo = "", html = "";
+  for (const g of items) {
+    const gr = grupoDe(g.inicio);
+    if (gr !== grupo) { html += `<div class="grupo">${E(gr)}</div>`; grupo = gr; }
+    const f = new Date(g.inicio * 1000);
+    const sub = [g.materia, `${f.getDate()} ${MESES[f.getMonth()]}`, duracionTexto(g.duracion)].filter(Boolean).join(", ");
+    html += `<button class="item" type="button" data-id="${g.id}" aria-current="${estado.actual?.id === g.id}">
+      <b>${E(g.titulo)}</b><span>${E(sub)}</span></button>`;
+  }
+  $("#lista").innerHTML = html || `<div class="grupo">Nada en esta materia todavía</div>`;
+}
+$("#materias").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  estado.materia = b.dataset.m; pintarMaterias(); pintarLista();
+});
+$("#lista").addEventListener("click", (e) => {
+  const b = e.target.closest(".item"); if (b) abrir(b.dataset.id);
+});
+
+/* ================================================================== una grabación */
+async function abrir(id, segundo) {
+  if (!id) return;
+  if (estado.actual?.id !== id) {
+    $("#principal").innerHTML = `<div class="cargando">Abriendo</div>`;
+    estado.actual = await api("grabacion/" + id);
+    audio.src = estado.actual.audio ? "/api/audio/" + id : "";
+    history.replaceState(null, "", "#" + id);
+    pintarGrabacion();
+    pintarLista();
+  }
+  if (segundo != null) irA(segundo, true);
+}
+
+function pintarGrabacion() {
+  const g = estado.actual, d = g.datos || {};
+  const fecha = new Date(g.inicio * 1000);
+  const meta = [
+    `<button type="button" id="cambiar-materia" title="Cambiar materia">${E(g.materia || "Sin materia")}</button>`,
+    `${DIAS[fecha.getDay()]} ${fecha.getDate()} de ${MESES_L[fecha.getMonth()]}, ${fecha.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" })}`,
+    duracionTexto(g.duracion),
+    g.origen === "pin" ? "grabada con el Pin" : "",
+  ].filter(Boolean).join(", ");
+  $("#principal").innerHTML = `
+    <section class="cabeza">
+      <div class="fila-titulo">
+        <h1 id="titulo" title="Clic para cambiar el nombre">${E(g.titulo)}</h1>
+        <div class="acciones">
+          <div class="menu" id="m-exportar"><button class="boton" type="button" aria-haspopup="true">Exportar</button>
+            <div class="menu-lista" role="menu">
+              ${g.hay_word ? `<button data-x="docx">Word<small>El resumen y la transcripción</small></button>` : ""}
+              <button data-x="md">Markdown<small>Para Obsidian o Notion, con el mapa y las tarjetas</small></button>
+              <button data-x="anki">Tarjetas para Anki<small>En Anki: Archivo, Importar</small></button>
+              <button data-x="mapa">Mapa mental<small>Una página que abre sin internet</small></button>
+              <button data-x="srt">Subtítulos SRT</button>
+              <button data-x="txt">Transcripción en texto</button>
+            </div></div>
+          <div class="menu" id="m-mas"><button class="boton" type="button" aria-haspopup="true">Más</button>
+            <div class="menu-lista" role="menu">
+              <button data-a="rehacer">Volver a hacer las notas<small>Con otra plantilla, usa Claude una vez</small></button>
+              <button data-a="word-cel">Mandar el Word al cel</button>
+              <button data-a="carpeta">Abrir la carpeta</button>
+              <hr><button data-a="papelera" class="peligro">Mover a la papelera<small>Va a Clases y juntas\\_papelera</small></button>
+            </div></div>
+        </div>
+      </div>
+      <div class="meta">${meta}</div>
+      <div class="cinta" id="cinta"><svg id="cinta-svg" role="slider" tabindex="0" aria-label="Posición en la grabación"
+        aria-valuemin="0" aria-valuemax="${Math.round(g.duracion)}" aria-valuenow="0"></svg><div class="globo" id="globo"></div></div>
+      <div class="reproductor">
+        <button class="play" id="play" type="button" aria-label="Reproducir" ${g.audio ? "" : "disabled"}>${icono("play")}</button>
+        <span class="tiempo"><b id="t-ahora">0:00</b> de ${mmss(g.duracion)}</span>
+        <span class="capitulo-actual" id="cap-actual"></span>
+        <button class="chico" type="button" data-salto="-15" aria-label="Regresar 15 segundos">−15 s</button>
+        <button class="chico" type="button" data-salto="15" aria-label="Adelantar 15 segundos">+15 s</button>
+        <button class="chico" type="button" id="velocidad" aria-label="Velocidad">1×</button>
+      </div>
+    </section>
+    <nav class="pestanas" role="tablist">
+      ${[["notas", "Notas"], ["transcripcion", "Transcripción"], ["mapa", "Mapa mental"], ["conceptos", "Conceptos"], ["estudiar", "Estudiar"]]
+        .map(([k, t]) => `<button role="tab" type="button" data-p="${k}" aria-selected="${estado.pestana === k}">${t}</button>`).join("")}
+      <i class="raya quieta"></i>
+    </nav>
+    <section class="cuerpo" id="cuerpo"></section>`;
+  if (!g.audio) $("#play").title = "Esta grabación no tiene audio guardado";
+  pintarCinta(); pintarPestana(); actualizarTiempo();
+  requestAnimationFrame(() => moverRaya(false));
+  if (document.fonts) document.fonts.ready.then(() => moverRaya(false));
+}
+
+function icono(n) {
+  return n === "play" ? `<svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 1 1.5z"/></svg>`
+    : `<svg width="14" height="16" viewBox="0 0 14 16"><rect x="1" y="1" width="4" height="14" rx="1"/><rect x="9" y="1" width="4" height="14" rx="1"/></svg>`;
+}
+
+/* ---------- la cinta: cuánto se habló en cada momento, quién, capítulos y puntos clave */
+function pintarCinta() {
+  const g = estado.actual, d = g.datos || {}, svg = $("#cinta-svg");
+  const W = svg.clientWidth || 1000, H = 92, N = Math.max(60, Math.min(220, Math.floor(W / 5)));
+  const dur = Math.max(1, g.duracion || (g.segmentos.at(-1)?.fin ?? 1));
+  const palabras = new Array(N).fill(0), quien = Array.from({ length: N }, () => ({}));
+  for (const s of g.segmentos) {
+    const n = s.texto.split(/\s+/).length, a = Math.floor((s.inicio / dur) * N), b = Math.min(N - 1, Math.floor((s.fin / dur) * N));
+    for (let i = a; i <= b; i++) {
+      const p = n / (b - a + 1); palabras[i] += p;
+      if (s.hablante) quien[i][s.hablante] = (quien[i][s.hablante] || 0) + p;
+    }
+  }
+  const dominante = quien.map((q) => Object.entries(q).sort((x, y) => y[1] - x[1])[0]?.[0] || "");
+  estado.cintaQuien = dominante;
+  const max = Math.max(1, ...palabras), paso = W / N, barra = Math.max(1.5, paso * 0.62);
+  const BASE = 64, ALTO = 40;
+  let h = "";
+  // capítulos: tramos con su nombre arriba
+  const caps = d.capitulos || [];
+  caps.forEach((c, i) => {
+    const x = (c.en / dur) * W, x2 = i + 1 < caps.length ? (caps[i + 1].en / dur) * W : W;
+    h += `<line x1="${x}" x2="${x}" y1="10" y2="${BASE + 6}" stroke="var(--linea)" stroke-width="1"/>`;
+    if (x2 - x > 70) h += `<text x="${x + 6}" y="14" fill="var(--suave)" font-size="11.5">${E(c.titulo.length > (x2 - x) / 7 ? c.titulo.slice(0, Math.floor((x2 - x) / 7) - 1) + "…" : c.titulo)}</text>`;
+  });
+  for (let i = 0; i < N; i++) {
+    const v = palabras[i] / max, alto = Math.max(1.5, v * ALTO), x = i * paso + (paso - barra) / 2;
+    const color = dominante[i] ? colorDe(dominante[i]) : "var(--tenue)";
+    h += `<rect class="b" data-i="${i}" data-c="${dominante[i] ? 1 : 0}" x="${x.toFixed(1)}" y="${(BASE - alto).toFixed(1)}" width="${barra.toFixed(1)}" height="${alto.toFixed(1)}" rx="${Math.min(1, barra / 2)}" fill="${color}" opacity=".55"/>`;
+  }
+  // puntos clave: marcas abajo de la línea
+  for (const p of d.puntos || []) if (p.en != null) {
+    const x = (p.en / dur) * W;
+    h += `<circle cx="${x}" cy="${BASE + 14}" r="3" fill="var(--lila)" opacity=".85"><title>${E(p.tema)}</title></circle>`;
+  }
+  h += `<line x1="0" x2="${W}" y1="${BASE + 0.5}" y2="${BASE + 0.5}" stroke="var(--linea)"/>`;
+  h += `<g id="cabezal"><line x1="0" x2="0" y1="6" y2="${BASE + 22}" stroke="var(--lila)" stroke-width="2"/></g>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = h;
+  estado.cinta = { W, N, paso, dur };
+  pintarAvanceCinta();
+}
+function pintarAvanceCinta() {
+  const c = estado.cinta; if (!c) return;
+  const t = audio.currentTime || estado.posicion || 0, x = (t / c.dur) * c.W;
+  const cab = $("#cabezal"); if (cab) cab.setAttribute("transform", `translate(${x.toFixed(1)},0)`);
+  const hasta = Math.floor((t / c.dur) * c.N);
+  $$("#cinta-svg rect.b").forEach((r) => {
+    const i = +r.dataset.i;
+    r.setAttribute("opacity", i < hasta ? ".95" : ".5");
+    if (r.dataset.c === "0") r.setAttribute("fill", i < hasta ? "var(--lila)" : "var(--tenue)");
+  });
+  $("#cinta-svg").setAttribute("aria-valuenow", Math.round(t));
+}
+function segundoEn(e) {
+  const r = $("#cinta-svg").getBoundingClientRect();
+  return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * estado.cinta.dur;
+}
+document.addEventListener("pointermove", (e) => {
+  const svg = $("#cinta-svg"), globo = $("#globo"); if (!svg || !estado.cinta) return;
+  const r = svg.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { globo.style.display = "none"; return; }
+  const s = segundoEn(e), cap = capituloEn(s);
+  globo.textContent = cap ? `${mmss(s)}, ${cap.titulo}` : mmss(s);
+  globo.style.left = (e.clientX - r.left) + "px"; globo.style.display = "block";
+});
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#cinta-svg")) irA(segundoEn(e), true);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.id === "cinta-svg" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault(); irA((audio.currentTime || 0) + (e.key === "ArrowLeft" ? -5 : 5));
+  }
+});
+function capituloEn(s) {
+  const caps = estado.actual?.datos?.capitulos || []; let c = null;
+  for (const x of caps) if (x.en <= s) c = x;
+  return c;
+}
+
+/* ---------- reproducir */
+function irA(s, reproducir) {
+  estado.posicion = s;
+  if (audio.src) {
+    audio.currentTime = s;
+    if (reproducir) audio.play().catch(() => {});
+  }
+  actualizarTiempo();
+  if (estado.pestana === "transcripcion") marcarFrase(true);
+}
+function actualizarTiempo() {
+  const t = audio.src ? audio.currentTime : (estado.posicion || 0);
+  const a = $("#t-ahora"); if (a) a.textContent = mmss(t);
+  const c = capituloEn(t), ca = $("#cap-actual"); if (ca) ca.textContent = c ? c.titulo : "";
+  pintarAvanceCinta();
+}
+audio.addEventListener("timeupdate", () => { actualizarTiempo(); if (estado.pestana === "transcripcion") marcarFrase(false); });
+audio.addEventListener("play", () => { const p = $("#play"); if (p) { p.innerHTML = icono("pausa"); p.setAttribute("aria-label", "Pausar"); } });
+audio.addEventListener("pause", () => { const p = $("#play"); if (p) { p.innerHTML = icono("play"); p.setAttribute("aria-label", "Reproducir"); } });
+let audioRoto = false;
+audio.addEventListener("error", () => { audioRoto = !!audio.src; });
+audio.addEventListener("loadedmetadata", () => { audioRoto = false; });
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#play")) {
+    if (audioRoto) return aviso("No pude abrir el audio de esta grabación. Revisa que siga en su carpeta.");
+    audio.paused ? audio.play().catch(() => aviso("No pude reproducir el audio")) : audio.pause();
+  }
+  const salto = e.target.closest("[data-salto]"); if (salto) irA((audio.currentTime || 0) + Number(salto.dataset.salto));
+  if (e.target.closest("#velocidad")) {
+    const v = [1, 1.25, 1.5, 1.75, 2]; audio.playbackRate = v[(v.indexOf(audio.playbackRate) + 1) % v.length];
+    $("#velocidad").textContent = audio.playbackRate + "×";
+  }
+  const m = e.target.closest(".marca[data-t]"); if (m) irA(Number(m.dataset.t), true);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea, [contenteditable=true]") || !estado.actual) return;
+  if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); $("#play")?.click(); }
+  if (e.key === "j") irA((audio.currentTime || 0) - 15);
+  if (e.key === "l") irA((audio.currentTime || 0) + 15);
+});
+
+/* ================================================================== pestañas */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".pestanas [data-p]"); if (!t) return;
+  estado.pestana = t.dataset.p;
+  $$(".pestanas [data-p]").forEach((b) => b.setAttribute("aria-selected", b === t));
+  moverRaya(true);
+  pintarPestana();
+  const c = $("#cuerpo"); if (c) { c.classList.remove("entra"); void c.offsetWidth; c.classList.add("entra"); }
+});
+function moverRaya(animar) {
+  const r = $(".pestanas .raya"), b = $('.pestanas [aria-selected="true"]'); if (!r || !b) return;
+  r.classList.toggle("quieta", !animar);
+  r.style.setProperty("--x", b.offsetLeft + "px"); r.style.setProperty("--w", b.offsetWidth + "px");
+}
+window.addEventListener("resize", () => moverRaya(false));
+function pintarPestana() {
+  const c = $("#cuerpo"); if (!c) return;
+  ({ notas: pintarNotas, transcripcion: pintarTranscripcion, mapa: pintarMapa, conceptos: pintarConceptos, estudiar: pintarEstudiar })[estado.pestana](c);
+}
+// lo que se dijo de donde salió ese punto (al pasar el mouse sobre el minuto se ve completo)
+const fuenteT = (x) => (x.fuentes || []).length ? `<details class="fuente-pc"><summary>De dónde salió</summary>${x.fuentes.map((f) => `<blockquote>${marcaT(f.de)} ${E(f.texto)}</blockquote>`).join("")}</details>` : "";
+const marcaT = (t) => t == null ? `<button class="marca" disabled>sin hora</button>` : `<button class="marca" type="button" data-t="${Number(t) || 0}">${mmss(Number(t) || 0)}</button>`;
+
+function pintarNotas(c) {
+  const d = estado.actual.datos || {};
+  if (!d.resumen) {
+    c.innerHTML = `<p class="vacio-chico">Esta grabación no tiene notas todavía. En Más, «Volver a hacer las notas» las arma con la transcripción.</p>`;
+    return;
+  }
+  const lista = (titulo, items, f) => items?.length ? `<h2>${titulo}</h2><ul>${items.map(f).join("")}</ul>` : "";
+  c.innerHTML = `<div class="notas">
+    <div>
+      <div class="lectura">${d.resumen.split(/\n\n+/).map((p) => `<p>${E(p)}</p>`).join("")}</div>
+      ${d.puntos?.length ? `<h2>Puntos clave</h2><ul class="puntos">${d.puntos.map((p) => `<li>${marcaT(p.en)}<div><b>${E(p.tema)}</b>. ${E(p.detalle)}${fuenteT(p)}</div></li>`).join("")}</ul>` : ""}
+      ${(d.secciones || []).filter((x) => x.renglones?.length).map((x) => `<h2>${E(x.titulo)}</h2><ul class="puntos">${x.renglones.map((r) => `<li>${marcaT(r.fuentes?.[0]?.de ?? null)}<div>${E(r.texto)}${fuenteT(r)}</div></li>`).join("")}</ul>`).join("")}
+      ${d.marcas?.length ? `<h2>Lo que marcaste</h2><ul class="puntos">${d.marcas.map((m) => `<li>${marcaT(m.en)}<div>${E(m.que)}</div></li>`).join("")}</ul>` : ""}
+      ${d.plantilla_nombre ? `<p class="vacio-chico">Plantilla: ${E(d.plantilla_nombre)}${d.plantilla_porque ? ". " + E(d.plantilla_porque) : ""}</p>` : ""}
+    </div>
+    <div class="lateral-notas">
+      ${lista("Pendientes", d.pendientes, (p) => `<li>${E(p.que)}${p.cuando || p.quien ? `<small>${E([p.quien, p.cuando].filter(Boolean).join(", "))}</small>` : ""}</li>`)}
+      ${lista("Fechas", d.fechas, (p, i) => `<li>${E(p.que)}<small>${E(p.fecha ? p.fecha + (p.hora ? " " + p.hora : "") : p.cuando)}${p.fecha ? ` · <a href="api/exportar/${encodeURIComponent(estado.actual.id)}/ics-${d.fechas.indexOf(p)}">al calendario</a>` : ""}</small></li>`)}
+      ${d.capitulos?.length ? `<h2>Capítulos</h2><ul class="capitulos">${d.capitulos.map((x) => `<li>${marcaT(x.en)}<span>${E(x.titulo)}</span></li>`).join("")}</ul>` : ""}
+      ${lista("Quedó en el aire", d.dudas, (x) => `<li>${E(x)}</li>`)}
+    </div></div>`;
+}
+
+/* ---------- transcripción: párrafos por quién habla, con su minuto al lado */
+function pintarTranscripcion(c) {
+  const g = estado.actual, segs = g.segmentos;
+  if (!segs.length) { c.innerHTML = `<p class="vacio-chico">Esta grabación no tiene transcripción.</p>`; return; }
+  const parrafos = []; let actual = null;
+  segs.forEach((s, i) => {
+    const corte = !actual || s.hablante !== actual.hablante || s.inicio - actual.ultimo > 4 || s.inicio - actual.inicio > 50;
+    if (corte) { actual = { inicio: s.inicio, hablante: s.hablante || "", frases: [], ultimo: s.fin }; parrafos.push(actual); }
+    actual.frases.push(i); actual.ultimo = s.fin;
+  });
+  const etiquetaOriginal = (nombre) => Object.entries(g.hablantes || {}).find(([, v]) => v === nombre)?.[0] || nombre;
+  c.innerHTML = `<div class="herramientas"><input id="buscar-aqui" type="search" placeholder="Buscar en esta grabación" aria-label="Buscar en esta grabación">
+      <span class="cuenta" id="cuenta"></span></div>
+    <div class="transcripcion" id="transcripcion">${parrafos.map((p) => `<div class="parrafo"><div class="lado">${marcaT(p.inicio)}${p.hablante
+      ? `<button class="quien" style="color:${colorDe(p.hablante)}" type="button" data-h="${E(etiquetaOriginal(p.hablante))}" title="Clic para ponerle nombre">${E(p.hablante)}</button>` : ""}</div>
+      <p>${p.frases.map((i) => `<span class="frase" data-i="${i}">${E(segs[i].texto)}</span>`).join(" ")}</p></div>`).join("")}</div>`;
+  marcarFrase(false);
+}
+let fraseAhora = -1;
+function marcarFrase(desplazar) {
+  const segs = estado.actual?.segmentos; if (!segs) return;
+  const t = audio.src ? audio.currentTime : (estado.posicion || 0);
+  let i = -1; for (let k = 0; k < segs.length; k++) { if (segs[k].inicio <= t + 0.15) i = k; else break; }
+  if (i === fraseAhora && !desplazar) return;
+  $$(".frase.ahora").forEach((x) => x.classList.remove("ahora"));
+  const el = $(`.frase[data-i="${i}"]`);
+  if (el) { el.classList.add("ahora"); if (desplazar || !audio.paused) el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  fraseAhora = i;
+}
+document.addEventListener("click", (e) => {
+  const f = e.target.closest(".frase"); if (f && !window.getSelection().toString()) irA(estado.actual.segmentos[+f.dataset.i].inicio, true);
+  const q = e.target.closest(".quien"); if (q) pedirTexto("¿Quién es?", `Cambia «${q.textContent}» en esta grabación. Si separaste quién habla, Ónix aprende su voz y la reconoce en las siguientes.`, q.textContent, async (v) => {
+    estado.actual = await api("hablante", { id: estado.actual.id, etiqueta: q.dataset.h, nombre: v }); pintarPestana(); pintarCinta();
+  });
+});
+let marcas = [], marcaI = 0;
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "buscar-aqui") return;
+  const q = e.target.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  $$(".frase").forEach((f) => { f.innerHTML = E(estado.actual.segmentos[+f.dataset.i].texto); });
+  marcas = []; marcaI = 0;
+  if (q.length >= 2) {
+    $$(".frase").forEach((f) => {
+      const texto = estado.actual.segmentos[+f.dataset.i].texto, plano = texto.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      let k = plano.indexOf(q); if (k < 0) return;
+      let html = "", desde = 0;
+      while (k >= 0) { html += E(texto.slice(desde, k)) + `<mark>${E(texto.slice(k, k + q.length))}</mark>`; desde = k + q.length; k = plano.indexOf(q, desde); }
+      f.innerHTML = html + E(texto.slice(desde));
+    });
+    marcas = $$("#transcripcion mark");
+  }
+  $("#cuenta").textContent = q.length < 2 ? "" : marcas.length ? `${marcas.length} ${marcas.length === 1 ? "vez" : "veces"}, Enter para ir a la siguiente` : "No aparece";
+  if (marcas.length) saltarMarca(0);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.id === "buscar-aqui" && e.key === "Enter" && marcas.length) { e.preventDefault(); saltarMarca((marcaI + (e.shiftKey ? -1 : 1) + marcas.length) % marcas.length); }
+});
+function saltarMarca(i) {
+  marcas.forEach((m) => m.classList.remove("aqui")); marcaI = i;
+  marcas[i].classList.add("aqui"); marcas[i].scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+/* ---------- mapa mental */
+function pintarMapa(c) {
+  const m = estado.actual.datos?.mapa;
+  if (!m?.ramas?.length) { c.innerHTML = `<p class="vacio-chico">Esta grabación no tiene mapa mental. «Volver a hacer las notas» lo arma.</p>`; return; }
+  c.innerHTML = `<div class="lienzo"><svg id="mapa-svg" role="img" aria-label="Mapa mental de ${E(estado.actual.titulo)}"></svg></div>
+    <p class="nota-pie">Para verlo grande o compartirlo: Exportar, Mapa mental.</p>`;
+  const v = getComputedStyle(document.documentElement);
+  dibujarMapa($("#mapa-svg"), m, { tinta: v.getPropertyValue("--texto"), tenue: v.getPropertyValue("--tenue"), acento: v.getPropertyValue("--lila") });
+  const vb = $("#mapa-svg").getAttribute("viewBox").split(" ").map(Number);
+  $("#mapa-svg").style.height = Math.max(320, Math.min(900, vb[3] * (Math.min(1, ($("#mapa-svg").clientWidth || 900) / vb[2])))) + "px";
+}
+
+/* ---------- conceptos: se acomodan solos y los puedes arrastrar */
+function pintarConceptos(c) {
+  const k = estado.actual.datos?.conceptos;
+  if (!k?.nodos?.length) { c.innerHTML = `<p class="vacio-chico">Esta grabación no tiene mapa de conceptos. «Volver a hacer las notas» lo arma.</p>`; return; }
+  c.innerHTML = `<div class="lienzo"><svg id="conc-svg" role="img" aria-label="Mapa de conceptos"></svg></div>
+    <p class="nota-pie">Cada flecha se lee como frase: un concepto, lo que hace, el otro. Arrastra los conceptos para acomodarlos.</p>`;
+  const svg = $("#conc-svg"), W = Math.max(760, svg.clientWidth || 900), H = Math.max(440, Math.min(720, 120 + k.nodos.length * 34));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
+  const grado = {}; k.relaciones.forEach((r) => { grado[r.de] = (grado[r.de] || 0) + 1; grado[r.a] = (grado[r.a] || 0) + 1; });
+  const central = k.nodos.reduce((a, n) => (grado[n.id] || 0) > (grado[a.id] || 0) ? n : a, k.nodos[0]).id;
+  const N = k.nodos.map((n, i) => {
+    const ang = (i / k.nodos.length) * Math.PI * 2;
+    return { ...n, x: n.id === central ? W / 2 : W / 2 + Math.cos(ang) * W * 0.32, y: n.id === central ? H / 2 : H / 2 + Math.sin(ang) * H * 0.34, vx: 0, vy: 0 };
+  });
+  const por = Object.fromEntries(N.map((n) => [n.id, n])), k_rel = k.relaciones;
+  // Fruchterman-Reingold: se empujan entre todos, las relaciones jalan, y la "temperatura" baja hasta que se acomodan
+  const ideal = Math.sqrt((W * H) / N.length) * 0.72;
+  let temp = W / 7;
+  for (let it = 0; it < 500; it++) {
+    for (const a of N) { a.dx = 0; a.dy = 0; }
+    for (let x = 0; x < N.length; x++) for (let y = x + 1; y < N.length; y++) {
+      const a = N[x], b = N[y], dx = a.x - b.x, dy = (a.y - b.y) * 1.6, d = Math.max(8, Math.hypot(dx, dy)), f = (ideal * ideal) / d;
+      a.dx += dx / d * f; a.dy += dy / d * f; b.dx -= dx / d * f; b.dy -= dy / d * f;
+    }
+    for (const r of k_rel) {
+      const a = por[r.de], b = por[r.a]; if (!a || !b) continue;
+      const dx = a.x - b.x, dy = a.y - b.y, d = Math.max(8, Math.hypot(dx, dy)), f = (d * d) / ideal;
+      a.dx -= dx / d * f; a.dy -= dy / d * f; b.dx += dx / d * f; b.dy += dy / d * f;
+    }
+    for (const n of N) {
+      if (n.id === central) { n.x = W / 2; n.y = H / 2; continue; }
+      const d = Math.max(1, Math.hypot(n.dx, n.dy));
+      n.x += n.dx / d * Math.min(d, temp); n.y += n.dy / d * Math.min(d, temp);
+      n.x = Math.max(70, Math.min(W - 70, n.x)); n.y = Math.max(28, Math.min(H - 28, n.y));
+    }
+    temp = Math.max(1, temp * 0.985);
+  }
+  const NS = "http://www.w3.org/2000/svg";
+  svg.innerHTML = `<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="var(--suave)"/></marker></defs><g id="enlaces"></g><g id="nodos"></g>`;
+  const gE = $("#enlaces", svg), gN = $("#nodos", svg);
+  N.forEach((n) => {
+    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "concepto" + (n.id === central ? " central" : ""));
+    g.innerHTML = `<rect rx="8" height="30"/><text y="20" text-anchor="middle">${E(n.nombre)}</text>`;
+    gN.appendChild(g); n.g = g;
+    const w = g.querySelector("text").getComputedTextLength() + 24; n.w = w;
+    g.querySelector("rect").setAttribute("width", w); g.querySelector("rect").setAttribute("x", -w / 2);
+    g.querySelector("text").setAttribute("x", 0);
+    let arr = null;
+    g.addEventListener("pointerdown", (e) => { arr = { x: e.clientX, y: e.clientY, nx: n.x, ny: n.y }; g.setPointerCapture(e.pointerId); g.style.cursor = "grabbing"; });
+    g.addEventListener("pointermove", (e) => { if (!arr) return; const s = W / svg.clientWidth; n.x = arr.nx + (e.clientX - arr.x) * s; n.y = arr.ny + (e.clientY - arr.y) * s; dibujar(); });
+    g.addEventListener("pointerup", () => { arr = null; g.style.cursor = ""; });
+  });
+  function borde(a, b) {          // dónde sale la flecha: en la orilla de la caja, no en el centro
+    const dx = b.x - a.x, dy = b.y - a.y, hw = a.w / 2 + 4, hh = 19;
+    const t = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6));
+    return [a.x + dx * t, a.y + dy * t];
+  }
+  function dibujar() {
+    gE.innerHTML = k.relaciones.map((r) => {
+      const a = por[r.de], b = por[r.a]; if (!a || !b) return "";
+      const [x1, y1] = borde(a, b), [x2, y2] = borde(b, a), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      return `<g class="enlace"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#flecha)"/>
+        <text x="${mx}" y="${my - 5}" text-anchor="middle" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${E(r.como)}</text></g>`;
+    }).join("");
+    N.forEach((n) => n.g.setAttribute("transform", `translate(${n.x},${n.y - 15})`));
+  }
+  dibujar();
+}
+
+/* ---------- estudiar: tarjetas y preguntas, y mandarlo al cel */
+function pintarEstudiar(c) {
+  const d = estado.actual.datos || {}, tarjetas = d.tarjetas || [], preguntas = d.preguntas || [];
+  if (!tarjetas.length && !preguntas.length) {
+    c.innerHTML = `<p class="vacio-chico">Esta grabación no tiene tarjetas ni preguntas. Si es una clase, «Volver a hacer las notas» con la plantilla Clase las arma.</p>`;
+    return;
+  }
+  estado.modo = estado.modo || (tarjetas.length ? "tarjetas" : "preguntas");
+  c.innerHTML = `<div class="modos" role="group">
+      ${tarjetas.length ? `<button type="button" data-modo="tarjetas" aria-pressed="${estado.modo === "tarjetas"}">Tarjetas</button>` : ""}
+      ${preguntas.length ? `<button type="button" data-modo="preguntas" aria-pressed="${estado.modo === "preguntas"}">Preguntas tipo examen</button>` : ""}
+    </div><div id="estudio"></div>
+    <div class="al-cel"><span>Para repasar en el cel</span>
+      ${preguntas.length ? `<button class="boton" type="button" data-cel="quiz">Mandar el quiz al cel</button>` : ""}
+      <button class="boton" type="button" data-cel="repaso">Repaso en audio al cel</button>
+      <a class="boton" href="/api/exportar/${estado.actual.id}/anki" style="text-decoration:none">Tarjetas para Anki</a></div>`;
+  estado.modo === "tarjetas" ? empezarTarjetas() : empezarPreguntas();
+}
+document.addEventListener("click", async (e) => {
+  const m = e.target.closest("[data-modo]");
+  if (m) { estado.modo = m.dataset.modo; pintarPestana(); }
+  const cel = e.target.closest("[data-cel]");
+  if (cel) { try { aviso((await api("celular", { id: estado.actual.id, que: cel.dataset.cel })).texto); } catch (x) { aviso(x.message); } }
+});
+const clave = () => "onix-sabe-" + estado.actual.id;
+function sabidas() { try { return new Set(JSON.parse(localStorage.getItem(clave()) || "[]")); } catch (e) { return new Set(); } }
+function guardarSabidas(s) { try { localStorage.setItem(clave(), JSON.stringify([...s])); } catch (e) {} }
+function empezarTarjetas() {
+  const todas = estado.actual.datos.tarjetas, sabe = sabidas();
+  let cola = todas.map((_, i) => i).filter((i) => !sabe.has(i)), volteada = false;
+  const z = $("#estudio");
+  function pinta() {
+    if (!cola.length) {
+      z.innerHTML = `<div class="tarjeta" style="cursor:default"><div class="lado-a">Ya te sabes las ${todas.length}.</div>
+        <small>Puedes repasarlas otra vez desde el principio.</small></div>
+        <div class="controles-estudio"><span class="avance"></span><button class="boton" type="button" id="reiniciar">Empezar de nuevo</button></div>`;
+      $("#reiniciar").onclick = () => { guardarSabidas(new Set()); empezarTarjetas(); };
+      return;
+    }
+    const t = todas[cola[0]];
+    z.innerHTML = `<div class="tarjeta" id="la-tarjeta" tabindex="0" role="button" aria-label="Voltear tarjeta">
+        <div class="lado-a">${E(t.frente)}</div>${volteada ? `<div class="lado-b">${E(t.reverso)}</div>` : `<small>Clic o espacio para ver la respuesta</small>`}</div>
+      <div class="controles-estudio"><span class="avance">Te faltan ${cola.length} de ${todas.length}</span>
+        ${volteada ? `<button class="boton" type="button" id="otra-vez">Otra vez al rato</button><button class="boton primario" type="button" id="la-se">Ya me la sé</button>` : ""}</div>`;
+    $("#la-tarjeta").onclick = () => { volteada = !volteada; pinta(); };
+    if (volteada) {
+      $("#otra-vez").onclick = () => { cola.push(cola.shift()); volteada = false; pinta(); };
+      $("#la-se").onclick = () => { sabe.add(cola.shift()); guardarSabidas(sabe); volteada = false; pinta(); };
+    }
+  }
+  estado.teclaTarjeta = (e) => {
+    if (estado.pestana !== "estudiar" || estado.modo !== "tarjetas" || e.target.matches("input, textarea")) return;
+    if (e.key === " " && $("#la-tarjeta")) { e.preventDefault(); $("#la-tarjeta").click(); }
+    if (volteada && e.key === "1") $("#otra-vez")?.click();
+    if (volteada && e.key === "2") $("#la-se")?.click();
+  };
+  pinta();
+}
+document.addEventListener("keydown", (e) => estado.teclaTarjeta?.(e), true);
+function empezarPreguntas() {
+  const qs = estado.actual.datos.preguntas; let i = 0, bien = 0;
+  const z = $("#estudio");
+  function pinta() {
+    if (i >= qs.length) {
+      z.innerHTML = `<div class="pregunta"><h3>Sacaste ${bien} de ${qs.length}.</h3>
+        <button class="boton" type="button" id="otra">Hacerlo otra vez</button></div>`;
+      $("#otra").onclick = () => { i = 0; bien = 0; pinta(); }; return;
+    }
+    const q = qs[i];
+    z.innerHTML = `<div class="pregunta"><p class="explicacion" style="margin:0 0 8px">Pregunta ${i + 1} de ${qs.length}</p>
+      <h3>${E(q.pregunta)}</h3>${q.opciones.map((o, k) => `<button class="opcion" type="button" data-k="${k}">${E(o)}</button>`).join("")}
+      <div id="despues"></div></div>`;
+    $$(".opcion", z).forEach((b) => b.onclick = () => {
+      const k = +b.dataset.k; if (k === q.correcta) bien++;
+      $$(".opcion", z).forEach((x) => { x.disabled = true; if (+x.dataset.k === q.correcta) x.classList.add("correcta"); });
+      if (k !== q.correcta) b.classList.add("incorrecta");
+      $("#despues").innerHTML = `${q.explicacion ? `<p class="explicacion">${E(q.explicacion)}</p>` : ""}
+        <div class="controles-estudio" style="margin-top:14px"><span class="avance"></span>
+        <button class="boton primario" type="button" id="sig">${i + 1 < qs.length ? "Siguiente pregunta" : "Ver cómo me fue"}</button></div>`;
+      $("#sig").onclick = () => { i++; pinta(); }; $("#sig").focus();
+    });
+  }
+  pinta();
+}
+
+/* ================================================================== menús y acciones */
+document.addEventListener("click", (e) => {
+  const abrirMenu = e.target.closest(".menu > .boton");
+  $$(".menu[data-abierto]").forEach((m) => { if (!abrirMenu || m !== abrirMenu.parentElement) m.removeAttribute("data-abierto"); });
+  if (abrirMenu) abrirMenu.parentElement.toggleAttribute("data-abierto");
+  const x = e.target.closest("[data-x]");
+  if (x) location.href = `/api/exportar/${estado.actual.id}/${x.dataset.x}`;
+  const a = e.target.closest("[data-a]");
+  if (a) accion(a.dataset.a);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".menu[data-abierto]").forEach((m) => m.removeAttribute("data-abierto")); });
+async function accion(a) {
+  const g = estado.actual;
+  try {
+    if (a === "carpeta") await api("carpeta", { id: g.id });
+    if (a === "word-cel") aviso((await api("celular", { id: g.id, que: "word" })).texto);
+    if (a === "papelera") {
+      if (!confirm(`¿Mover «${g.titulo}» a la papelera? No se borra: queda en Clases y juntas\\_papelera.`)) return;
+      await api("papelera", { id: g.id }); estado.actual = null; history.replaceState(null, "", "#");
+      await cargarLista(); estado.lista.length ? abrir(estado.lista[0].id) : pintarVacio();
+      aviso("Movida a la papelera");
+    }
+    if (a === "rehacer") abrirRehacer();
+  } catch (x) { aviso(x.message); }
+}
+
+async function abrirRehacer() {
+  const { plantillas } = await api("plantillas");
+  const actual = estado.actual.datos?.plantilla || "clase";
+  $("#plantillas").innerHTML = Object.entries(plantillas).map(([k, p]) => `<label><input type="radio" name="pl" value="${E(k)}" ${k === actual ? "checked" : ""}>
+    <span>${E(p.nombre)}${p.propia ? " (tuya)" : ""}<small>${E(p.enfoque.slice(0, 140))}${p.enfoque.length > 140 ? "…" : ""}</small></span></label>`).join("");
+  $("#dlg-rehacer").showModal();
+}
+$("#pl-guardar").onclick = async () => {
+  try {
+    const { plantillas } = await api("plantilla", { nombre: $("#pl-nombre").value, enfoque: $("#pl-enfoque").value });
+    $("#pl-nombre").value = ""; $("#pl-enfoque").value = ""; aviso("Plantilla guardada"); abrirRehacer(); void plantillas;
+  } catch (x) { aviso(x.message); }
+};
+$("#rehacer-ya").onclick = async () => {
+  const p = $('input[name="pl"]:checked')?.value || "clase", b = $("#rehacer-ya");
+  b.disabled = true; b.textContent = "Haciendo las notas";
+  try { estado.actual = await api("rehacer", { id: estado.actual.id, plantilla: p, esperar: true }); $("#dlg-rehacer").close(); pintarGrabacion(); await cargarLista(); aviso("Notas nuevas listas"); }
+  catch (x) { aviso(x.message); }
+  finally { b.disabled = false; b.textContent = "Hacer las notas"; }
+};
+$$("dialog [data-cerrar]").forEach((b) => b.onclick = () => b.closest("dialog").close());
+
+function pedirTexto(titulo, ayuda, valor, guardar) {
+  $("#dt-titulo").textContent = titulo; $("#dt-ayuda").textContent = ayuda; $("#dt-valor").value = valor || "";
+  const d = $("#dlg-texto"); d.showModal(); $("#dt-valor").select();
+  $("#dt-ok").onclick = async () => { try { await guardar($("#dt-valor").value.trim()); d.close(); } catch (x) { aviso(x.message); } };
+  $("#dt-valor").onkeydown = (e) => { if (e.key === "Enter") $("#dt-ok").click(); };
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#cambiar-materia")) pedirTexto("Materia", "Para agrupar tus grabaciones. Déjalo vacío para quitarla.", estado.actual.materia, async (v) => {
+    estado.actual = await api("editar", { id: estado.actual.id, materia: v }); pintarGrabacion(); await cargarLista();
+  });
+  const h = e.target.closest("#titulo");
+  if (h && h.contentEditable !== "true") {
+    h.contentEditable = "true"; h.focus(); document.getSelection().selectAllChildren(h);
+    const listo = async (guardar) => {
+      h.contentEditable = "false"; const v = h.textContent.trim();
+      if (guardar && v && v !== estado.actual.titulo) { estado.actual = await api("editar", { id: estado.actual.id, titulo: v }); await cargarLista(); aviso("Nombre cambiado"); }
+      h.textContent = estado.actual.titulo;
+    };
+    h.onkeydown = (k) => { if (k.key === "Enter") { k.preventDefault(); listo(true); } if (k.key === "Escape") listo(false); };
+    h.onblur = () => listo(true);
+  }
+});
+
+/* ================================================================== buscar en todo */
+let buscarT;
+$("#q").addEventListener("input", () => {
+  clearTimeout(buscarT);
+  const q = $("#q").value.trim();
+  if (!q) { estado.actual ? (estado.actual = { ...estado.actual }, pintarGrabacion()) : pintarVacio(); return; }
+  buscarT = setTimeout(() => buscarTodo(q), 220);
+});
+$("#q").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("#q").value = ""; $("#q").dispatchEvent(new Event("input")); } });
+async function buscarTodo(q) {
+  const { resultados } = await api("buscar?q=" + encodeURIComponent(q));
+  const grupos = new Map();
+  for (const r of resultados) { if (!grupos.has(r.grabacion)) grupos.set(r.grabacion, { ...r, items: [] }); grupos.get(r.grabacion).items.push(r); }
+  const tipoTexto = { punto: "Punto clave", resumen: "Resumen", pendiente: "Pendiente", tarjeta: "Tarjeta", frase: "" };
+  $("#principal").innerHTML = `<section class="resultados">
+    <h1>${resultados.length ? `«${E(q)}» en ${grupos.size} ${grupos.size === 1 ? "grabación" : "grabaciones"}` : `No encontré «${E(q)}»`}</h1>
+    ${resultados.length ? `<p class="meta">Buscar es local y no gasta nada. Si quieres una respuesta redactada con las citas:</p>
+      <button class="boton" type="button" id="responder">Responder con IA</button><div id="respuesta"></div>`
+      : `<p class="meta">Prueba con otra palabra, o con una que haya dicho el profe tal cual.</p>`}
+    ${[...grupos.values()].map((g) => `<div class="res-grupo"><h3>${E(g.titulo)} <small>${E([g.materia, g.fecha ? fechaCorta(g.fecha) : ""].filter(Boolean).join(", "))}</small></h3>
+      ${g.items.slice(0, 6).map((r) => `<button class="res" type="button" data-g="${r.grabacion}" data-t="${r.inicio ?? ""}">
+        ${r.inicio != null ? `<span class="marca">${mmss(r.inicio)}</span>` : `<span class="marca" style="color:var(--suave)">nota</span>`}
+        <span>${tipoTexto[r.tipo] ? `<span class="tipo">${tipoTexto[r.tipo]}</span>` : ""}${E(r.texto).replace(/\[/g, "<em>").replace(/\]/g, "</em>")}</span></button>`).join("")}</div>`).join("")}
+  </section>`;
+  const b = $("#responder");
+  if (b) b.onclick = async () => {
+    b.disabled = true; b.textContent = "Pensando";
+    try {
+      const r = await api("preguntar", { q });
+      $("#respuesta").innerHTML = `<div class="respuesta">${E(r.respuesta).replace(/\[(\d+)\]/g, (m, n) => {
+        const f = r.fuentes[n - 1]; return f ? `<button class="cita" type="button" data-g="${f.grabacion}" data-t="${f.inicio ?? ""}" title="${E(f.titulo)}">${n}</button>` : m;
+      })}</div>`;
+      b.remove();
+    } catch (x) { aviso(x.message); b.disabled = false; b.textContent = "Responder con IA"; }
+  };
+}
+document.addEventListener("click", (e) => {
+  const r = e.target.closest(".res, .cita"); if (!r) return;
+  const t = r.dataset.t === "" ? null : Number(r.dataset.t);
+  $("#q").value = ""; estado.pestana = t != null ? "transcripcion" : "notas";
+  estado.actual = estado.actual?.id === r.dataset.g ? null : estado.actual;
+  abrir(r.dataset.g, t);
+});
+
+/* ================================================================== vacío y arranque */
+function pintarVacio() {
+  $("#principal").innerHTML = `<div class="vacio"><div><h1>Todavía no hay grabaciones</h1>
+    <p>Cuando empiece una clase o una junta dile a Ónix «graba la clase» y al terminar «ya terminó». Aquí te quedan el resumen,
+    la transcripción, los mapas y tus tarjetas para estudiar. También llega lo que grabes con el Pin.</p></div></div>`;
+}
+let anchoAntes = 0;
+window.addEventListener("resize", () => {
+  clearTimeout(window.__r); window.__r = setTimeout(() => {
+    if (!estado.actual || !$("#cinta-svg")) return;
+    const w = $("#cinta-svg").clientWidth; if (w === anchoAntes) return; anchoAntes = w;
+    pintarCinta(); if (["mapa", "conceptos"].includes(estado.pestana)) pintarPestana();
+  }, 150);
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cargarLista(true).catch(() => {}); });
+
+(async function () {
+  try {
+    await cargarLista(true);
+    const pedida = location.hash.slice(1);
+    if (!estado.lista.length) return pintarVacio();
+    abrir(estado.lista.some((g) => g.id === pedida) ? pedida : estado.lista[0].id);
+  } catch (e) {
+    $("#principal").innerHTML = `<div class="vacio"><div><h1>No pude abrir tus grabaciones</h1><p>${E(e.message)}</p></div></div>`;
+  }
+})();
+</script>
+</body>
+</html>

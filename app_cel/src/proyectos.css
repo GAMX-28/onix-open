@@ -1,0 +1,130 @@
+/* Proyectos: carpetas de Drive o archivos tuyos y lo que Ónix hace con ellos */
+.der-boton { font-size: 17px; font-weight: 600; color: var(--acento); padding: 6px 10px 6px 12px; }
+
+.proy-fila { width: 100%; text-align: left; align-items: center; }
+.proy-fila .cuerpo { min-width: 0; }
+.proy-fila .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proy-fila.mal .s { color: var(--mal); }
+.proy-mini { position: relative; flex: none; width: 56px; height: 40px; border-radius: 9px; overflow: hidden; background: var(--campo);
+  display: grid; place-items: center; color: var(--tinta-3); }
+.proy-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.proy-mini svg { width: 20px; height: 20px; }
+.proy-latido { position: absolute; right: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
+  box-shadow: 0 0 0 2px var(--hoja); animation: proy-latir 1.6s var(--ios) infinite; }
+@keyframes proy-latir { 50% { transform: scale(.6); opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .proy-latido { animation: none; } }
+
+.proy-barra { height: 4px; border-radius: 2px; background: var(--campo); margin-top: 7px; overflow: hidden; }
+.proy-barra i { display: block; height: 100%; background: var(--tinta); border-radius: inherit; transition: width .6s var(--ios); }
+.proy-barra.grande { height: 6px; border-radius: 3px; margin-top: 12px; }
+
+.proy-nota { margin: 14px 16px 0; padding: 12px 14px; border-radius: 14px; background: var(--acento-suave); color: var(--tinta-2);
+  font-size: 15px; line-height: 1.4; }
+.proy-vacio { margin: 0 16px; padding: 22px 18px; border-radius: var(--radio); background: var(--hoja); }
+.proy-vacio p { margin: 0 0 16px; color: var(--tinta-2); font-size: 16px; line-height: 1.45; }
+.proy-vacio .btn { width: 100%; }
+
+/* la hoja de «Nuevo proyecto» */
+.proy-hoja { padding: 4px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.proy-hoja .btn { width: 100%; }
+.proy-hoja .lista { margin: 0; }
+.proy-et { font-size: 13px; color: var(--tinta-3); margin: 10px 4px -4px; }
+.proy-link { display: flex; gap: 8px; align-items: center; }
+.proy-link .campo { flex: 1; min-width: 0; width: auto; }
+.proy-link .mini { flex: none; height: 36px; padding: 0 14px; }
+.proy-o { display: flex; align-items: center; gap: 10px; color: var(--tinta-3); font-size: 13px; }
+.proy-o::before, .proy-o::after { content: ""; flex: 1; height: 1px; background: var(--linea-suave); }
+.proy-texto { min-height: 120px; padding: 12px 14px; line-height: 1.4; resize: vertical; font: inherit; font-size: 16px; width: 100%; }
+.proy-chips { padding: 0; gap: 6px; }
+.proy-fotos { align-self: flex-start; color: var(--tinta-2); font-size: 15px; padding: 4px 4px; text-decoration: underline;
+  text-decoration-color: var(--linea); text-underline-offset: 3px; }
+.proy-toggle, .proy-op { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; }
+.proy-toggle { padding: 6px 4px; }
+.proy-op { padding: 10px 16px; min-height: 50px; }
+.proy-op + .proy-op { border-top: .5px solid var(--linea-suave); }
+.proy-tenue { margin: 0 4px; font-size: 13px; color: var(--tinta-3); line-height: 1.4; }
+
+/* el avance: cuatro etapas con nombre (lo único que se mueve en la pantalla es la que va) */
+.proy-etapas { list-style: none; margin: 18px 16px 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.proy-etapas li { display: flex; flex-direction: column; gap: 7px; font-size: 12px; color: var(--tinta-3); }
+.proy-etapas li i { height: 4px; border-radius: 2px; background: var(--campo); }
+.proy-etapas li.hecho { color: var(--tinta-2); }
+.proy-etapas li.hecho i { background: var(--tinta); }
+.proy-etapas li.ahora { color: var(--tinta); font-weight: 600; }
+.proy-etapas li.ahora i { background: linear-gradient(90deg, var(--tinta) 40%, var(--campo) 40%); background-size: 250% 100%;
+  animation: proy-va 1.8s linear infinite; }
+.proy-etapas li.quieto i { animation: none; background: var(--campo); }
+.proy-etapas li.mal { color: var(--mal); }
+.proy-etapas li.mal i { background: var(--mal); }
+@keyframes proy-va { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .proy-etapas li.ahora i { animation: none; background: var(--tinta); } }
+
+.proy-estado { margin: 16px 16px 0; padding: 16px; border-radius: var(--radio); background: var(--hoja); display: flex; flex-direction: column; gap: 4px; }
+.proy-estado b { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.proy-estado span { font-size: 14px; color: var(--tinta-3); line-height: 1.4; overflow-wrap: anywhere; }
+.proy-accion { margin: 12px 16px 0; padding: 16px; border-radius: var(--radio); background: var(--hoja); display: flex; flex-direction: column; gap: 12px; }
+.proy-accion p { margin: 0; font-size: 15px; color: var(--tinta-2); line-height: 1.4; }
+.proy-accion .btn { width: 100%; display: grid; place-items: center; text-decoration: none; }
+.proy-botones { display: flex; gap: 8px; margin: 12px 16px 0; }
+.proy-botones .btn { flex: 1; display: grid; place-items: center; text-decoration: none; font-size: 16px; }
+.proy-resultado .proy-botones, .proy-pedir .proy-botones { margin: 12px 0 0; }
+
+.proy-resultado { margin: 0 16px; padding: 16px; border-radius: var(--radio); background: var(--hoja); }
+.proy-resultado .t { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.proy-resultado p { margin: 6px 0 0; font-size: 15px; color: var(--tinta-2); line-height: 1.45; }
+.proy-resultado p.mal { color: var(--mal); }
+.proy-resultado .proy-tenue { margin: 10px 0 0; }
+
+.proy-toma { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; }
+.proy-toma + .proy-toma { border-top: .5px solid var(--linea-suave); }
+.proy-toma .t { font-size: 16px; }
+.proy-toma .s { font-size: 14px; color: var(--tinta-3); margin-top: 2px; line-height: 1.35; overflow-wrap: anywhere; }
+.proy-toma-m { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  background: var(--ok); color: #fff; margin-top: 1px; }
+.proy-toma.mal .proy-toma-m { background: var(--mal); }
+
+.proy-tira { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 4px; scroll-padding: 0 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.proy-tira::-webkit-scrollbar { display: none; }
+.proy-tira figure { flex: none; width: 150px; margin: 0; scroll-snap-align: start; }
+.proy-tira img { width: 150px; height: 94px; object-fit: cover; border-radius: 12px; display: block; background: var(--campo); }
+.proy-tira figcaption { font-size: 12px; color: var(--tinta-3); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.proy-pedir { margin: 0 16px; }
+.proy-pedir textarea { width: 100%; min-height: 84px; padding: 12px 14px; font: inherit; font-size: 16px; line-height: 1.4; resize: vertical; }
+.proy-instr { margin: 0 16px; padding: 14px 16px; border-radius: var(--radio); background: var(--hoja); font-size: 14px; line-height: 1.45;
+  color: var(--tinta-2); white-space: pre-wrap; max-height: 220px; overflow: auto; overflow-wrap: anywhere; }
+
+/* «Editar video»: los grupos de opciones (Cortes, Audio, Imagen, Texto, Sacarlo para) */
+.proy-grupo { padding: 14px 4px 6px; font-size: 13px; color: var(--tinta-3); }
+
+/* el resultado: la vista previa con las marcas de lo que vas a pedir cambiar (como Frame.io) */
+.proy-video { margin: 0 16px 12px; }
+.proy-versiones { margin: 0 0 10px; }
+.proy-video-caja { border-radius: var(--radio); overflow: hidden; background: #000; }
+.proy-video-medio { display: block; width: 100%; max-height: 62vh; background: #000; border-radius: var(--radio); object-fit: contain; }
+.proy-audio { width: 100%; }
+.proy-video-nota { padding: 16px; border-radius: var(--radio); background: var(--hoja); display: flex; flex-direction: column; gap: 10px; }
+.proy-video-nota p { margin: 0; font-size: 15px; color: var(--tinta-2); line-height: 1.4; }
+.proy-marcas { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.proy-marcas-barra { position: relative; flex: 1; height: 24px; }
+.proy-marcas-barra::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; border-radius: 1px; background: var(--linea, rgba(128,128,128,.35)); }
+.proy-marca { position: absolute; top: 4px; width: 16px; height: 16px; margin-left: -8px; padding: 0; border: 2px solid var(--fondo, #fff); border-radius: 50%; background: #FFB020; cursor: pointer; }
+.proy-marca:focus-visible { outline: 2px solid var(--acento, #0A84FF); outline-offset: 2px; }
+.proy-marcar { flex: none; width: auto; padding: 0 16px; min-height: 40px; font-size: 15px; }
+.proy-bajar { display: inline-block; margin-top: 12px; font-size: 15px; color: var(--acento, #0A84FF); text-decoration: none; }
+.proy-marcas-ayuda { margin: 0 0 8px; }
+
+/* conectar Google y subir a Drive: uno debajo del otro, a todo lo ancho y con el texto centrado (lado a lado se partía feo) */
+.proy-drive { flex-direction: column; gap: 10px; }
+.proy-drive .btn { width: 100%; min-height: 50px; text-align: center; white-space: nowrap; }
+.proy-resultado .proy-drive-nota { margin: 14px 0 0; }
+
+/* herramientas de video: una tarjeta con botón, no un aviso amarillo */
+.proy-herr { margin: 14px 16px 0; padding: 14px 16px; border-radius: var(--radio); background: var(--hoja); display: flex;
+  align-items: center; gap: 14px; }
+.proy-herr .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.proy-herr b { font-weight: 600; font-size: 16px; color: var(--tinta); }
+.proy-herr span { font-size: 14px; line-height: 1.4; color: var(--tinta-2); }
+.proy-herr .btn { flex: none; width: auto; height: 38px; padding: 0 18px; font-size: 15px; }
+.proy-herr.sutil { background: transparent; border: 1px solid var(--linea); margin-top: 18px; }
+.proy-herr.sutil .btn { background: var(--campo); color: var(--tinta); }

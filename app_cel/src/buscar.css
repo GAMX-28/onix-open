@@ -1,0 +1,39 @@
+/* El buscador de toda la app (buscar.jsx): una capa a pantalla completa con el campo arriba y los resultados en
+   renglones con línea fina. El campo y el botón de cerrar miden lo mismo (50) y nada se corta: si un nombre es
+   largo, baja de renglón. Los colores salen de marca.css. */
+.bz { position: fixed; inset: 0; z-index: 15; background: var(--fondo); display: flex; flex-direction: column; }
+.bz-cab { display: flex; gap: 8px; align-items: center; padding: calc(var(--arriba) + 8px) 16px 10px; border-bottom: 1px solid var(--linea); }
+.bz-campo { flex: 1; min-width: 0; height: 50px; border-radius: 12px; background: var(--campo); display: flex; align-items: center; gap: 8px;
+  padding: 0 0 0 14px; color: var(--tinta-3); }
+.bz-campo:focus-within { outline: 2px solid var(--tinta-4); outline-offset: 0; }
+.bz-campo svg { flex: none; }
+.bz-campo input { flex: 1; min-width: 0; height: 50px; font: 400 17px var(--sans); color: var(--tinta); background: transparent; border: 0; outline: none;
+  padding: 0; -webkit-appearance: none; appearance: none; }
+.bz-campo input::placeholder { color: var(--tinta-3); }
+.bz-campo .borrar { width: 44px; height: 50px; display: grid; place-items: center; color: var(--tinta-3); flex: none; }
+.bz-cerrar { height: 50px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--linea); background: transparent; color: var(--tinta);
+  font: 600 16px var(--sans); flex: none; }
+.bz-cerrar:focus-visible { outline: 2px solid var(--tinta-3); outline-offset: 2px; }
+.bz-lista { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(var(--abajo) + 28px); }
+.bz-lista > .grupo:first-child { margin-top: 18px; }
+/* en el buscador nada se corta: los nombres largos de una grabación o lo que se dijo bajan de renglón */
+.bz .fila .t, .bz .fila .s { white-space: normal; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: unset; }
+.bz-vacio, .bz-nada { margin: 0; padding: 22px 20px 0; color: var(--tinta-3); font-size: 15px; line-height: 1.45; }
+@media (prefers-reduced-motion: no-preference) {
+  .bz { animation: bz-entra .16s var(--suave); }
+  .bz-cerrar:active { transform: scale(.96); }
+}
+@keyframes bz-entra { from { opacity: 0; } to { opacity: 1; } }
+
+/* la búsqueda de Inicio y del Pin: una píldora a lo ancho, con los mismos márgenes y radio que las tarjetas, del tono
+   de los círculos; si la letra crece, crece con ella (sin alto fijo) */
+.pildora-buscar { display: flex; align-items: center; gap: 8px; width: calc(100% - 32px); margin: 14px 16px 0; min-height: 44px;
+  padding: 10px 14px; border-radius: var(--radio); background: var(--campo); color: var(--tinta-3); font: 400 17px/1.3 var(--sans);
+  text-align: left; transition: transform .12s var(--suave); }
+.pildora-buscar svg { flex: none; width: 1.06em; height: 1.06em; }   /* crece con la letra */
+.pildora-buscar span { min-width: 0; overflow-wrap: anywhere; }
+.pildora-buscar:focus-visible { outline: 2px solid var(--tinta-3); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .pildora-buscar:active { transform: scale(.98); } }
+
+/* al llegar desde la búsqueda a una parte de Inicio (Lo que viene, Tu plan de Claude) queda abajo de la barra de arriba */
+[data-ancla] { scroll-margin-top: 56px; }

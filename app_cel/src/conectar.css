@@ -1,0 +1,36 @@
+/* Conectar un Pin (conectar.jsx): lo nuevo para conectarlo con tu PC apagada. Usa los colores de app.css. */
+.cx-redes { margin: 4px 0 0; border-top: 1px solid var(--linea); }
+.cx-red { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px;
+  padding: 13px 20px; border-bottom: 1px solid var(--linea); text-align: left; color: var(--tinta); font-size: 17px; }
+.cx-red span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-red small { flex: none; color: var(--tinta-3); font-size: 14px; }
+.cx-red:active { background: var(--campo); }
+.cx-red.si { color: var(--acento); font-weight: 600; }
+.cx-red.si small { color: var(--acento); }
+
+.cx-campo { display: block; margin: 18px 20px 0; font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+.cx-campo input { display: block; width: 100%; box-sizing: border-box; height: 50px; margin-top: 6px; padding: 0 14px;
+  border-radius: 8px; background: var(--campo); color: var(--tinta); font-weight: 400; }
+.cx-campo + .pad-h { margin-top: 22px; }
+
+.cx-enlace { display: block; margin: 14px 20px 6px; padding: 6px 0; color: var(--tinta-2); font-size: 15px; text-align: left;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+.cx-msg { margin: 14px 20px 0; font-size: 15px; line-height: 1.45; color: var(--tinta-2); }
+.cx-msg.mal { color: #C2453A; }
+@media (prefers-color-scheme: dark) { .cx-msg.mal { color: #F08A80; } }
+
+/* «Buscando a tu Pin…» con tres puntitos que laten */
+.cx-buscando { font-size: 14px; color: var(--tinta-2); }
+.cx-buscando::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: cx-puntos 1.4s steps(4, end) infinite; }
+@keyframes cx-puntos { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+@media (prefers-reduced-motion: reduce) { .cx-buscando::after { animation: none; } }
+
+/* ¿Es tu Pin? (la huella): los dos botones uno abajo del otro */
+.cx-botones { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+
+/* la huella del Pin (16 letras y números): grande, en dos renglones como en su pantalla */
+.cx-huella { margin: 14px 0 8px; font-size: 30px; font-weight: 600; line-height: 1.25; letter-spacing: 0.08em;
+  text-align: center; color: var(--tinta); }
+.cx-huella span { display: block; }
+.cx-enlace:disabled { opacity: 0.5; }

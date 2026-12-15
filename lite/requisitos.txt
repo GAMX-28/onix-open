@@ -1,0 +1,6 @@
+# Lo que ocupa Ónix Lite además de Python 3.9 o más nuevo: el Qt con el que se pinta la isla de Ónix (trae el
+# navegador de la isla, QtWebEngine; por eso la bajada pesa unos cientos de MB).
+PySide6>=6.5,<7
+# En la Mac: el vidrio de la isla, que salga en todos los escritorios y que no esté en el Dock.
+pyobjc-framework-Cocoa; sys_platform == "darwin"
+pyobjc-framework-Quartz; sys_platform == "darwin"

@@ -1,0 +1,65 @@
+# ---- Lo que NUNCA sube a GitHub: claves, tus datos y lo que pesa ----
+config.json
+contactos.json
+nube_conexion.json
+nube/nube.json
+nube/onix-nube.log
+*.key
+*.pem
+.env
+*.db
+*.db-*
+*.log
+*.log.*
+memoria*.json
+platica*.json
+# audios y grabaciones
+*.wav
+*.ogg
+*.mp3
+*.m4a
+audios_pin/
+# entorno, modelos y compilados
+.venv/
+modelos/
+__pycache__/
+*.pyc
+Onix.exe
+lanzador/*.o
+build/
+dist/
+*.zip
+# app del cel: dependencias y compilado
+node_modules/
+app_cel/dist/
+instalador/limpio/
+instalador/OnixSetup.exe
+
+# respaldos de la config (traen tus datos)
+config.json.*
+# tu estilo de programación, copia personal que lee el modo programador (la del repo vive en docs/)
+/estilo_programacion.md
+*.bak
+*.bak_*
+secretos/
+include/config_local.h
+llamadas_recibidas.json
+
+# cuándo cambió cada ajuste (datos de cada compu, no van al repo)
+ajustes_tiempos.json
+ajustes_tiempos.json.tmp
+
+# resultados del ensayo de la expo (cada quien los suyos)
+/pruebas/ensayo_resultados.txt
+
+# los CSR del certificado del .onion (públicos, pero no van al repo)
+nube/csr_onion/
+
+# el Pin: tu Wi-Fi, tu token y tu llave de firma nunca van al repo
+pin/firmware/include/config_local.h
+pin/firmware/include/llave_firma.h
+pin/firmware/.pio/
+.DS_Store
+
+# los Gerbers de la placa sí van (el *.zip de arriba los dejaría fuera)
+!pin/placa-base-v1/fabricacion/*.zip

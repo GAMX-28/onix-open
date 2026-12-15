@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "OnixPin")(type "KiCad")(uri "${KIPRJMOD}/OnixPin.pretty")(options "")(descr "Footprints del Ónix Pin"))
+)

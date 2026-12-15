@@ -1,0 +1,40 @@
+# Versiones exactas (las que ya corren en la Mac). requirements.lock trae además TODAS las dependencias con hash
+# (lo usan los instaladores con --require-hashes). Si cambias algo aquí: bash herramientas/fijar_dependencias.sh
+# Lo solo de Windows (pywin32, winrt, PyAudioWPatch) queda con mínimo aquí y fijo con hash en requirements.lock.
+PySide6==6.12.0
+faster-whisper==1.2.1
+vosk==0.3.45; sys_platform != "darwin"
+vosk==0.3.44; sys_platform == "darwin"
+sounddevice==0.5.6
+numpy==2.5.4
+pyttsx3==2.99
+keyboard==0.13.5
+pillow==13.0.0
+edge-tts==7.3.1
+piper-tts==1.8.0
+comtypes==1.4.17
+claude-agent-sdk==0.2.168
+python-docx==1.2.0
+openpyxl==3.1.5
+python-pptx==1.0.2
+webrtcvad-wheels==2.0.14.post1
+pywin32; sys_platform == "win32"
+icalendar==7.3.0
+recurring-ical-events==3.8.2
+winrt-runtime>=3; sys_platform == "win32"
+winrt-Windows.Foundation>=3; sys_platform == "win32"
+winrt-Windows.Foundation.Collections>=3; sys_platform == "win32"
+winrt-Windows.Media.Control>=3; sys_platform == "win32"
+winrt-Windows.Media.Ocr>=3; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging>=3; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=3; sys_platform == "win32"
+winrt-Windows.Globalization>=3; sys_platform == "win32"
+# el vidrio de la isla en Windows (el motor de composición de Windows: Acrylic con la curva suave)
+winrt-Windows.UI>=3; sys_platform == "win32"
+winrt-Windows.UI.Composition>=3; sys_platform == "win32"
+winrt-Windows.UI.Composition.Desktop>=3; sys_platform == "win32"
+winrt-Windows.System>=3; sys_platform == "win32"
+winrt-Windows.Foundation.Numerics>=3; sys_platform == "win32"
+PyAudioWPatch>=0.2.12; sys_platform == "win32"
+playwright==1.64.0
+websockets==17.3

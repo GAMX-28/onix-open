@@ -1,0 +1,21 @@
+# Versiones exactas; requirements-nube.lock trae todo con hash (los instaladores usan --require-hashes).
+# Si cambias algo aquí: bash herramientas/fijar_dependencias.sh
+claude-agent-sdk==0.2.168
+numpy==2.5.4
+pillow==13.0.0
+python-docx==1.2.0
+openpyxl==3.1.5
+python-pptx==1.0.2
+icalendar==7.3.0
+recurring-ical-events==3.8.2
+websockets==17.3
+edge-tts==7.3.1
+piper-tts==1.8.0
+faster-whisper==1.2.1
+pymupdf==2.0
+
+# el portal: entrar con Apple (firma el client_secret de Sign in with Apple)
+PyJWT[crypto]==2.15.1
+
+# avisos del teléfono (Web Push): se cifra con cryptography, sin pywebpush
+cryptography==50.0.2

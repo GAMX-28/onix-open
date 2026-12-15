@@ -1,0 +1,80 @@
+/* Grupos del Walkie (dic 2026). Solo tokens de marca.css (que carga después y gana en lo que comparten): listas en
+   renglones, burbujas con un solo fondo, el cempasúchil solo mientras se graba y la Mono solo en el tiempo grabado. */
+
+/* ------------------------------------------------ avatar: hasta tres caritas con los ojos en el color de cada quien */
+.gr-avatar { display: block; flex: none; overflow: visible; }
+.gr-cara { stroke: var(--fondo); stroke-width: 1.5; }
+.gr-cara.sin { fill: var(--campo); }
+.gr-ojo { fill: var(--sobre-cempa); }
+.gr-ojo.sin { fill: var(--tinta-2); }
+.gr-ico-accion { width: 36px; height: 36px; display: grid; place-items: center; color: var(--tinta-2); }
+.gr-candado { flex: none; vertical-align: -2px; }
+
+/* ------------------------------------------------ la plática */
+.desliza.gr-chat { padding-bottom: calc(var(--barra) + var(--abajo) + 88px); }
+body.con-teclado .desliza.gr-chat { padding-bottom: calc(var(--kb) + 88px); }
+/* la línea fija: siempre a la vista, debajo de la barra */
+.gr-cifrado { position: sticky; top: var(--nav-alto, 44px); margin-top: var(--nav-alto, 44px); z-index: 3; display: flex; gap: 6px;
+  align-items: center; justify-content: center; padding: 8px 20px 10px; font-size: 12.5px; line-height: 1.35; color: var(--tinta-3);
+  background: var(--fondo); text-align: center; }
+.gr-platica { display: flex; flex-direction: column; gap: 4px; padding: 2px 14px 10px; }
+.gr-burbuja { align-self: flex-start; max-width: 82%; padding: 9px 13px 6px; border-radius: 16px 16px 16px 6px; background: var(--hoja); color: var(--tinta); }
+.gr-burbuja.mia { align-self: flex-end; background: var(--campo); border-radius: 16px 16px 6px 16px; }
+.gr-texto { font-size: 16px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.gr-meta { margin-top: 2px; font-size: 11.5px; color: var(--tinta-3); text-align: right; font-variant-numeric: tabular-nums; }
+.gr-quien { display: flex; align-items: center; gap: 6px; margin: 10px 0 2px 2px; font-size: 12.5px; font-weight: 600; color: var(--tinta-2); }
+.gr-sistema { align-self: center; max-width: 34em; padding: 8px 28px; text-align: center; font-size: 12.5px; line-height: 1.45; color: var(--tinta-3); }
+.gr-sistema.llave { color: var(--tinta-2); font-weight: 600; }
+.gr-sinver { font-weight: 400; color: var(--tinta-3); }
+.gr-nota { margin: 0; }
+.gr-nota.mia { align-self: flex-end; }
+.gr-reintentar { align-self: flex-end; min-height: 44px; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--mal); }
+.gr-aviso { margin-top: 2px; }
+.gr-solo { display: grid; gap: 12px; margin: 14px 24px 6px; text-align: center; font-size: 14.5px; line-height: 1.45; color: var(--tinta-2); }
+.gr-estado .btn { width: auto; min-width: 220px; padding: 0 22px; }
+
+/* abajo: escribir, o mantener el micrófono (el único círculo además de los ojos) */
+/* pegada a la barra de abajo (sin el hueco de 8 px de la plática de Ónix, por donde se asomaban los mensajes); con el
+   teclado abierto mandan las reglas de siempre (body.con-teclado .componer) */
+.componer.gr-componer { bottom: calc(var(--barra) + var(--abajo)); padding-bottom: 14px; background: var(--fondo); }
+.gr-mic { border-radius: 50% !important; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  transition: transform .12s var(--suave), background-color .12s; }
+.gr-mic:active { transform: scale(.94); }
+.gr-mic.activo { background: var(--cempa); color: var(--sobre-cempa); transform: scale(1.08); }
+.gr-grabando { flex: 1; min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 14px; background: var(--hoja);
+  font-size: 15px; color: var(--tinta-2); }
+.gr-grabando i { width: 8px; height: 8px; border-radius: 50%; background: var(--cempa); flex: none; }
+.gr-reloj { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--tinta); }
+@media (prefers-reduced-motion: reduce) { .gr-mic, .gr-mic.activo, .gr-mic:active { transform: none; transition: none; } }
+
+/* ------------------------------------------------ hojas */
+.gr-hoja { padding-bottom: 24px; }
+.gr-explica { margin: 4px 0 14px; font-size: 14px; line-height: 1.5; color: var(--tinta-2); }
+.gr-explica.centro { text-align: center; }
+.gr-nota-cifrado { display: flex; gap: 6px; align-items: flex-start; margin: 16px 0 0; font-size: 13px; line-height: 1.45; color: var(--tinta-3); }
+.gr-nota-cifrado svg { margin-top: 2px; }
+.rejilla.gr-tiempos { margin: 0; }
+.rejilla.gr-tiempos > button { height: 50px; min-height: 50px; font-size: 15px; font-weight: 600; white-space: normal; }
+.botones.gr-dos { grid-auto-flow: column; grid-auto-columns: 1fr; }
+.gr-label { display: grid; place-items: center; cursor: pointer; }
+.gr-invitar { display: flex; flex-direction: column; align-items: center; }
+.gr-invitar .botones { width: 100%; }
+.gr-codigo { margin: 18px 0 6px; font-family: var(--num); font-weight: 600; font-size: 44px; line-height: 1.05; letter-spacing: .04em;
+  font-variant-numeric: tabular-nums; color: var(--tinta); -webkit-user-select: text; user-select: text; }
+.gr-pendientes { margin: 0 -20px; }
+.gr-pendiente { flex-wrap: wrap; row-gap: 10px; }
+.gr-acciones { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-left: 50px; }
+.gr-acciones .btn { height: 44px; font-size: 15px; }
+.grupo > .gr-pendientes { margin: 0; }
+.gr-pendientes > .fila:last-child::after { display: none; }
+
+/* el número de seguridad: 12 grupos de 5 en tres columnas, condensados y tabulares */
+.gr-numero { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 8px 22px; margin: 14px 0 16px;
+  font-family: var(--num); font-weight: 600; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--tinta);
+  -webkit-user-select: text; user-select: text; }
+.gr-mio { display: flex; flex-direction: column; align-items: center; }
+.gr-estado-ver { margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--tinta-3); text-align: center; }
+.gr-estado-ver.si { color: var(--ok); }
+.gr-dispositivo { display: grid; }
+.gr-ok { display: inline-grid; color: var(--ok); }
+.gr-tiempo-admin .etiq { margin-top: 18px; }

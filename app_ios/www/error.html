@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ónix</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #09090B; color: #F4F4F6;
+    font: 16px/1.45 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+  main { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center;
+    padding: calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 24px); }
+  .ojos { display: flex; gap: 18px; margin-bottom: 28px; }
+  .ojos i { width: 14px; height: 14px; border-radius: 50%; background: #B8A1FF; opacity: .55; }
+  h1 { font-size: 24px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 8px; }
+  p { color: #C6C7CD; margin: 0 0 6px; max-width: 34ch; }
+  p.chico { color: #86888F; font-size: 14px; }
+  button { margin-top: 28px; align-self: flex-start; font: inherit; font-weight: 600; color: #09090B; background: #F4F4F6;
+    border: 0; border-radius: 12px; padding: 13px 22px; }
+  button:active { opacity: .7; }
+  button:disabled { opacity: .5; }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light; }
+    html, body { background: #FFFFFF; color: #0B0B0D; }
+    p { color: #45474D; } p.chico { color: #75777E; }
+    .ojos i { background: #0B0B0D; opacity: .8; }
+    button { color: #FFFFFF; background: #0B0B0D; }
+  }
+</style></head>
+<body><main>
+  <div class="ojos"><i></i><i></i></div>
+  <h1>No llego a tu Ónix</h1>
+  <p>Revisa que Tailscale esté prendido en este iPhone y que tengas internet.</p>
+  <p class="chico">Tu nube puede tardar unos segundos en contestar si acaba de reiniciarse.</p>
+  <button id="otra">Intentar otra vez</button>
+</main>
+<script src="dir.js"></script>
+<script>
+  // dir.js lo escribe PREPARAR.command con la dirección del portal. Capacitor.getServerUrl() en iOS
+  // devuelve capacitor://localhost (esta misma página), por eso el botón antes no hacía nada.
+  var C = window.Capacitor, P = (C && C.Plugins) || {};
+  try { P.SplashScreen && P.SplashScreen.hide(); } catch (e) {}
+  var dir = window.ONIX_DIR || "";
+  var b = document.getElementById("otra"), probando = false;
+
+  function entrar() { location.replace(dir + (dir.indexOf("?") < 0 ? "?" : "&") + "r=" + Date.now()); }
+
+  // pregunta si ya contesta antes de navegar; si no contesta, se queda aquí sin pantalla en blanco
+  function probar(aMano) {
+    if (!dir || probando) { if (!dir && aMano) location.reload(); return; }
+    probando = true;
+    if (aMano) { b.textContent = "Buscando tu Ónix…"; b.disabled = true; }
+    var listo = false, t = setTimeout(function () { fin(false); }, 6000);
+    function fin(ok) {
+      if (listo) return; listo = true; clearTimeout(t); probando = false;
+      if (ok) { entrar(); return; }
+      b.disabled = false;
+      b.textContent = aMano ? "Sigue sin contestar. Intentar otra vez" : "Intentar otra vez";
+    }
+    fetch(dir + "/robots.txt?r=" + Date.now(), { mode: "no-cors", cache: "no-store" })
+      .then(function () { fin(true); }, function () { fin(false); });
+  }
+
+  b.onclick = function () {
+    try { P.Haptics && P.Haptics.impact({ style: "LIGHT" }); } catch (e) {}
+    probar(true);
+  };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) probar(false); });
+  setInterval(function () { if (!document.hidden) probar(false); }, 8000);
+</script>
+</body></html>

@@ -1,0 +1,5 @@
+node_modules/
+ios/
+direccion.txt
+capacitor.config.json
+www/dir.js

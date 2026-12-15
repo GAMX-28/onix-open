@@ -1,0 +1,57 @@
+/* Tus compus: lista con quién atiende, el orden y las acciones de cada una (líneas, no tarjetas) */
+.cmp-nota { margin: 14px 16px 0; padding: 12px 14px; border-radius: 8px; background: var(--acento-suave); color: var(--tinta-2);
+  font-size: 15px; line-height: 1.4; }
+.cmp-vacio { margin: 18px 16px 0; padding: 24px 18px; border-radius: 8px; background: var(--hoja); display: flex; flex-direction: column;
+  align-items: center; text-align: center; gap: 14px; }
+.cmp-vacio p { margin: 0; color: var(--tinta-2); font-size: 16px; line-height: 1.45; }
+.cmp-vacio .btn { width: 100%; }
+
+.cmp .fila { width: 100%; text-align: left; }
+.cmp-ico { position: relative; }
+.cmp-punto { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--hoja); background: var(--tinta-3); }
+.cmp-punto.atiende, .cmp-punto.prendida { background: var(--ok); }
+.cmp-punto.dormida { background: #C9A227; }
+.cmp-atras { margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--acento); vertical-align: 2px; }
+.cmp .valor.mono { color: var(--tinta-3); font-size: 15px; }
+
+.cmp-acciones { padding: 2px 16px 14px 60px; display: flex; flex-direction: column; gap: 10px; }
+.cmp-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmp-botones .btn, .cmp-renombrar .btn, .cmp-mini-acciones .btn { width: auto; flex: 1 1 0; white-space: nowrap; }
+.btn.chico { padding: 8px 12px; font-size: 15px; min-height: 0; border-radius: 8px; }
+.btn.borde.chico.peligro, .cmp-mini-acciones .btn.peligro { background: none; color: var(--mal); border: 1px solid var(--linea); }
+.cmp-puede { color: var(--tinta-3); font-size: 14px; line-height: 1.4; }
+.cmp-renombrar { display: flex; gap: 8px; align-items: center; }
+.cmp-renombrar input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--linea);
+  background: var(--campo); color: var(--tinta); }
+
+.cmp-quitada { display: flex; align-items: center; gap: 10px; }
+.cmp-mini-acciones { display: flex; gap: 6px; flex: none; }
+
+.cmp-elegir { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.cmp-elegir select { flex: none; max-width: 46%; font: inherit; font-size: 16px; color: var(--acento); background: none; border: 0;
+  text-align: right; padding: 4px 0; }
+
+/* la hoja de «Agregar compu» */
+.cmp-hoja { padding: 4px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+.cmp-hoja .btn { width: 100%; }
+.cmp-sis { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
+.cmp-sis.tres { grid-template-columns: 1fr 1fr 1fr; }
+.cmp-sis button { padding: 9px; font: inherit; font-size: 15px; color: var(--tinta-2); background: none; border: 0; }
+.cmp-sis button.si { background: var(--tinta); color: var(--hoja); font-weight: 600; }
+.cmp-codigo { display: flex; align-items: baseline; justify-content: space-between; padding: 6px 2px; border-bottom: 1px solid var(--linea); }
+.cmp-codigo span { font-size: 40px; font-weight: 600; letter-spacing: .06em; }
+.cmp-codigo small { color: var(--tinta-3); font-size: 15px; }
+.cmp-txt { margin: 0; color: var(--tinta-2); font-size: 15px; line-height: 1.45; }
+.cmp-pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--tinta); font-size: 15px; line-height: 1.45; }
+.cmp-pasos .cmp-copiar { margin-left: -20px; }
+.cmp-copiar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%; text-align: left;
+  padding: 10px 12px; border-radius: 4px; background: var(--campo); color: var(--tinta); border: 0; font-size: 13px; line-height: 1.45;
+  word-break: break-all; }
+.cmp-copiar span { flex: none; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 14px; font-weight: 600; color: var(--acento); }
+.cmp-copiar.grande { font-size: 22px; letter-spacing: .08em; }
+.cmp-copiar.grande span { letter-spacing: 0; }
+.cmp-mas { color: var(--tinta-2); font-size: 15px; }
+.cmp-mas summary { cursor: pointer; color: var(--acento); padding: 4px 0; }
+.cmp-mas .cmp-copiar, .cmp-mas .cmp-txt { margin-top: 8px; }
+.cmp-pasos > .btn { margin-left: -20px; width: calc(100% + 20px); }

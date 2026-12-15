@@ -1,0 +1,56 @@
+#!/bin/bash
+# Ayudante de root para el túnel del Pin. Lo instala nube/instalar_wireguard.sh en /usr/local/sbin/onix-wg-pin y Ónix
+# lo llama con «sudo -n» (nucleo/pin_nube.py). Solo sabe dos cosas:
+#
+#   onix-wg-pin sincronizar < lista   deja los Pines de wg-pin igual que la lista, una línea por Pin:
+#                                     «<llave pública> <10.77.0.X>». Revisa cada línea (base64 de 32 bytes y una IP del
+#                                     túnel, sin repetir) y si algo se ve raro no cambia nada.
+#   onix-wg-pin estado                cuándo habló cada Pin por última vez (llave pública y hora; nada secreto)
+#
+# Nunca toca la llave privada del servidor ni imprime nada secreto (aquí no pasa ninguno).
+set -euo pipefail
+IFAZ=wg-pin
+PINES=/etc/wireguard/wg-pin-pines.conf
+MAX=253
+umask 077
+
+exec 9>/run/onix-wg-pin.lock            # uno a la vez (Ónix y el comando para quitar Pines)
+flock 9
+
+sincronizar() {
+  local tmp n=0 pub ip resto
+  declare -A quiero=() ips=()
+  tmp="$(mktemp /etc/wireguard/.wg-pin-pines.XXXXXX)"
+  trap 'rm -f "$tmp"' EXIT
+  while IFS=' ' read -r pub ip resto || [ -n "${pub:-}" ]; do
+    [ -z "${pub:-}" ] && continue
+    if [ -n "${resto:-}" ]; then echo "línea rara"; exit 2; fi
+    if ! [[ "$pub" =~ ^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw480]=$ ]]; then echo "llave rara"; exit 2; fi
+    if ! [[ "$ip" =~ ^10\.77\.0\.([2-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-4])$ ]]; then echo "IP rara"; exit 2; fi
+    if [ -n "${quiero[$pub]:-}" ] || [ -n "${ips[$ip]:-}" ]; then echo "Pin repetido"; exit 2; fi
+    quiero[$pub]="$ip"
+    ips[$ip]=1
+    n=$((n + 1))
+    if [ "$n" -gt "$MAX" ]; then echo "demasiados Pines"; exit 2; fi
+    printf '[Peer]\nPublicKey = %s\nAllowedIPs = %s/32\n\n' "$pub" "$ip" >> "$tmp"
+  done
+  chmod 600 "$tmp"
+  mv -f "$tmp" "$PINES"                  # lo que wg-quick vuelve a cargar al reiniciar
+  trap - EXIT
+  if ip link show "$IFAZ" >/dev/null 2>&1; then
+    for pub in $(wg show "$IFAZ" peers); do  # primero se van los que ya no están (así una IP nunca queda en dos)
+      if [ -z "${quiero[$pub]:-}" ]; then wg set "$IFAZ" peer "$pub" remove; fi
+    done
+    for pub in "${!quiero[@]}"; do
+      wg set "$IFAZ" peer "$pub" allowed-ips "${quiero[$pub]}/32"
+    done
+  fi
+  echo "ok $n"
+}
+
+case "${1:-}" in
+  sincronizar) sincronizar ;;
+  estado)
+    if ip link show "$IFAZ" >/dev/null 2>&1; then wg show "$IFAZ" latest-handshakes; else echo "sin $IFAZ"; exit 1; fi ;;
+  *) echo "uso: onix-wg-pin sincronizar < lista  |  onix-wg-pin estado"; exit 2 ;;
+esac

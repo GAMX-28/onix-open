@@ -1,0 +1,19 @@
+Designator,Qty,Part Number,Package,Description
+U1,1,ESP32-S3-Zero (Waveshare),Module on 2.54mm headers,ESP32-S3 module (Wi-Fi/BLE)
+U2,1,TP4056,SOIC-8 with exposed pad,1S Li-ion charger IC
+J1,1,GCT USB4125-GF-A,USB-C 6P top mount,USB-C charging receptacle
+R1 R2,2,5.1k,0603,USB-C CC pull-downs
+R3,1,3k,0603,TP4056 PROG (400 mA charge)
+R4 R5,2,1k,0603,LED resistors
+D1,1,Red LED,0603,Charging indicator
+D2,1,Green LED,0603,Charge done indicator
+C1 C2 C3,3,10uF,0805,Bulk decoupling
+C4,1,100nF,0603,Decoupling
+R6 R7,2,100k,0603,Battery voltage divider (ADC)
+J2,1,JST PH 2-pin (B2B-PH-K),Through hole vertical,LiPo battery connector
+SW1,1,C&K PCM12SMTR,SMD SPDT,Power switch
+SW2,1,C&K PCM12SMTR,SMD SPDT,Microphone mute switch
+SW3,1,TL3342,SMD tactile,Record button
+SW4,1,Alps EC11E with switch,Through hole,Rotary encoder (crown)
+J3,1,1x08 pin header 2.54mm,Through hole,GC9A01 round display connector
+J4,1,1x06 pin header 2.54mm,Through hole,INMP441 I2S microphone connector

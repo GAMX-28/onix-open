@@ -1,0 +1,220 @@
+/* Tu vida: con las piezas de siempre (filas, medidores, chips, hojas). Solo lo que hace falta encima. */
+.v-tenue { color: var(--tinta-3); }
+.v-mt { margin-top: 22px; }
+.v-mt-c { margin-top: 10px; }
+.v-pie0 { padding: 10px 0 0; }
+.v-acciones { display: grid; gap: 10px; margin-top: 14px; }
+.v-chips { padding: 0; margin-top: 4px; }
+.v-sin-pad { padding: 0 !important; }
+.v-link { color: var(--acento); font-size: 15px; font-weight: 500; padding: 10px 0; }
+.v-fila-acc { display: flex; justify-content: flex-end; }
+.v-peligro { color: var(--mal); width: 100%; height: 44px; }
+.v-borde { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+
+/* quitar: una x discreta a la derecha de la fila */
+.v-quitar { flex: none; width: 36px; height: 36px; display: grid; place-items: center; color: var(--tinta-3); margin-right: -8px; }
+.v-quitar:active { color: var(--mal); }
+.v-mini { flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--linea); border-radius: 4px; font-size: 13.5px; font-weight: 500; color: var(--tinta-2); margin-right: 4px; }
+
+/* lo más próximo (Tu vida e Inicio) */
+.v-proximo .valor .mono { color: var(--tinta-2); }
+
+/* fechas: el día grande a la izquierda, como hoja de calendario pero sin caja */
+.v-fecha { gap: 14px; }
+.v-dia { flex: none; width: 40px; display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.v-dia b { font-size: 21px; font-weight: 600; color: var(--tinta); }
+.v-dia span { font-size: 11.5px; color: var(--tinta-3); }
+
+/* número grande (lo que te queda): el dato manda */
+.v-grande { padding: 6px 20px 4px; }
+.v-grande-n { font-size: 44px !important; font-weight: 500; letter-spacing: -1.5px !important; line-height: 1.05; color: var(--tinta); }
+.v-grande-n.mal { color: var(--mal); }
+.v-grande-t { font-size: 15px; color: var(--tinta-2); margin-top: 2px; }
+.v-grande-s { color: var(--tinta-3); margin-top: 8px; font-size: 12.5px !important; }
+.v-medidores { margin-top: 18px; }
+.v-de { color: var(--tinta-3); }
+.v-macros { display: flex; gap: 18px; color: var(--tinta-2); font-size: 12.5px !important; }
+.v-con-ico { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.v-cuatro { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.v-cuatro label span { display: block; font-size: 12.5px; color: var(--tinta-3); margin-bottom: 4px; }
+.v-cat { cursor: default; }
+
+/* ¿me alcanza? */
+.v-alcanza { display: grid; grid-template-columns: 1fr 1fr 64px; gap: 8px; }
+.v-alcanza .btn { height: 46px; }
+.v-alcanza select { appearance: none; -webkit-appearance: none; color: var(--tinta); border: 0; background: var(--campo); }
+.v-alcanza > * { min-width: 0; }
+.v-respuesta { margin: 12px 20px 0; padding: 12px 14px; border-left: 2px solid var(--tinta); font-size: 15px; line-height: 1.45; }
+
+/* gym: más/menos grandes, la carga anterior a la vista */
+.v-gym-pasos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.v-gym-pasos > div { min-width: 0; }
+.v-paso { display: flex; align-items: center; height: 52px; border-radius: 8px; background: var(--campo); overflow: hidden; }
+.v-paso button { flex: none; width: 44px; height: 100%; display: grid; place-items: center; color: var(--tinta); }
+.v-paso button:active { background: var(--linea); }
+.v-paso input { flex: 1; min-width: 0; width: 100%; border: 0; padding: 0; height: 100%; text-align: center; font-family: var(--mono); font-size: 20px; font-variant-numeric: tabular-nums; background: none; }
+.v-unidad { font-size: 12.5px; color: var(--tinta-3); margin-right: 2px; }
+.v-paso.ancho { width: 100%; }
+.v-anterior { margin-top: 12px; font-size: 14px; color: var(--tinta-2); }
+.v-anterior b { font-size: 14px !important; color: var(--tinta); font-weight: 600; }
+.v-sugerencia { margin: 16px 20px 0; padding: 12px 14px; border-left: 2px solid var(--acento); font-size: 14.5px; line-height: 1.45; }
+.v-sugerencia.v-sin-m { margin: 0 0 14px; }
+.v-pr { margin-left: 8px; font-family: var(--sans); font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--tinta); vertical-align: 1px; }
+
+/* palomitas (pendientes y pasos) */
+.v-pend { gap: 12px; }
+.v-check { flex: none; width: 24px; height: 24px; border-radius: 4px; border: 1.5px solid var(--tinta-3); display: grid; place-items: center; }
+.v-check.si { background: var(--tinta); border-color: var(--tinta); color: var(--fondo); }
+.v-check.si svg { width: 15px; height: 15px; }
+.v-check.v-hueco { border-style: dashed; opacity: .6; }
+.v-pend.hecho .t { color: var(--tinta-3); text-decoration: line-through; }
+.v-pend.actual .t { font-weight: 600; }
+.v-in { flex: 1; height: 40px; font-size: 16px; background: none; }
+.v-proceso { white-space: pre-wrap; font-size: 14px; line-height: 1.45; padding: 10px 12px; margin-bottom: 8px; border-left: 2px solid var(--linea); }
+.v-chip-in { min-width: 110px; background: none; color: var(--tinta); }
+.v-dato .t { font-size: 15.5px; }
+
+/* aprender: lo que sigue, grande; la racha en números */
+.v-racha { display: flex; align-items: baseline; gap: 10px; padding: 4px 20px 0; }
+.v-racha .mono { font-size: 34px !important; font-weight: 500; color: var(--tinta); }
+.v-racha span:last-child { color: var(--tinta-2); font-size: 15px; }
+.v-sigue { margin: 14px 20px 6px; }
+.v-sigue-e { font-size: 12.5px; color: var(--tinta-3); }
+.v-sigue-t { font-size: 18px; font-weight: 600; letter-spacing: -.2px; line-height: 1.3; margin: 2px 0 12px; }
+
+/* test rápido: una pregunta a la vez */
+.v-test h2 { font-size: 24px; font-weight: 600; letter-spacing: -.5px; line-height: 1.2; margin: 6px 0 6px; }
+.v-test.compacto h2 { font-size: 21px; }
+.v-test-cuenta { color: var(--tinta-3); font-size: 12.5px !important; }
+.v-test .chips { margin-top: 14px; }
+.v-test .chip { height: 38px; padding: 0 14px; font-size: 15px; }
+.v-test-texto { margin-top: 14px; }
+.v-test-botones { display: grid; gap: 10px; margin-top: 26px; }
+.v-cumples { display: grid; gap: 10px; margin-top: 14px; }
+.v-cumple { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* números escondidos: el ajuste «Sin números» de Tu vida */
+.v-sin-numeros .v-grande-n, .v-sin-numeros .m-cab .mono, .v-sin-numeros .v-macros, .v-sin-numeros .v-comida-n { visibility: hidden; }
+
+/* inicio de Tu vida: rejilla de 2 columnas con líneas (no tarjetas), un dato vivo por sección */
+.v-rejilla { display: grid; grid-template-columns: 1fr 1fr; background: var(--hoja); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.v-celda { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 92px; padding: 14px 16px 12px; text-align: left; border-bottom: 1px solid var(--linea-suave); min-width: 0; }
+.v-celda:nth-child(odd) { border-right: 1px solid var(--linea-suave); }
+.v-celda:active { background: var(--campo); }
+.v-celda-t { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: var(--tinta); }
+.v-celda-t svg { color: var(--tinta-2); flex: none; }
+.v-celda-n { font-size: 22px !important; font-weight: 500; color: var(--tinta); margin-top: 4px; line-height: 1.1; }
+.v-celda-s { font-size: 12.5px; color: var(--tinta-3); line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* vencimientos: el color solo dice urgencia */
+.v-vence.urgente .valor, .v-vence.vencido .valor { color: var(--mal); font-weight: 600; }
+.v-vence.pronto .valor { color: #B7791F; }
+
+/* súper */
+.v-agregar { display: grid; grid-template-columns: 1fr 92px; gap: 8px; margin-top: 6px; }
+.v-agregar .btn { height: 46px; }
+.v-chip-mas { border-style: dashed; color: var(--tinta); }
+.v-recientes { margin-top: 12px; }
+.v-casa { padding-top: 4px; }
+.v-que .m-cab { align-items: center; }
+.v-que-acc { display: flex; align-items: center; }
+
+/* hábitos: la semana con un toque por día, y 8 semanas de un vistazo */
+.v-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.v-dia-h { height: 42px; border-radius: 4px; border: 1px solid var(--linea); font-size: 14px; font-weight: 600; color: var(--tinta-2); }
+.v-dia-h.si { background: var(--tinta); border-color: var(--tinta); color: var(--fondo); }
+.v-dia-h.hoy:not(.si) { border-color: var(--tinta); color: var(--tinta); }
+.v-dia-h.futuro { opacity: .35; }
+.v-mapa { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
+.v-mapa span { width: 18px; height: 8px; border-radius: 2px; background: var(--tinta); }
+.v-mapa em { font-style: normal; font-size: 12px; color: var(--tinta-3); margin-left: 6px; }
+.v-pie-arriba { padding-top: 2px; padding-bottom: 6px; }
+
+/* ánimo: palabras, no caritas; los días como cuadritos de tinta */
+.v-niveles button { font-size: 12.5px; padding: 0 2px; }
+.v-pixeles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.v-pixeles span { aspect-ratio: 1; border-radius: 3px; background: var(--campo); }
+.v-pixeles .n1 { background: var(--tinta); opacity: .18; }
+.v-pixeles .n2 { background: var(--tinta); opacity: .35; }
+.v-pixeles .n3 { background: var(--tinta); opacity: .55; }
+.v-pixeles .n4 { background: var(--tinta); opacity: .78; }
+.v-pixeles .n5 { background: var(--tinta); opacity: 1; }
+
+/* salud y viajes */
+.v-hora { flex: none; width: 48px; color: var(--tinta-2); }
+.v-ok { font-size: 13.5px; margin-right: 4px; }
+.v-alerta { border-left-color: var(--mal); margin-bottom: 10px; }
+.v-dos { justify-content: space-between; }
+
+/* gym: el descanso que arranca solo */
+.v-descanso { display: flex; align-items: center; gap: 10px; margin: 14px 20px 0; padding: 10px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.v-descanso span { flex: 1; color: var(--tinta-2); font-size: 15px; }
+.v-descanso b { font-size: 20px !important; font-weight: 500; }
+/* en el diseño de iPhone las listas son hojas redondeadas con margen: la rejilla igual */
+.v-rejilla { margin: 0 16px; border: 0; border-radius: var(--radio, 12px); overflow: hidden; }
+.v-celda:nth-last-child(-n+2):nth-child(odd), .v-celda:last-child { border-bottom: 0; }
+.v-pend .v-check { align-self: center; }
+.v-pend .v-in { height: 40px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; flex: 1; }
+.v-pixeles { grid-template-columns: repeat(7, 28px); gap: 5px; }
+.v-pixeles span { aspect-ratio: auto; height: 28px; }
+
+/* notas: el texto completo, en varias líneas si hace falta (nada de «…» cortando palabras) */
+.fila.v-nota .t { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35; }
+.fila.v-nota { align-items: flex-start; }
+.fila.v-nota .v-check { margin-top: 2px; }
+
+/* Dividir gastos */
+.dv-cab { padding: 4px 20px 14px; }
+.dv-nombre { font-size: 24px; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.dv-sub { color: var(--tinta-2); font-size: 15px; margin-top: 2px; }
+.dv-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 20px 6px; }
+.dv-qr-caja { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 20px 4px; text-align: center; }
+.dv-qr-caja p { color: var(--tinta-2); font-size: 14px; margin: 0; }
+.dv-saldo, .dv-monto { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.dv-saldo.mas { color: var(--ok); }
+.dv-saldo.menos { color: var(--mal); }
+.dv-form { display: flex; flex-direction: column; gap: 8px; }
+.dv-form .chips { margin-bottom: 4px; }
+.dv-etq { color: var(--tinta-2); font-size: 14px; margin-top: 6px; }
+.dv-saldar { display: flex; align-items: center; gap: 12px; }
+.dv-saldar .btn.chico { width: auto; height: 36px; padding: 0 14px; font-size: 14px; flex: none; }
+.dv .chips .chip { height: 36px; font-size: 15px; padding: 0 14px; border-radius: 18px; }
+.dv .chips { padding-left: 0; padding-right: 0; margin-left: 0; }
+.v-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.v-tres label span { display: block; font-size: 13px; color: var(--tinta-2); margin: 0 0 4px 2px; }
+.v-dieta-form .etiq { margin-top: 14px; }
+.v-dieta-form .chips { padding: 6px 0 0; }
+.v-menu { padding: 4px 0; }
+.v-menu-n { font-size: 13px; color: var(--tinta-2); padding: 10px 16px 0; }
+.v-aviso { color: var(--tinta); margin-top: 4px; }
+.v-cuest-paso { font-size: 13px; color: var(--tinta-2); }
+.v-cuest-p { font-size: 22px; font-weight: 600; line-height: 1.25; margin: 6px 0 4px; }
+.v-cuest-s { font-size: 15px; color: var(--tinta-2); line-height: 1.4; margin-bottom: 8px; }
+.v-cuest-ops { display: grid; gap: 8px; padding-top: 10px; }
+.v-cuest-op { min-height: 52px; padding: 10px 14px; border-radius: 12px; background: var(--campo);
+  color: var(--tinta); font-size: 16px; font-weight: 500; line-height: 1.25; text-align: center; display: flex; align-items: center;
+  justify-content: center; border: 1px solid transparent; transition: transform .08s, background-color .12s; }
+.v-cuest-op:active { transform: scale(.98); }
+.v-cuest-op[aria-pressed="true"] { background: var(--boton); color: var(--boton-t); }
+.v-cuest-ops[style*="repeat(1"] .v-cuest-op { justify-content: flex-start; text-align: left; }
+.v-cuest-ops[style*="repeat(7"] { gap: 6px; }
+.v-cuest-ops[style*="repeat(7"] .v-cuest-op { padding: 0; font-size: 14px; min-height: 48px; }
+.v-cuest-edad { display: block; margin-top: 14px; }
+.v-cuest-edad span { display: block; font-size: 13px; color: var(--tinta-2); margin: 0 0 4px 2px; }
+.v-cuest-edad .campo { max-width: 120px; }
+.v-cuest-nota { font-size: 14px; line-height: 1.4; background: var(--superficie, rgba(127,127,127,.12)); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+.v-cuest-error { color: var(--mal); font-size: 14px; margin-top: 8px; }
+
+/* ---------------------------------------------------------------- Cómo hacerlo: la figurita (figura.jsx) */
+.fig { display: block; width: 100%; max-width: 340px; height: auto; margin: 4px auto 0; overflow: visible; }
+.fig-hueso { fill: none; stroke: var(--tinta); stroke-linecap: round; stroke-linejoin: round; }
+.fig-hueso.lejos { stroke: var(--tinta-4); }
+.fig-cabeza { fill: var(--tinta); }
+.fig-fantasma { opacity: .1; }
+.fig-fantasma .fig-hueso.lejos { stroke: var(--tinta); }
+.fig-piso { stroke: var(--linea); stroke-width: 1.5; }
+.fig-prop { fill: none; stroke: var(--tinta-4); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.fig-prop.gruesa { stroke-width: 3.5; }
+.fig-pesa { stroke: var(--tinta-3); stroke-width: 6; stroke-linecap: round; }
+.fig-cable { stroke: var(--tinta-4); stroke-width: 1.2; }

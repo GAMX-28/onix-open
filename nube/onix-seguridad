@@ -1,0 +1,88 @@
+#!/bin/bash
+# Quitarle o regresarle al usuario de Ónix (ubuntu) el poder de administrador de todo el servidor. Lo usa Alex con su
+# usuario de administrador (dueno), nunca Ónix. Lo instala nube/seguridad_paso1.sh en /usr/local/sbin/onix-seguridad.
+#
+#   onix-seguridad cerrar [MIN]    ubuntu ya no puede hacer todo (solo onix-admin y el túnel del Pin). Si no confirmas
+#                                  en MIN minutos (15 si no dices), se regresa solo como estaba: red de seguridad.
+#   onix-seguridad confirmar       ya probaste que todo funciona: se queda cerrado (cancela el regreso automático)
+#   onix-seguridad abrir [MIN]     regresa los permisos como estaban (para correr un instalador viejo). Con MIN, se
+#                                  vuelve a cerrar solo después de esos minutos.
+#   onix-seguridad estado          qué puede hacer ubuntu ahorita y si hay algo programado
+set -euo pipefail
+USUARIO=ubuntu
+DIR=/root/onix-seguridad
+CLOUD=/etc/sudoers.d/90-cloud-init-users
+REGRESO=onix-seguridad-regresar
+CIERRE=onix-seguridad-cerrar
+SERVICIOS_DE_UBUNTU="onix-pantalla onix-escritorio onix-chrome onix-vnc onix-novnc onix-walkie onix-sincro onix"
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+[ "$(id -u)" = 0 ] || { echo "Córrelo con sudo (con tu usuario dueno)"; exit 1; }
+
+puede_todo() { sudo -l -U "$USUARIO" 2>/dev/null | grep -Eq '\(ALL( : ALL)?\) (NOPASSWD: )?ALL$'; }
+cancelar() { systemctl stop "$1.timer" >/dev/null 2>&1 || true; systemctl reset-failed "$1.service" "$1.timer" >/dev/null 2>&1 || true; }
+programar() {  # unidad, minutos, comando...
+  local u="$1" m="$2"; shift 2
+  cancelar "$u"
+  systemd-run --quiet --unit="$u" --on-active="${m}min" "$@"
+}
+reiniciar_servicios() {   # así los procesos de Ónix toman los grupos nuevos (sin sudo ni lxd)
+  for s in $SERVICIOS_DE_UBUNTU; do
+    systemctl is-enabled "$s" >/dev/null 2>&1 && systemctl restart "$s" || true
+  done
+}
+
+cerrar() {
+  local min="${1:-15}"
+  [ -f /etc/sudoers.d/dueno ] && id dueno >/dev/null 2>&1 || { echo "Falta tu usuario dueno (corre el paso 1). No cambié nada."; exit 1; }
+  mkdir -p "$DIR" && chmod 700 "$DIR"
+  if [ ! -f "$DIR/90-cloud-init-users.orig" ]; then          # el respaldo es del estado original, una sola vez
+    cp -a "$CLOUD" "$DIR/90-cloud-init-users.orig"
+    id -nG "$USUARIO" > "$DIR/grupos.orig"
+  fi
+  local nuevo; nuevo="$(mktemp)"
+  sed -E "s/^($USUARIO[[:space:]])/# (Onix: sin poder de todo) \1/" "$CLOUD" > "$nuevo"
+  visudo -cqf "$nuevo" || { rm -f "$nuevo"; echo "La regla nueva salió mal; no cambié nada."; exit 1; }
+  install -m 0440 -o root -g root "$nuevo" "$CLOUD"; rm -f "$nuevo"
+  for g in sudo lxd; do
+    if id -nG "$USUARIO" | tr ' ' '\n' | grep -qx "$g"; then gpasswd -d "$USUARIO" "$g" >/dev/null; fi
+  done
+  if puede_todo; then
+    echo "Algo más le sigue dando todo a $USUARIO; lo regreso como estaba."
+    abrir; exit 1
+  fi
+  cancelar "$CIERRE"
+  if [ "$min" != 0 ]; then programar "$REGRESO" "$min" /usr/local/sbin/onix-seguridad abrir; fi
+  reiniciar_servicios
+  echo "Listo: $USUARIO ya no puede hacer todo como administrador."
+  if [ "$min" != 0 ]; then echo "Si no confirmas en $min minutos (SEGURIDAD_CONFIRMAR), se regresa solo como estaba."; fi
+}
+
+abrir() {
+  local min="${1:-}"
+  [ -f "$DIR/90-cloud-init-users.orig" ] || { echo "No hay respaldo: nunca se cerró. Nada que regresar."; return 0; }
+  install -m 0440 -o root -g root "$DIR/90-cloud-init-users.orig" "$CLOUD"
+  for g in sudo lxd; do
+    if tr ' ' '\n' < "$DIR/grupos.orig" | grep -qx "$g" && getent group "$g" >/dev/null; then usermod -aG "$g" "$USUARIO"; fi
+  done
+  cancelar "$REGRESO"
+  if [ -n "$min" ]; then
+    programar "$CIERRE" "$min" /usr/local/sbin/onix-seguridad cerrar 0
+    echo "Abierto como antes por $min minutos; luego se cierra solo."
+  else
+    cancelar "$CIERRE"
+    echo "Regresé los permisos de $USUARIO como estaban."
+  fi
+}
+
+case "${1:-}" in
+  cerrar) cerrar "${2:-15}" ;;
+  confirmar) cancelar "$REGRESO"
+    if puede_todo; then echo "Ojo: $USUARIO puede hacer todo (está abierto)."; else echo "Confirmado: se queda cerrado."; fi ;;
+  abrir) abrir "${2:-}" ;;
+  estado)
+    if puede_todo; then echo "$USUARIO PUEDE hacer todo como administrador (abierto)"; else echo "$USUARIO NO puede hacer todo (cerrado)"; fi
+    echo "Grupos de $USUARIO: $(id -nG "$USUARIO")"
+    sudo -l -U "$USUARIO" 2>/dev/null | sed -n '/may run/,$p'
+    systemctl list-timers --all --no-pager 2>/dev/null | grep -E "$REGRESO|$CIERRE" || echo "Nada programado" ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

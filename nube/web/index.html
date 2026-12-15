@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ónix, tu asistente personal en la compu y el cel</title>
+<meta name="description" content="Le pides algo y lo hace. Graba tus clases, te recuerda tus entregas, abre tus apps y pone tu música. En beta, por invitación.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ónix">
+<link rel="canonical" href="https://onixpin.com/">
+<meta property="og:url" content="https://onixpin.com/">
+<meta property="og:title" content="Ónix, tu asistente personal en la compu y el cel">
+<meta property="og:description" content="Le pides algo y lo hace. Graba tus clases, te recuerda tus entregas, abre tus apps y pone tu música. En beta, por invitación.">
+<meta property="og:image" content="https://onixpin.com/web/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El Ónix Pin con sus ojos encendidos">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://onixpin.com/web/og.png">
+<meta name="theme-color" content="#0F1211">
+<link rel="icon" href="/web/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/icono-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/web/plex-medium.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Plex";src:url(/web/plex-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex";src:url(/web/plex-medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Plex";src:url(/web/plex-semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Plex Condensed";src:url(/web/plex-condensed-semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+@property --giro{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+:root{
+  --negro:#0F1211;
+  --carbon:#161A18;
+  --grafito:#222725;
+  --piedra:#959A95;
+  --crema:#E6E7E2;
+  --papel:#F4F5F1;
+  --cempa:#D9A04A;
+  --rojo:#F2665E;
+  --verde:#97BBAA;
+  /* texto de apoyo: el crema al 78 %, se lee en párrafos; el piedra queda para fechas y pies de foto */
+  --tinta-2:#B9BCB7;
+  /* una sola rayita para separar renglones, y un borde que sí se ve para campos y botones secundarios */
+  --linea:#2C322F;
+  --borde:#606865;
+  /* la tinta sobre papel claro (nota de clase) */
+  --tinta-c:#171B19;
+  --tinta-c2:#4D534F;
+  --claude:#d97757;
+  --claude2:#ffc4a8;
+  /* el ancho crece con la pantalla: en una laptop queda igual (1180) y en un monitor grande llega a 1520 */
+  --ancho:clamp(1180px,80vw,1520px);
+  --margen:clamp(20px,5vw,64px);
+  /* separación entre columnas y del tamaño de los mockups: crecen con la pantalla */
+  --hueco:clamp(40px,7vw,128px);
+  /* una sola escala de letra: crece con la pantalla y el más grande no pasa de 2.5 veces el más chico */
+  --t-meta:.875rem;
+  --t-chico:clamp(.9375rem,.9167rem + .093vw,1rem);
+  --t-texto:clamp(1.0625rem,1.0208rem + .185vw,1.125rem);
+  --t-entrada:clamp(1.25rem,1.1667rem + .37vw,1.5rem);
+  --t-h3:clamp(1.3125rem,1.2rem + .5vw,1.625rem);
+  --t-h2:clamp(2rem,1.5rem + 2.222vw,3.5rem);
+  --t-h1:clamp(2.75rem,1.8333rem + 4.074vw,5.5rem);
+  --t-frase:clamp(2.5rem,1.4rem + 4.6vw,5.75rem);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;color-scheme:dark}
+::selection{background:rgba(230,231,226,.88);color:var(--negro)}
+body{margin:0;background:var(--negro);color:var(--crema);font:400 var(--t-texto)/1.55 "Plex",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--crema);outline-offset:3px;border-radius:4px}
+.cont{max-width:var(--ancho);margin:0 auto;padding:0 var(--margen)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- tipografía */
+h1,h2,h3{font-weight:500;margin:0;letter-spacing:-.022em}
+h1{font-size:var(--t-h1);line-height:1.04;letter-spacing:-.032em}
+h2,h1.como-h2{font-size:var(--t-h2);line-height:1.05;letter-spacing:-.028em}
+h1,h2,h3{text-wrap:balance}
+p,li,figcaption,dd{text-wrap:pretty}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}
+.entrada{font-size:var(--t-entrada);line-height:1.42;max-width:36ch}
+.tenue{color:var(--tinta-2)}
+
+/* ---------- botones */
+.boton{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px;border-radius:10px;background:var(--crema);color:var(--negro);text-decoration:none;font-weight:500;border:0;cursor:pointer;transition:background .15s}
+.boton:hover{background:#F4F5F1}
+.boton:disabled{opacity:.6;cursor:default}
+.boton.chico{height:40px;padding:0 16px;font-size:15px;border-radius:8px}
+.liga{color:var(--crema);text-decoration:underline;text-decoration-color:rgba(217,160,74,.7);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.liga:hover{color:#E6B055;text-decoration-color:#E6B055}
+
+/* ---------- logo */
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:19px;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px}
+.beta{font-size:13px;font-weight:600;letter-spacing:0;color:var(--tinta-2);border:1px solid var(--linea);border-radius:999px;padding:2px 9px;margin-left:2px}
+
+/* ---------- barra */
+.barra{position:absolute;inset:0 0 auto 0;z-index:5;view-transition-name:barra}
+/* de una página a otra: un fundido corto en vez del parpadeo, y la barra no se mueve (Chrome, Edge y Safari; en los demás no pasa nada) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+.barra .cont{display:flex;align-items:center;justify-content:space-between;height:76px}
+.barra nav{display:flex;align-items:center;gap:26px;font-size:15px}
+.barra nav a:not(.boton){text-decoration:none;color:var(--tinta-2)}
+.barra nav a:not(.boton):hover{color:var(--crema)}
+@media (max-width:1000px){.barra nav{gap:20px}}
+@media (max-width:920px){.barra nav .opc{display:none}.barra nav{gap:18px}.barra .boton.chico{background:transparent;color:var(--crema);box-shadow:inset 0 0 0 1px var(--borde)}}
+
+/* ---------- portada */
+/* la portada enseña el producto desde el principio: los ojos y el saludo a la izquierda, la isla funcionando a la derecha */
+.portada{padding:calc(76px + clamp(40px,6vw,88px)) 0 clamp(40px,5vw,72px);overflow:hidden}
+.cara{position:relative;width:clamp(150px,15vw,210px);aspect-ratio:1/.42;margin:0 0 clamp(28px,3vw,40px) -1.5%}
+.ojo{position:absolute;top:50%;width:23%;aspect-ratio:1;margin:-11.5% 0 0 -11.5%;will-change:transform}
+.ojo.i{left:31.4%}.ojo.d{left:68.6%}
+.ojo span{display:block;width:100%;height:100%;border-radius:50%;background:var(--crema);transition:transform .09s ease-in,border-radius .2s}
+.cara.parpadea .ojo span{transform:scaleY(.08)}
+.cara.contenta .ojo span{transform:scaleY(.55);border-radius:50% 50% 12% 12%}
+.portada .pie{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,4vw,80px);align-items:center;width:100%}
+.portada .presenta h1{font-size:var(--t-h1)}
+.portada .presenta .acciones{margin-top:32px}
+.portada .demo{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+.portada .demo>div:first-child{order:2}
+/* la hoja de relleno del ejemplo no le gana a los ojos ni a la isla */
+.portada .pantalla .ventana{background:#272F2B}
+.portada .ventana .t{background:var(--tinta-2);opacity:.5}
+.portada .ventana .r{background:var(--tinta-2);opacity:.18}
+.portada .frases-nota{display:none}
+.portada .frases{flex-direction:row;flex-wrap:wrap;gap:8px}
+.portada .frases button{width:auto;background:var(--carbon);box-shadow:inset 0 0 0 1px var(--linea);font-size:15px;padding:10px 14px;border-radius:999px}
+.portada .frases button[aria-pressed=true]{background:var(--grafito);color:var(--crema);box-shadow:inset 0 0 0 1px var(--borde)}
+.portada .frases li:nth-child(n+6){display:none}
+.portada .ver-mas{display:inline-block;margin-top:22px;font-size:15px}
+.portada .acciones{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.portada .acciones small{font-size:var(--t-chico);color:var(--tinta-2);max-width:38ch}
+.portada .ya-cuenta{font-size:15px;margin-top:2px}
+@media (max-width:1000px){.portada .pie{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.portada .frases{flex-wrap:wrap;overflow:visible;margin:0;padding:0}.portada .frases button{white-space:normal;min-height:44px}}
+
+/* ---------- secciones */
+section{padding:clamp(48px,6vw,88px) 0}
+/* entre dos secciones del mismo fondo el aire es uno solo y siempre el mismo; cuando cambia el fondo, completo */
+main>section+section{padding-top:clamp(24px,3vw,44px)}
+main>section.claro,main>section.claro+section,main>.portada+section{padding-top:clamp(48px,6vw,88px)}
+.cabeza{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 64px;align-items:end;margin-bottom:clamp(44px,6vw,80px)}
+.cabeza p{max-width:42ch;font-size:19px;line-height:1.5}
+@media (max-width:860px){.cabeza{grid-template-columns:minmax(0,1fr)}}
+
+.cosas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;margin-top:clamp(40px,5vw,64px)}
+.cosas>div{display:flex;flex-direction:row;align-items:flex-start;gap:16px;padding:22px 0;border-top:1px solid var(--linea)}
+.cosas h3{margin-bottom:8px}
+.cosas p{color:var(--tinta-2);font-size:16px;max-width:46ch}
+.cosas .ico{flex:none;width:28px;height:28px;display:grid;place-items:center}
+.cosas .ico svg{width:24px;height:24px;fill:none;stroke:var(--crema);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* en el celular: ícono a la izquierda y el texto a todo lo ancho (antes quedaba una columna angosta y la derecha vacía) */
+@media (max-width:760px){.cosas{grid-template-columns:minmax(0,1fr);gap:0}.cosas>div{flex-direction:row;align-items:flex-start;gap:16px}.cosas p{max-width:none}.cosas h3{font-size:19px;margin-bottom:6px}}
+
+/* ---------- la isla */
+.demo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(40px,3.6vw,80px);align-items:center}
+.demo>div{min-width:0}
+@media (max-width:900px){.demo{grid-template-columns:minmax(0,1fr);gap:20px}}
+.frases{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.frases button{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 16px;border-radius:10px;cursor:pointer;color:var(--tinta-2);font-size:18px;line-height:1.35;transition:background .15s,color .15s}
+.frases button:hover{color:var(--crema)}
+.frases button[aria-pressed=true]{background:var(--grafito);color:var(--crema)}
+.frases button:focus-visible{outline:2px solid var(--crema)}
+.frases-nota{font-size:14px;color:var(--piedra);padding:0 16px 12px}
+@media (max-width:900px){.frases{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:6px;scrollbar-width:none;margin:0 calc(var(--margen)*-1);padding-left:var(--margen);padding-right:var(--margen)}.frases button{white-space:nowrap;background:var(--carbon);font-size:15px;padding:10px 14px}.frases-nota{padding:0 0 10px}}
+
+.pantalla{position:relative;aspect-ratio:16/10;border-radius:14px;background:var(--grafito);overflow:hidden;border:10px solid var(--carbon);box-shadow:0 0 0 1px var(--linea)}
+@media (max-width:560px){.pantalla{aspect-ratio:auto;height:340px;border-width:6px}}
+.pantalla .ventana{position:absolute;left:9%;right:9%;top:24%;bottom:0;background:var(--papel);border-radius:8px 8px 0 0;padding:4.5% 6%}
+.ventana .t{height:14px;width:46%;background:var(--tinta-c);border-radius:3px;margin-bottom:22px;opacity:.85}
+.ventana .r{height:8px;background:var(--tinta-c);opacity:.16;border-radius:3px;margin-bottom:12px}
+
+.islas{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-start;gap:6px}
+.isla{position:relative;background:rgba(20,25,23,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:var(--crema);border-radius:20px;height:38px;width:120px;overflow:hidden;
+  transition:width .5s cubic-bezier(.23,1,.32,1),height .5s cubic-bezier(.23,1,.32,1),border-radius .5s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.isla::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:3;
+  background:conic-gradient(from var(--giro),transparent 0deg 215deg,color-mix(in oklch,var(--claude) 35%,transparent) 270deg,var(--claude) 325deg,var(--claude2) 348deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .6s ease;animation:girar 3.2s linear infinite paused}
+@keyframes girar{to{--giro:360deg}}
+.isla.cc::before{opacity:1;animation-play-state:running}
+.isla.abierta{border-radius:26px}
+.fila{display:flex;align-items:center;gap:12px;height:38px;padding:0 16px;white-space:nowrap;transition:height .5s cubic-bezier(.23,1,.32,1)}
+.isla.abierta .fila{height:56px;padding:0 20px}
+.isla{box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.08)}
+.burbuja{flex:none;width:38px;height:38px;border-radius:19px;display:grid;place-items:center;overflow:hidden;
+  background:rgba(20,25,23,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:width .5s cubic-bezier(.23,1,.32,1),margin .5s cubic-bezier(.23,1,.32,1),opacity .25s ease .15s,transform .5s cubic-bezier(.23,1,.32,1)}
+.anillo2{transform:rotate(-90deg);overflow:visible}
+.anillo2 circle{fill:none}
+.burbuja svg{width:21px;height:21px}
+/* abierta, la burbuja se mete a la isla (su anillo aparece en el encabezado) */
+.islas:has(.isla.abierta) .burbuja{width:0;margin-left:-6px;opacity:0;transform:scale(.5);transition:width .5s cubic-bezier(.23,1,.32,1),margin .5s cubic-bezier(.23,1,.32,1),opacity .12s ease,transform .3s ease}
+.isla:not(.abierta) .uso-m{display:none}
+.gm-hueco{display:contents}
+.gm{flex:none;width:28px;height:28px;display:block;overflow:visible}
+.gm stop{transition:stop-color .5s}
+.gm .ojm{transform-box:fill-box;transform-origin:center;animation:parpadeoM 4.6s infinite}
+@keyframes parpadeoM{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.1)}}
+.isla.oye .gm .cuerpo-m{transform-box:fill-box;transform-origin:50% 100%;animation:latidoM .9s ease-in-out infinite}
+.isla.trabaja .gm .cuerpo-m{transform-box:fill-box;transform-origin:50% 100%;animation:latidoM 1.6s ease-in-out infinite}
+@keyframes latidoM{50%{transform:scale(1.06,.94)}}
+.isla .cl{color:var(--claude)}
+.isla .tt{color:var(--piedra);margin-left:7px;font-variant-numeric:tabular-nums}
+.puntos{display:none;gap:5px;flex:none}
+.isla.trabaja .puntos{display:flex}
+.puntos i{display:block;width:6px;height:6px;border-radius:50%;background:var(--claude);animation:oye 1.6s ease-in-out infinite}
+.puntos i+i{animation-delay:.3s;opacity:.6}
+.uso-m{flex:none;display:flex;align-items:center;gap:7px;margin-left:auto;padding-left:6px;font-size:15px;font-variant-numeric:tabular-nums}
+.uso-m svg{width:20px;height:20px;transform:rotate(-90deg)}
+.uso-m circle{fill:none}
+.isla .txt{display:flex;flex-direction:column;min-width:0;font-size:15px;line-height:1.3}
+.isla .txt>span{overflow:hidden;text-overflow:ellipsis}
+.isla .txt small{font-size:12.5px;color:var(--piedra);overflow:hidden;text-overflow:ellipsis}
+.isla .txt small:empty,.isla .txt span:empty,.isla .txt:has(> span:empty):has(> small:empty){display:none}
+.panel{padding:0 20px 20px;opacity:0;transition:opacity .3s}
+.isla.conpanel .panel{opacity:1;transition-delay:.15s}
+.panel:empty{display:none}
+@media (max-width:560px){.islas{top:6px}.burbuja{width:30px;height:30px}.burbuja svg{width:16px;height:16px}.isla{height:30px}.fila{height:30px;padding:0 12px;gap:8px}.isla.abierta .fila{height:48px;padding:0 16px}.isla .txt{font-size:13px}.isla .txt small{font-size:11px}.gm{width:22px;height:22px}.uso-m{font-size:12.5px;gap:5px}.uso-m svg{width:16px;height:16px}.panel{padding:0 16px 16px}}
+
+/* contenido de los paneles */
+.p-musica{display:grid;grid-template-columns:56px 1fr;gap:6px 14px;align-items:center}
+.p-musica .portada-cd{width:56px;height:56px;border-radius:8px;background:linear-gradient(135deg,#2A302D,#5F6B66);grid-row:span 2}
+.p-musica b{font-weight:500;font-size:15px;display:block}
+.p-musica span{font-size:13px;color:var(--tinta-2)}
+.barrita{grid-column:1/-1;height:4px;border-radius:2px;background:var(--grafito);margin-top:8px;overflow:hidden}
+.barrita i{display:block;height:100%;width:36%;background:var(--crema);border-radius:2px}
+.tiempos{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;color:var(--piedra);font-variant-numeric:tabular-nums}
+.controles{grid-column:1/-1;display:flex;justify-content:center;gap:28px;margin-top:4px}
+.controles svg{width:20px;height:20px;fill:var(--crema)}
+.p-lista{list-style:none;margin:0;padding:0;font-size:14px}
+.p-lista li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--linea)}
+.p-lista li:first-child{border-top:0;padding-top:0}
+.p-lista time{color:var(--piedra);font-variant-numeric:tabular-nums}
+.p-tarjeta{background:var(--grafito);border-radius:14px;padding:14px 16px;font-size:14px}
+.p-tarjeta b{display:block;font-weight:500;font-size:15px;margin-bottom:2px}
+.p-tarjeta span{color:var(--tinta-2)}
+.p-burbuja{margin-left:auto;width:fit-content;background:#2F4A3F;border-radius:12px 12px 4px 12px;padding:8px 12px;font-size:14px}
+.p-burbuja small{color:var(--verde);font-size:11.5px;margin-left:8px}
+.p-de{font-size:12.5px;color:var(--piedra);margin-bottom:8px}
+.p-cuenta{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.p-cuenta b{font-size:30px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.p-cuenta button{all:unset;cursor:pointer;background:var(--grafito);border-radius:10px;padding:8px 14px;font-size:14px}
+.p-cuenta button:focus-visible{outline:2px solid var(--crema)}
+.p-uso{display:grid;gap:12px;font-size:13.5px}
+.lugares{margin-top:clamp(40px,5vw,64px)}
+.para{padding-top:0 !important}
+.para-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.para-c{display:flex;flex-direction:column;gap:8px;padding:22px 22px 24px;border-radius:16px;background:var(--carbon);box-shadow:inset 0 0 0 1px var(--linea);color:var(--crema);text-decoration:none;transition:background .15s}
+.para-c:hover{background:var(--grafito)}
+.para-c b{font-weight:500;font-size:19px;letter-spacing:-.01em}
+.para-c span{color:var(--tinta-2);font-size:15.5px;line-height:1.45}
+@media (max-width:760px){.para-grid{grid-template-columns:minmax(0,1fr)}}
+.entregas-tarjeta{background:var(--carbon);border-radius:18px;padding:22px;box-shadow:inset 0 0 0 1px var(--linea);display:flex;flex-direction:column;gap:6px;align-self:center}
+.et-t{margin:0 0 6px;font-size:14px;color:var(--piedra)}
+.et{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.et-d{font-size:13px;color:var(--piedra);font-variant-numeric:tabular-nums}
+.et b{display:block;font-weight:500;font-size:16px}
+.et small{display:block;color:var(--tinta-2);font-size:13px;margin-top:2px}
+.et-h{font-size:13px;color:var(--piedra);font-variant-numeric:tabular-nums}
+.et.pronto{box-shadow:inset 3px 0 0 var(--cempa)}
+.et-aviso{margin:8px 0 0;font-size:14px;color:var(--cempa)}
+.lugares-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.lugar{margin:0}
+.lugar figcaption{margin-top:10px;font-size:14px;color:var(--piedra)}
+.mini-pant{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:var(--grafito);border:6px solid var(--carbon);box-shadow:0 0 0 1px var(--linea);
+  background-image:radial-gradient(120% 80% at 20% 0%,#5E6A64 0%,transparent 60%),radial-gradient(90% 70% at 100% 100%,#3B4A47 0%,transparent 60%)}
+.mini-barra{position:absolute;inset:0 0 auto 0;height:10px;background:rgba(15,18,17,.35);display:flex;align-items:center;gap:4px;padding:0 7px}
+.mini-barra i{width:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.55)}
+.mini-barra i:first-child{width:5px}
+.mini-barra b{width:6px;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}
+.mini-barra b:first-of-type{margin-left:auto}
+.mini-ventana{position:absolute;left:21%;right:21%;top:31%;bottom:34%;background:var(--papel);border-radius:5px;box-shadow:0 8px 20px rgba(0,0,0,.28);padding:0 8% 0;overflow:hidden}
+.mv-t{height:11px;margin:0 -12%;padding:0 6px;display:flex;align-items:center;gap:3px;background:#E3E5DF;border-bottom:1px solid #D5D8D2;margin-bottom:9px}
+.mv-t i{width:4px;height:4px;border-radius:50%;background:#C2C6C0}
+.mv-r{height:4px;border-radius:2px;background:var(--tinta-c);opacity:.16;margin-bottom:6px}
+.mini-dock{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;height:18px;padding:0 4px;display:flex;align-items:center;gap:3px;border-radius:7px;
+  background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.mini-dock i{width:11px;height:11px;border-radius:3px;background:rgba(230,231,226,.42)}
+/* la isla en miniatura: las dos piezas a la misma altura y centradas al pixel */
+.mp-islas{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:4px;top:15px}
+.abajo .mp-islas{top:auto;bottom:31px}
+.mp-pill,.mp-burb{flex:none;height:24px;border-radius:12px;display:grid;place-items:center;background:rgba(20,25,23,.84);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.3)}
+.mp-pill{width:42px}
+.mp-burb{width:24px}
+.mp-pill .gm{width:18px;height:18px}
+.mp-burb .anillo2{width:14px;height:14px}
+.mp-esquina{position:absolute;top:15px;right:10px;width:36px;height:36px;display:grid;place-items:center;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
+.mp-esquina .esq-anillo{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.mp-esquina .esq-anillo circle{fill:none}
+.mp-esquina .gm{width:21px;height:21px}
+@media (max-width:700px){.lugares-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lugar:last-child{display:none}}
+.p-uso div{display:grid;grid-template-columns:1fr auto;gap:6px}
+.p-uso .barrita{margin:0}
+.p-uso .naranja i{background:var(--claude)}
+.p-uso{background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px}
+.p-uso .num{color:var(--tinta-2)}
+.p-uso .num b{color:var(--crema);font-weight:500}
+.p-uso .amarilla{position:relative;overflow:visible;height:5px}
+.p-uso .amarilla i{background:var(--cempa)}
+.p-uso .amarilla em{position:absolute;top:-3.5px;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:var(--crema)}
+.p-uso .p-nota{grid-column:1/-1;margin:2px 0 0;font-size:12.5px;color:var(--tinta-2);line-height:1.4}
+/* sobre el vidrio el gris de siempre casi no se leía (encima de una hoja blanca): más claro dentro de la isla */
+.isla .txt small,.isla .tt,.p-uso .num{color:var(--tinta-2)}
+.p-cc{font-size:14px}
+.p-cc .linea{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--linea)}
+.p-cc .linea:first-child{border-top:0;padding-top:0}
+.p-cc .linea span{color:var(--tinta-2)}
+.p-cc .ok{color:var(--verde)}
+.p-cc .trabaja{color:var(--claude)}
+
+/* ---------- la gomita */
+.gomita-sec{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--hueco);align-items:center}
+@media (max-width:900px){.gomita-sec{grid-template-columns:minmax(0,1fr)}}
+.escenario{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center;border-radius:28px;background:var(--carbon);box-shadow:inset 0 0 0 1px var(--linea);display:grid;place-items:center;overflow:hidden}
+.escenario svg{width:72%;height:auto;overflow:visible}
+.escenario svg stop{transition:stop-color .6s}
+.estado-dice{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:15px;color:var(--piedra)}
+.estados{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
+.estados button,.colores button{all:unset;cursor:pointer;box-sizing:border-box}
+.estados button{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border-radius:8px;background:var(--carbon);border:1px solid var(--borde);font-size:15px}
+.estados button i{width:10px;height:10px;border-radius:50%;display:block}
+.estados button[aria-pressed=true]{background:var(--grafito);color:var(--crema);border-color:var(--crema)}
+.estados button:focus-visible,.colores button:focus-visible{outline:2px solid var(--crema);outline-offset:2px}
+.colores{display:flex;gap:12px;margin-top:14px;align-items:center}
+.colores button{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.colores button[aria-pressed=true]{box-shadow:0 0 0 2px var(--negro),0 0 0 4px var(--crema)}
+.sub{font-size:15px;color:var(--tinta-2);margin-top:28px}
+
+/* ---------- celular */
+.cel{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--hueco);align-items:center}
+@media (max-width:900px){.cel{display:flex;flex-direction:column;align-items:stretch;gap:0}.cel>div:first-child{display:contents}.cel .captura{order:3;margin:32px auto 0}.cel .lista{order:4}.cel>div>h1,.cel>div>h2{order:1}.cel .entrada{order:2}.cel .nota-cel{order:5}}
+
+/* ---------- el iPhone con la app de Ónix (oscura, como la app de verdad). Todo adentro se mide en «u»: un punto de
+   la pantalla de 390 del iPhone, así el mockup crece y se encoge entero, sin que nada se corte */
+.captura{margin:0;width:min(100%,380px);justify-self:center}
+/* la plática de las llamadas va como panel de la app, sin marco de iPhone dibujado (ni isla, ni hora, ni pestañas) */
+.tel .tel-marco{padding:0;background:none;box-shadow:none;border-radius:0}
+.tel .tel-pant{aspect-ratio:auto;border-radius:24px;border:1px solid var(--linea);background:var(--carbon);padding-bottom:calc(14 * var(--u))}
+.tel .tel-isla,.tel .tel-estado,.tel .tel-tabs,.tel .tel-barrita{display:none}
+.tel .tel-nav{padding-top:calc(18 * var(--u))}
+.captura img{display:block;width:100%;height:auto;border-radius:36px;border:1px solid var(--linea)}
+.captura figcaption{margin-top:14px;font-size:14px;color:var(--piedra);text-align:center}
+.tel{width:min(100%,clamp(290px,calc(14vw + 180px),480px));justify-self:center;container-type:inline-size}
+.tel-marco{padding:2.6cqw;border-radius:15cqw;background:linear-gradient(145deg,#2A2F2D,var(--carbon) 45%,#1D2220);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 0 0 1px #000,0 30px 80px rgba(0,0,0,.55)}
+.tel-pant{--u:.2431cqw;position:relative;aspect-ratio:390/844;border-radius:12.6cqw;overflow:hidden;background:var(--negro);color:var(--crema);display:flex;flex-direction:column;
+  font-size:calc(15 * var(--u));line-height:1.35;letter-spacing:-.01em;text-align:left}
+.tel-isla{position:absolute;top:calc(11 * var(--u));left:50%;width:calc(122 * var(--u));height:calc(35 * var(--u));margin-left:calc(-61 * var(--u));border-radius:calc(18 * var(--u));background:#000;box-shadow:0 0 0 1px var(--negro);z-index:3}
+.tel-estado{flex:none;height:calc(54 * var(--u));display:flex;align-items:center;justify-content:space-between;padding:calc(4 * var(--u)) calc(30 * var(--u)) 0 calc(42 * var(--u));font-size:calc(16 * var(--u));font-weight:600}
+.tel-estado svg{height:calc(12 * var(--u));width:auto;fill:var(--crema)}
+.tel-titulo{padding:calc(8 * var(--u)) calc(20 * var(--u)) 0}
+.tel-titulo b{display:block;font-size:calc(34 * var(--u));font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.tel-titulo span{display:block;font-size:calc(15 * var(--u));color:var(--piedra);margin-top:calc(2 * var(--u))}
+.tel-tarjeta{display:flex;align-items:center;gap:calc(20 * var(--u));margin:calc(16 * var(--u)) calc(16 * var(--u)) 0;padding:calc(16 * var(--u)) calc(20 * var(--u));background:var(--grafito);border-radius:calc(24 * var(--u))}
+.tel-ojos{flex:none;display:flex;gap:calc(16 * var(--u));padding:0 calc(4 * var(--u))}
+.tel-ojos i{display:block;width:calc(13 * var(--u));height:calc(13 * var(--u));border-radius:50%;background:var(--crema)}
+.tel-lineas{display:grid;gap:calc(3 * var(--u));font-size:calc(15 * var(--u));color:var(--piedra);min-width:0}
+.tel-lineas div{display:flex;gap:calc(6 * var(--u))}
+.tel-lineas span{flex:none;width:calc(44 * var(--u))}
+.tel-lineas b{font-weight:500;color:var(--crema);white-space:nowrap}
+.tel-lineas .apag b{color:var(--piedra);font-weight:400}
+.tel-redondos{display:flex;justify-content:space-between;padding:calc(18 * var(--u)) calc(14 * var(--u)) 0}
+.tel-redondo{width:calc(64 * var(--u));display:grid;justify-items:center;gap:calc(7 * var(--u))}
+.tel-redondo>i{width:calc(58 * var(--u));height:calc(58 * var(--u));border-radius:50%;display:grid;place-items:center;background:var(--grafito)}
+.tel-redondo svg{width:calc(25 * var(--u));height:calc(25 * var(--u));fill:none;stroke:var(--crema);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tel-redondo span{font-size:calc(12 * var(--u));font-weight:500;color:var(--tinta-2);white-space:nowrap}
+.tel-cab{display:flex;justify-content:space-between;align-items:baseline;padding:calc(26 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u));font-size:calc(13 * var(--u));font-weight:500;color:var(--piedra)}
+.tel-cab em{font-style:normal;font-size:calc(15 * var(--u));color:var(--tinta-2)}
+.tel-lista{margin:0 calc(16 * var(--u));background:var(--grafito);border-radius:calc(24 * var(--u));overflow:hidden}
+.tel-fila{display:flex;align-items:center;gap:calc(14 * var(--u));padding:calc(12 * var(--u)) calc(16 * var(--u));min-height:calc(56 * var(--u));position:relative}
+.tel-fila+.tel-fila::before{content:"";position:absolute;top:0;left:calc(16 * var(--u));right:0;border-top:1px solid rgba(255,255,255,.09)}
+.tel-fila>div{flex:1;min-width:0}
+.tel-fila b{display:block;font-weight:400;font-size:calc(17 * var(--u));letter-spacing:-.02em}
+.tel-fila small{display:block;font-size:calc(14 * var(--u));color:var(--piedra);margin-top:calc(1 * var(--u))}
+.tel-fila .val{flex:none;font-size:calc(15 * var(--u));color:var(--piedra);font-variant-numeric:tabular-nums}
+.tel-check{flex:none;width:calc(24 * var(--u));height:calc(24 * var(--u));border-radius:calc(5 * var(--u));border:calc(1.5 * var(--u)) solid var(--piedra)}
+.tel-nueva{box-shadow:inset calc(3 * var(--u)) 0 0 var(--cempa)}
+.tel-tabs{margin-top:auto;flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:calc(8 * var(--u)) calc(6 * var(--u)) calc(30 * var(--u));background:rgba(22,26,24,.94);border-top:1px solid rgba(255,255,255,.08)}
+.tel-tabs span{display:grid;justify-items:center;gap:calc(3 * var(--u));font-size:calc(10 * var(--u));font-weight:500;color:var(--piedra);white-space:nowrap}
+.tel-tabs svg{width:calc(25 * var(--u));height:calc(25 * var(--u));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tel-tabs .si{color:var(--cempa)}
+.tel-barrita{position:absolute;left:50%;bottom:calc(8 * var(--u));width:calc(134 * var(--u));height:calc(5 * var(--u));margin-left:calc(-67 * var(--u));border-radius:calc(3 * var(--u));background:var(--crema)}
+/* la plática con Ónix: tus mensajes en burbuja gris, lo que contesta Ónix como texto (así se ve en la app) */
+.tel-nav{flex:none;display:flex;align-items:center;justify-content:center;gap:calc(8 * var(--u));padding:calc(4 * var(--u)) 0 calc(12 * var(--u));font-size:calc(17 * var(--u));font-weight:600;border-bottom:1px solid rgba(255,255,255,.08)}
+.tel-nav .tel-ojos{gap:calc(5 * var(--u));padding:0}
+.tel-nav .tel-ojos i{width:calc(7 * var(--u));height:calc(7 * var(--u))}
+.tel-chat{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:calc(12 * var(--u));padding:calc(14 * var(--u)) calc(16 * var(--u)) calc(10 * var(--u));font-size:calc(16 * var(--u));line-height:1.42;min-height:0}
+.tel-hora{align-self:center;font-size:calc(12 * var(--u));color:var(--piedra)}
+.tel-yo{align-self:flex-end;max-width:80%;background:var(--grafito);border-radius:calc(20 * var(--u));padding:calc(8 * var(--u)) calc(14 * var(--u))}
+.tel-el{max-width:90%}
+.tel-recado{margin-top:calc(4 * var(--u));padding:calc(12 * var(--u)) calc(14 * var(--u));background:var(--grafito);border-radius:calc(18 * var(--u))}
+.tel-recado small{display:block;font-size:calc(13 * var(--u));color:var(--piedra);margin-bottom:calc(3 * var(--u))}
+.tel-escribe{flex:none;display:flex;align-items:center;gap:calc(8 * var(--u));padding:calc(6 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u))}
+.tel-escribe span{flex:1;height:calc(40 * var(--u));border-radius:calc(20 * var(--u));background:var(--grafito);border:1px solid rgba(255,255,255,.1);padding:0 calc(14 * var(--u));display:flex;align-items:center;color:var(--piedra);font-size:calc(16 * var(--u))}
+.tel-escribe i{flex:none;width:calc(40 * var(--u));height:calc(40 * var(--u));border-radius:50%;background:var(--crema);display:grid;place-items:center}
+.tel-escribe svg{width:calc(20 * var(--u));height:calc(20 * var(--u));fill:none;stroke:var(--negro);stroke-width:1.8;stroke-linecap:round}
+
+.lista{list-style:none;margin:36px 0 0;padding:0}
+.lista li{padding:16px 0;border-top:1px solid var(--linea);display:grid;grid-template-columns:150px 1fr;gap:16px}
+.lista li b{font-weight:500}
+.lista li span{color:var(--tinta-2)}
+/* capas de cifrado: el ícono de lo que va por Tor (genérico, no es la marca de Tor) */
+svg.ico-capas{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;vertical-align:-3px;margin-right:8px}
+.dc-fila svg.ico-capas{width:16px;height:16px;margin-right:6px}
+@media (max-width:560px){.lista li{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* ---------- tu vida: salud, dinero y casa, tu día a día */
+.tema{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--hueco);align-items:center}
+.tema+.tema{margin-top:clamp(64px,8vw,136px)}
+.tema>div{min-width:0}
+@media (min-width:901px){.tema.invertido .mock{order:-1}}
+@media (max-width:900px){.tema{grid-template-columns:minmax(0,1fr);gap:40px}}
+.eti{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:var(--tinta-2);margin-bottom:18px}
+.eti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tema h3.grande,.dia-a-dia h3.grande{font-size:clamp(28px,3.2vw,46px);line-height:1.08;letter-spacing:-.025em}
+.dia-a-dia{margin-top:clamp(72px,9vw,144px)}
+.cosas.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+@media (max-width:760px){.cosas.cuatro{grid-template-columns:minmax(0,1fr)}}
+
+/* mockups de tarjeta (dieta y dividir): se miden en «m», un punto de una tarjeta de 380, para que crezcan parejo */
+.mock{width:min(100%,clamp(330px,calc(18vw + 180px),560px));justify-self:center;container-type:inline-size}
+.mk{--m:calc(100cqw / 380);background:var(--carbon);border-radius:calc(22 * var(--m));padding:calc(22 * var(--m));box-shadow:inset 0 0 0 1px var(--linea);font-size:calc(15 * var(--m));line-height:1.4;display:grid;gap:calc(16 * var(--m))}
+.mk small{display:block;font-size:calc(13 * var(--m));color:var(--piedra)}
+.mk b{font-weight:500}
+.mk .num{font-variant-numeric:tabular-nums}
+.mk-caja{background:rgba(255,255,255,.04);border-radius:calc(14 * var(--m));padding:calc(14 * var(--m))}
+.mk-foto{display:block}
+.mk-foto b{display:block;font-size:calc(16 * var(--m))}
+.mk-foto span{color:var(--tinta-2)}
+.mk-kcal{display:flex;justify-content:space-between;align-items:baseline;gap:calc(10 * var(--m))}
+.mk-kcal b{font-size:calc(30 * var(--m));letter-spacing:-.02em;line-height:1.1}
+.mk-kcal span{color:var(--tinta-2)}
+.riel{height:calc(6 * var(--m));border-radius:calc(3 * var(--m));background:var(--grafito);overflow:hidden;margin-top:calc(10 * var(--m))}
+.riel i{display:block;height:100%;border-radius:inherit;background:var(--crema)}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(12 * var(--m));margin-top:calc(14 * var(--m))}
+.macros div{font-size:calc(13 * var(--m));color:var(--tinta-2)}
+.macros b{display:block;color:var(--crema);font-size:calc(15 * var(--m))}
+.macros .riel{margin-top:calc(6 * var(--m));height:calc(4 * var(--m))}
+.macros .p i{background:var(--verde)}.macros .c i{background:var(--cempa)}.macros .g i{background:var(--verde)}
+.menu-dia{display:grid;gap:0}
+.menu-dia div{display:grid;grid-template-columns:calc(84 * var(--m)) minmax(0,1fr);gap:calc(10 * var(--m));padding:calc(10 * var(--m)) 0;border-top:1px solid var(--linea)}
+.menu-dia div:first-of-type{border-top:0}
+.menu-dia span{color:var(--tinta-2)}
+.menu-dia em{font-style:normal;color:var(--tinta-2)}
+.mk-pie{font-size:calc(14 * var(--m));color:var(--verde)}
+/* gym: la figura de «Cómo hacerlo» (la misma de la app) y la lista de ejercicios de hoy */
+.gym-ver{display:grid;gap:calc(8 * var(--m))}
+.fig{display:block;width:100%;height:auto;overflow:visible}
+.fig-hueso{fill:none;stroke:var(--crema);stroke-linecap:round;stroke-linejoin:round}
+.fig-hueso.lejos{stroke:var(--borde)}
+.fig-cabeza{fill:var(--crema)}
+.fig-fantasma{opacity:.12}
+.fig-fantasma .fig-hueso.lejos{stroke:var(--crema)}
+.fig-piso{stroke:var(--linea);stroke-width:1.5}
+.fig-prop{fill:none;stroke:var(--borde);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig-prop.gruesa{stroke-width:3.5}
+.fig-pesa{stroke:var(--piedra);stroke-width:6;stroke-linecap:round}
+.fig-cable{stroke:var(--borde);stroke-width:1.2}
+.gym-dato{display:flex;justify-content:space-between;align-items:baseline;gap:calc(10 * var(--m));flex-wrap:wrap}
+.gym-dato span{color:var(--tinta-2);font-size:calc(14 * var(--m))}
+.gym-lista{display:grid}
+.gym-lista button{display:flex;justify-content:space-between;align-items:center;gap:calc(10 * var(--m));min-height:44px;padding:calc(10 * var(--m)) calc(10 * var(--m));margin:0 calc(-10 * var(--m));border:0;border-top:1px solid var(--linea);background:none;color:var(--tinta-2);font:inherit;text-align:left;cursor:pointer;border-radius:0}
+.gym-lista button .num{flex:none;font-size:calc(14 * var(--m))}
+.gym-lista button[aria-pressed="true"]{color:var(--crema);background:rgba(255,255,255,.04)}
+.gym-lista button:focus-visible{outline:2px solid var(--crema);outline-offset:-2px}
+.vistas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.vistas button{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;background:var(--carbon);border:1px solid var(--borde);font-size:15px}
+.vistas button[aria-pressed=true]{background:var(--grafito);color:var(--crema);border-color:var(--crema)}
+.vistas button:focus-visible{outline:2px solid var(--crema);outline-offset:2px}
+.mk[hidden]{display:none}
+.mk-graf{display:block;width:100%;height:auto}
+.mk-graf .ejes path{stroke:var(--linea);stroke-width:1;fill:none}
+.mk-graf .barras rect{fill:#4A504D}
+.mk-graf .barras .tope{fill:var(--cempa)}
+.mk-graf text{font-family:inherit;text-anchor:middle;font-size:11px;fill:var(--piedra)}
+.mk-graf .vals text{fill:var(--crema);font-weight:500}
+.mk-tasa{display:flex;justify-content:space-between;align-items:baseline;color:var(--tinta-2)}
+.mk-tasa b{color:var(--crema);font-size:calc(18 * var(--m))}
+.mk-caja input[type=range]{width:100%;margin:calc(10 * var(--m)) 0 calc(6 * var(--m));accent-color:var(--cempa)}
+.mk-claves{display:flex;gap:calc(18 * var(--m));color:var(--tinta-2);font-size:calc(13 * var(--m));margin-top:calc(8 * var(--m))}
+.mk-claves span{display:inline-flex;align-items:center;gap:calc(7 * var(--m))}
+.mk-claves i{width:calc(14 * var(--m));height:3px;border-radius:2px;display:block}
+.mk-claves .l1{background:var(--cempa)}.mk-claves .l2{background:#4A504D}
+.mk-arch{display:grid;gap:0}
+.mk-arch div{display:flex;justify-content:space-between;gap:calc(12 * var(--m));padding:calc(10 * var(--m)) 0}
+.mk-arch div+div{border-top:1px solid var(--linea)}
+.mk-arch span{min-width:0;overflow-wrap:anywhere}
+.mk-arch b{color:var(--tinta-2);white-space:nowrap}
+.mk-arch div+div b{color:var(--crema)}
+
+.mk-grupo b{display:block;font-size:calc(21 * var(--m));letter-spacing:-.015em;line-height:1.2}
+.mk-grupo span{color:var(--tinta-2)}
+.gastos{display:grid}
+.gastos div{display:flex;justify-content:space-between;gap:calc(10 * var(--m));padding:calc(8 * var(--m)) 0;border-top:1px solid var(--linea)}
+.gastos div:first-child{border-top:0;padding-top:0}
+.gastos span{color:var(--tinta-2)}
+.quedan{display:grid;gap:calc(8 * var(--m))}
+.quedan div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:calc(10 * var(--m));align-items:center}
+.quien2{display:flex}
+.quien2 i{width:calc(26 * var(--m));height:calc(26 * var(--m));border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:calc(12 * var(--m));font-weight:600;color:var(--tinta-c);box-shadow:0 0 0 calc(2 * var(--m)) var(--carbon)}
+.quien2 i+i{margin-left:calc(-6 * var(--m))}
+.mk-qr{display:grid;grid-template-columns:calc(72 * var(--m)) minmax(0,1fr);gap:calc(14 * var(--m));align-items:center}
+.mk-qr svg{width:calc(72 * var(--m));height:calc(72 * var(--m));border-radius:calc(8 * var(--m));background:var(--crema);padding:calc(5 * var(--m));fill:var(--tinta-c)}
+.mk-qr span{color:var(--tinta-2);font-size:calc(14 * var(--m))}
+
+/* ---------- clases (crema) */
+.claro{background:var(--crema);color:var(--tinta-c)}
+.claro .cabeza p{color:var(--tinta-c2)}
+.clase{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(40px,6vw,88px);align-items:start}
+@media (max-width:960px){.clase{grid-template-columns:minmax(0,1fr)}}
+.nota{background:var(--papel);color:var(--tinta-c);border-radius:14px;padding:clamp(20px,3vw,36px);box-shadow:0 0 0 1px rgba(0,0,0,.07);min-height:560px}
+.nota header{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-bottom:20px}
+.nota header h3{font-size:24px}
+.nota header small{color:var(--tinta-c2);font-size:14px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #D5D8D2;margin-bottom:22px;overflow-x:auto;scrollbar-width:none}
+.tabs button{all:unset;cursor:pointer;padding:8px 12px;font-size:15px;color:var(--tinta-c2);white-space:nowrap;border-radius:6px 6px 0 0}
+.tabs button:hover{color:var(--tinta-c)}
+.tabs button[aria-selected=true]{color:var(--tinta-c);box-shadow:inset 0 -2px 0 var(--tinta-c)}
+.tabs button:focus-visible{outline:2px solid var(--tinta-c)}
+[role=tabpanel][hidden]{display:none}
+.nota h4{font-size:15px;font-weight:600;margin:22px 0 4px;color:var(--tinta-c)}
+.nota h4:first-child{margin-top:0}
+.punto{display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:11px 0;border-top:1px solid #E1E3DD;align-items:start}
+.nota h4+.punto{border-top:0}
+.minuto{all:unset;cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums;color:var(--tinta-c);padding:3px 9px;border-radius:6px;background:#E3E5DF;transition:background .15s}
+.minuto:hover,.minuto[aria-expanded=true]{background:var(--tinta-c);color:var(--crema)}
+.minuto:focus-visible{outline:2px solid var(--tinta-c)}
+.cita{grid-column:1/-1;font-size:15px;color:var(--tinta-c2);border-left:2px solid var(--tinta-c);padding:2px 0 2px 14px}
+.cita[hidden]{display:none}
+.cita b{font-weight:500;color:var(--tinta-c)}
+.pregunta{margin-top:24px;background:var(--tinta-c);color:var(--crema);border-radius:12px;padding:16px 18px;font-size:15px}
+.pregunta small{display:block;color:var(--tinta-2);margin-bottom:4px}
+
+/* transcripción */
+.trans{display:grid;gap:14px}
+.trans p{display:grid;grid-template-columns:62px 1fr;gap:12px;font-size:15px;line-height:1.5}
+.trans time{font-variant-numeric:tabular-nums;color:var(--tinta-c2);font-size:14px;padding-top:1px}
+.trans b{font-weight:500;display:block;font-size:14px}
+.trans .tu b{color:#7C500F}
+/* mapa */
+.mapa{display:grid;grid-template-columns:auto 1fr;gap:0 28px;align-items:center}
+.raiz{background:var(--tinta-c);color:var(--crema);border-radius:10px;padding:12px 16px;font-weight:500;font-size:15px;position:relative}
+.raiz::after{content:"";position:absolute;left:100%;top:50%;width:14px;border-top:1.5px solid #AEB2AC}
+.ramas{display:grid;gap:14px;border-left:1.5px solid #AEB2AC;padding-left:14px;position:relative}
+.rama{position:relative}
+.rama::before{content:"";position:absolute;left:-14px;top:17px;width:14px;border-top:1.5px solid #AEB2AC}
+.rama>b{display:inline-block;font-weight:500;font-size:15px;background:#E3E5DF;border-radius:8px;padding:6px 12px}
+.rama ul{list-style:none;margin:6px 0 0;padding:0 0 0 14px;font-size:14px;color:var(--tinta-c2);display:grid;gap:3px}
+.rama li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#AEB2AC;margin-right:9px;vertical-align:2px}
+@media (max-width:560px){.mapa{grid-template-columns:minmax(0,1fr);gap:14px}.raiz{justify-self:start}.raiz::after{display:none}}
+/* repaso */
+.tarjeta{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;perspective:1200px;height:170px}
+.tarjeta:focus-visible{outline:2px solid var(--tinta-c);outline-offset:3px;border-radius:12px}
+.tarjeta .cara-t{display:block;position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.23,1,.32,1);transform-style:preserve-3d}
+.tarjeta[aria-pressed=true] .cara-t{transform:rotateY(180deg)}
+.tarjeta .lado{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;font-size:17px;line-height:1.4}
+.tarjeta .frente{background:var(--tinta-c);color:var(--crema)}
+.tarjeta .atras{background:#E3E5DF;color:var(--tinta-c);transform:rotateY(180deg)}
+.tarjeta small{font-size:13px;opacity:.6}
+.quiz{margin-top:22px}
+.quiz p{font-weight:500;margin-bottom:10px;font-size:16px}
+.opciones{display:grid;gap:8px}
+.opciones button{all:unset;cursor:pointer;box-sizing:border-box;border:1px solid #C9CCC6;border-radius:10px;padding:10px 14px;font-size:15px;transition:background .15s,border-color .15s}
+.opciones button:hover{border-color:var(--tinta-c)}
+.opciones button:focus-visible{outline:2px solid var(--tinta-c)}
+.opciones button.bien{background:#dff3e7;border-color:#2fa86c}
+.opciones button.mal{background:#fbe3df;border-color:#d4685c}
+.veredicto{font-size:14px;color:var(--tinta-c2);margin-top:10px;min-height:1.5em}
+
+.pasos{list-style:none;counter-reset:p;margin:0;padding:0}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:36px 1fr;gap:4px 10px;padding:20px 0;border-top:1px solid var(--linea)}
+.pasos li:first-child{border-top:0;padding-top:4px}
+.pasos li::before{content:counter(p);font-variant-numeric:tabular-nums;color:var(--tinta-2);font-size:19px;line-height:1.3;grid-row:span 2}
+.pasos b{font-weight:500;font-size:19px;line-height:1.3}
+.pasos span{color:var(--tinta-2);font-size:16px}
+
+
+/* ---------- Claude */
+.duo{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--hueco);align-items:center}
+@media (max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
+.charla{background:var(--carbon);border-radius:20px;padding:22px;box-shadow:inset 0 0 0 1px var(--linea);font-size:15px;max-width:480px;width:100%;justify-self:center}
+.charla .yo{margin-left:auto;width:fit-content;max-width:85%;background:var(--grafito);border-radius:14px;padding:10px 14px}
+.charla .herr{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13.5px;color:var(--tinta-2)}
+.charla .herr .gm{width:22px;height:22px}
+.charla .resp{line-height:1.55}
+.charla .resp .num{color:var(--tinta-2)}
+.pasos-oscuro{list-style:none;counter-reset:p;margin:32px 0 0;padding:0}
+.pasos-oscuro li{counter-increment:p;display:grid;grid-template-columns:32px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--linea);font-size:16px}
+.pasos-oscuro li::before{content:counter(p);color:var(--tinta-2);font-variant-numeric:tabular-nums}
+.pasos-oscuro b{font-weight:500}
+.nota-pc{font-size:15px;color:var(--tinta-2);margin-top:20px;max-width:46ch}
+.reglas{display:grid;gap:0;margin-top:32px}
+.reglas div{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--linea)}
+.reglas b{font-weight:500}
+.reglas span{color:var(--tinta-2);font-size:16px}
+@media (max-width:560px){.reglas div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.cartera{background:var(--carbon);border-radius:20px;padding:24px;box-shadow:inset 0 0 0 1px var(--linea);max-width:440px;width:100%;justify-self:center;font-size:15px}
+.cartera .yo{margin-left:auto;width:fit-content;background:var(--grafito);border-radius:20px;padding:9px 16px;margin-bottom:16px}
+.cartera .fila-c{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--linea)}
+.cartera .fila-c span{color:var(--tinta-2)}
+.cartera .total{font-size:28px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 14px}
+.cartera .verde{color:var(--verde)}
+.cartera small{display:block;color:var(--tinta-2);font-size:12.5px;margin-top:14px}
+
+/* ---------- conexiones y cuidado */
+.conexiones{font-size:clamp(26px,3.6vw,44px);line-height:1.22;letter-spacing:-.02em;max-width:27ch;color:var(--tinta-2)}
+.conexiones b{color:var(--crema);font-weight:500}
+.cuidado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;margin-top:clamp(40px,5vw,64px)}
+.cuidado div{padding:24px 0;border-top:1px solid var(--linea)}
+.cuidado h3{margin-bottom:6px}
+.cuidado p{color:var(--tinta-2);font-size:16px;max-width:44ch}
+@media (max-width:760px){.cuidado{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- pin */
+.pin-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
+.pin-hero figure,.fichas figure{margin:0;background:var(--crema);border-radius:24px;padding:clamp(20px,4vw,56px)}
+.pin-hero figure img,.fichas figure img{display:block;width:100%;height:auto}
+.pie-render{margin-top:12px;font-size:14px;color:var(--tinta-c2)}
+@media (max-width:900px){.pin-hero{grid-template-columns:minmax(0,1fr)}}
+.prox{display:inline-block;font-size:15px;color:var(--tinta-2);margin-bottom:14px}
+.funciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:clamp(40px,5vw,72px)}
+.funciones p{color:var(--tinta-2);font-size:16px}
+.funciones h3{margin-bottom:6px}
+@media (max-width:760px){.funciones{grid-template-columns:minmax(0,1fr);gap:24px}}
+.fichas{margin-top:clamp(40px,5vw,72px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,88px);align-items:center}
+@media (max-width:900px){.fichas{grid-template-columns:minmax(0,1fr)}}
+.specs{width:100%;border-collapse:collapse;font-size:16px}
+.specs caption{text-align:left;font-size:15px;color:var(--tinta-2);padding-bottom:12px}
+.specs th,.specs td{text-align:left;padding:14px 0;border-top:1px solid var(--linea);vertical-align:top}
+.specs th{font-weight:500;width:36%;padding-right:20px}
+.specs td{color:var(--tinta-2)}
+.specs tr:last-child th,.specs tr:last-child td{border-bottom:1px solid var(--linea)}
+
+/* ---------- formularios */
+.pedir{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,7vw,128px);align-items:start}
+@media (max-width:900px){.pedir{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:18px}
+label{display:grid;gap:7px;font-size:15px;color:var(--tinta-2)}
+input[type=text],input[type=email],textarea{width:100%;background:var(--carbon);border:1px solid var(--borde);border-radius:10px;padding:14px 15px;font-size:17px;color:var(--crema);transition:border-color .15s}
+input:focus,textarea:focus{outline:none;border-color:var(--crema)}
+textarea{min-height:110px;resize:vertical}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:560px){.dos{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-size:15px;color:var(--tinta-2);margin-bottom:9px;padding:0}
+.usos{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.usos input{position:absolute;opacity:0;pointer-events:none}
+.usos label{display:inline-block;padding:9px 15px;border-radius:8px;background:var(--carbon);border:1px solid var(--borde);color:var(--crema);cursor:pointer;font-size:15px}
+.usos input:checked+label{background:var(--grafito);color:var(--crema);border-color:var(--crema);box-shadow:inset 0 0 0 1px var(--crema)}
+.usos input:focus-visible+label{outline:2px solid var(--crema);outline-offset:2px}
+.trampa{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.aviso{font-size:15px;color:var(--rojo)}
+.aviso:empty{display:none}
+.listo{display:none;padding:28px;border-radius:14px;background:var(--carbon)}
+.listo.si{display:block}
+.listo .ojitos{display:flex;gap:9px;margin-bottom:18px}
+.listo .ojitos i{width:22px;height:12px;border-radius:12px 12px 3px 3px;background:var(--crema);display:block}
+.listo h3{margin-bottom:6px}
+.listo p+p{margin-top:10px}
+.dudas{margin-top:clamp(28px,3vw,40px);border-bottom:1px solid var(--linea)}
+.dudas details{border-top:1px solid var(--linea)}
+.dudas summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;padding:10px 0;font-weight:500}
+.dudas summary::-webkit-details-marker{display:none}
+.dudas summary::after{content:"";flex:none;width:9px;height:9px;border-right:1.5px solid var(--tinta-2);border-bottom:1.5px solid var(--tinta-2);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.dudas details[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.dudas summary:focus-visible{outline:2px solid var(--crema);outline-offset:2px}
+.dudas p{color:var(--tinta-2);padding:0 0 18px;max-width:52ch}
+.mensaje-opc>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--crema);text-decoration:underline;text-decoration-color:rgba(230,231,226,.35);text-underline-offset:4px;font-size:15px}
+.mensaje-opc>summary::-webkit-details-marker{display:none}
+.mensaje-opc[open]>summary{display:none}
+.mensaje-opc:focus-within>summary,.mensaje-opc>summary:focus-visible{outline-offset:2px}
+.enviar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.enviar small{font-size:var(--t-chico);color:var(--tinta-2);max-width:34ch}
+.comentario{margin-top:clamp(48px,6vw,80px);padding-top:clamp(36px,4vw,56px);border-top:1px solid var(--linea)}
+
+/* ---------- pie */
+footer{padding:36px 0 44px;border-top:1px solid var(--linea);font-size:15px;color:var(--piedra)}
+footer .cont{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+footer .logo{color:var(--crema)}
+footer nav{display:flex;gap:24px;flex-wrap:wrap}
+footer nav a{text-decoration:none}
+footer nav a:hover{color:var(--crema)}
+footer .quien{flex-basis:100%;margin:0;font-size:14px}
+
+/* ---------- monitores grandes: la letra y los espacios crecen con la pantalla para que no se vea apretado */
+@media (min-width:1500px){
+  body{font-size:18px}
+  h1{font-size:clamp(112px,7.4vw,156px)}
+  h2{font-size:min(calc(34px + 2.1vw),88px)}
+  h3{font-size:23px}
+  .entrada{font-size:clamp(22px,1.25vw,27px);max-width:38ch}
+  .eti{font-size:17px}.eti svg{width:22px;height:22px}
+  .cabeza p{font-size:clamp(20px,1.1vw,24px)}
+  .cabeza{gap:24px var(--hueco)}
+  .cosas{gap:52px clamp(56px,4.4vw,104px)}
+  .cosas p,.cuidado p,.funciones p,.pasos span,.reglas span{font-size:clamp(17px,.9vw,19px)}
+  .cosas .ico{width:32px;height:32px}
+  .cosas .ico svg{width:26px;height:26px}
+  .lista li{grid-template-columns:clamp(180px,10vw,230px) 1fr;padding:20px 0;font-size:clamp(17px,.95vw,20px)}
+  .frases button{font-size:clamp(18px,1vw,21px);padding:14px 18px}
+  .frases-nota,.sub,.nota-pc,.lugar figcaption{font-size:16px}
+  .barra .cont{height:88px}
+  .barra nav{font-size:16px;gap:32px}
+  .logo{font-size:21px}.logo svg{width:34px;height:34px}
+  .boton{height:58px;padding:0 28px;font-size:18px;border-radius:12px}
+  .boton.chico{height:44px;padding:0 18px;font-size:16px;border-radius:10px}
+  .portada .acciones small{font-size:15px}
+  .escenario{max-width:620px}
+  .estados button{font-size:16px;padding:10px 16px}
+  .charla,.cartera{max-width:clamp(480px,28vw,600px);font-size:17px}
+  .charla,.cartera{padding:28px}
+  .cartera .total{font-size:34px}
+  .entregas-tarjeta{padding:28px}
+  .et b{font-size:18px}.et small,.et-d,.et-h{font-size:14.5px}
+  .et{padding:16px;grid-template-columns:52px minmax(0,1fr) auto}
+  .nota{font-size:18px}
+  .conexiones{font-size:clamp(44px,2.6vw,58px)}
+  .para-c b{font-size:21px}.para-c span{font-size:17px}
+  .specs{font-size:18px}
+  label,legend,.usos label{font-size:16px}
+  input[type=text],input[type=email],textarea{font-size:18px;padding:16px 17px}
+  footer{font-size:16px}
+}
+@media (min-width:2200px){
+  :root{--ancho:clamp(1520px,64vw,1720px)}
+  body{font-size:19px}
+}
+
+/* ---------- el sitio por páginas (nov 2026): inicio corto y una página por tema */
+.mas-compu{margin:clamp(28px,3vw,44px) 0 0;font-size:18px}
+/* el comentario no compite con la invitación: se abre solo si lo quieres escribir */
+.abrir-coment>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--borde);background:var(--carbon);font-weight:500;font-size:15px}
+.abrir-coment>summary::-webkit-details-marker{display:none}
+.abrir-coment>summary:hover{background:var(--grafito)}
+.abrir-coment>summary:focus-visible{outline:2px solid var(--crema);outline-offset:2px}
+.abrir-coment[open]>summary{display:none}
+.para-lector{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* «Un día con Ónix»: cada momento es una frase que alguien diría y, a un lado y en grande, lo que contesto */
+.dia h2{margin-bottom:clamp(20px,3vw,40px)}
+.momento{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px clamp(32px,5vw,96px);align-items:center;padding:clamp(36px,4.5vw,64px) 0;border-top:1px solid var(--linea)}
+.m-cuando{color:var(--piedra);font-size:var(--t-chico);margin-bottom:10px}
+.m-texto h3{font-size:var(--t-h3);line-height:1.2;letter-spacing:-.018em;margin-bottom:12px}
+.m-texto p:not(.m-cuando){color:var(--tinta-2);max-width:34ch;margin-bottom:16px}
+.momento .dc{max-width:620px;width:100%}
+@media (max-width:860px){.momento{grid-template-columns:minmax(0,1fr)}}
+/* una sola tarjeta de ejemplo para todo el sitio: superficie 1, radio 16, divisiones con la rayita, letra de 14 o más */
+.dc{background:var(--carbon);border-radius:16px;box-shadow:inset 0 0 0 1px var(--linea);padding:clamp(20px,2vw,28px);font-size:var(--t-chico);overflow:hidden}
+.dc-cab{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding-bottom:14px}
+.dc-cab b{font-weight:500;font-size:var(--t-texto)}
+.dc-cab small{color:var(--piedra);font-size:14px}
+.dc-fila{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 16px;padding:13px 0;border-top:1px solid var(--linea)}
+.dc-fila span{color:var(--piedra);font-size:14px;padding-top:2px}
+.dc-fila p small{display:block;color:var(--tinta-2);font-size:14px;margin-top:2px}
+.dc-pronto span{color:var(--cempa)}
+@media (max-width:360px){.dc-fila{grid-template-columns:minmax(0,1fr)}}
+.dc-pant{margin:calc(clamp(20px,2vw,28px) * -1) calc(clamp(20px,2vw,28px) * -1) 6px;padding:22px 20px;display:flex;justify-content:center;background:linear-gradient(155deg,#5F6B66 0%,#4A5652 55%,#37433F 100%)}
+.dc-pill{display:flex;align-items:center;gap:14px;max-width:100%;padding:11px 20px 11px 14px;border-radius:28px;background:rgba(20,25,23,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.12)}
+.dc-pill .gm{width:30px;height:30px}
+.dc-pill b{display:block;font-weight:500;font-size:15px}
+.dc-pill small{display:block;color:var(--tinta-2);font-size:14px}
+/* el cierre de cada página: una frase grande, distinta en cada una, y el botón */
+section.cierre{padding:clamp(88px,10vw,168px) 0 clamp(72px,8vw,128px)}
+.cierre .frase{font-size:var(--t-frase);line-height:1.03;letter-spacing:-.035em;max-width:15ch}
+.cierre-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 48px;margin-top:clamp(28px,3vw,44px)}
+.cierre-pie p{color:var(--tinta-2);max-width:46ch;font-size:var(--t-entrada);line-height:1.4}
+/* las páginas de adentro empiezan debajo de la barra */
+body.pag main>section:first-child{padding-top:calc(76px + clamp(36px,6vw,88px))}
+/* en el cel la barra no trae el menú: va en un renglón que se desliza */
+.secciones{display:none}
+@media (max-width:920px){
+  .secciones{display:flex;justify-content:space-between;position:absolute;inset:66px 0 auto 0;z-index:5;gap:14px;overflow-x:auto;scrollbar-width:none;padding:8px var(--margen) 12px;font-size:15px;white-space:nowrap}
+  .secciones::-webkit-scrollbar{display:none}
+  @media (max-width:400px){.secciones{font-size:14px;gap:9px}}
+  .secciones a{text-decoration:none;color:var(--tinta-2);padding:6px 0}
+  .secciones a[aria-current=page]{color:var(--crema);box-shadow:0 2px 0 var(--cempa)}
+  body.pag main>section:first-child{padding-top:150px}
+}
+.barra nav a[aria-current=page]:not(.boton){color:var(--crema);text-decoration:underline;text-decoration-color:var(--cempa);text-decoration-thickness:2px;text-underline-offset:8px}
+/* páginas que arrancan en claro (Clases, Pin): la barra en tinta */
+body.arriba-claro .barra .logo,body.arriba-claro .barra nav a[aria-current=page]:not(.boton),body.arriba-claro .secciones a[aria-current=page]{color:var(--tinta-c)}
+body.arriba-claro .barra nav a:not(.boton),body.arriba-claro .secciones a{color:var(--tinta-c2)}
+body.arriba-claro .barra nav a:not(.boton):hover{color:var(--tinta-c)}
+body.arriba-claro .barra .boton{background:var(--tinta-c);color:var(--crema)}
+/* la isla del ejemplo: vidrio que deja ver el fondo, como la de verdad */
+.pantalla{background:linear-gradient(155deg,#5F6B66 0%,#4A5652 55%,#37433F 100%)}
+.isla,.burbuja{background:rgba(20,25,23,.76)}
+/* en el cel no cabe una pantalla de compu: se ve la orilla de arriba de tu pantalla, con la isla a su tamaño */
+@media (max-width:560px){
+  .pantalla{height:auto;min-height:92px;border-width:0;border-radius:18px;box-shadow:none;transition:height .5s cubic-bezier(.23,1,.32,1)}
+  .pantalla .ventana{display:none}
+  .islas{top:14px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+/* ---------- por dentro, modo privado, prográmame, desde la calle y carátulas (1 dic 2026) */
+.capas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.capa{background:var(--carbon);border-radius:20px;padding:26px 24px;box-shadow:inset 0 0 0 1px var(--linea)}
+.eti-capa{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cempa);margin-bottom:14px}
+.capa h3{margin-bottom:8px}
+.capa p{color:var(--tinta-2);font-size:16px;line-height:1.5}
+@media (max-width:900px){.capas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.capas{grid-template-columns:minmax(0,1fr)}}
+.viaje{list-style:none;counter-reset:v;margin:clamp(40px,5vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 48px}
+.viaje li{counter-increment:v;border-top:1px solid var(--linea);padding-top:18px}
+.viaje li::before{content:counter(v);display:block;font-size:28px;font-weight:500;color:var(--cempa);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.viaje b{display:block;font-weight:500;font-size:19px;margin-bottom:6px}
+.viaje span{color:var(--tinta-2);font-size:16px;line-height:1.5}
+@media (max-width:900px){.viaje{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.viaje{grid-template-columns:minmax(0,1fr)}}
+.punto-privado{width:10px;height:10px;border-radius:50%;background:var(--verde);flex:none}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:clamp(40px,5vw,64px)}
+.cifras b{display:block;font-size:clamp(56px,7vw,104px);font-weight:500;letter-spacing:-.03em;line-height:1;color:var(--cempa)}
+.cifras span{display:block;margin-top:12px;color:var(--tinta-2);font-size:17px;max-width:26ch}
+@media (max-width:760px){.cifras{grid-template-columns:minmax(0,1fr)}}
+.galeria{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:clamp(40px,5vw,64px)}
+.galeria figure{margin:0}
+.galeria img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:20px;background:var(--crema)}
+.galeria figure:last-child img{object-fit:contain;background:#fff}
+.galeria figcaption{margin-top:12px;font-size:14px;color:var(--tinta-2)}
+@media (max-width:760px){.galeria{grid-template-columns:minmax(0,1fr)}}
+.caratulas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.caratulas figure{margin:0;text-align:center}
+.caratulas img{display:block;width:100%;height:auto;border-radius:50%;background:#0F1211}
+.caratulas figcaption{margin-top:10px;font-size:14px;color:var(--tinta-2)}
+@media (max-width:900px){.caratulas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cels{display:flex;gap:24px;justify-content:center}
+.cels figure{margin:0;width:min(48%,300px)}
+.cels img{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 0 0 1px var(--linea)}
+.cels figcaption{margin-top:10px;font-size:14px;color:var(--tinta-2);text-align:center}
+@media (max-width:900px){.cel .cels{order:3;margin:32px auto 0;width:100%}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="#0F1211" stroke="#2C322F" stroke-width="24"/><circle cx="322" cy="512" r="118" fill="#E6E7E2"/><circle cx="702" cy="512" r="118" fill="#E6E7E2"/></symbol>
+</svg>
+
+<header class="barra">
+  <div class="cont">
+    <a class="logo" href="/" translate="no" aria-label="Ónix, inicio, en beta"><svg aria-hidden="true"><use href="#logo"/></svg>Ónix<span class="beta">Beta</span></a>
+    <nav aria-label="Principal">
+      <a class="opc" href="/clases">Clases</a>
+      <a class="opc" href="/compu">En tu compu</a>
+      <a class="opc" href="/cel">En tu cel</a>
+      <a class="opc" href="/pin">Pin</a>
+      <a class="opc" href="/por-dentro">Por dentro</a>
+      <a href="/entrar">Entrar</a>
+      <a class="boton chico" href="#invitacion">Pedir invitación</a>
+    </nav>
+  </div>
+</header>
+<nav class="secciones" aria-label="Secciones"><a href="/clases">Clases</a><a href="/compu">En tu compu</a><a href="/cel">En tu cel</a><a href="/pin">Pin</a><a href="/por-dentro">Por dentro</a></nav>
+
+<main>
+<section class="portada" aria-labelledby="hola">
+  <div class="cont pie">
+    <div class="presenta">
+      <div class="cara" id="cara" aria-hidden="true">
+        <div class="ojo i"><span></span></div>
+        <div class="ojo d"><span></span></div>
+      </div>
+      <h1 id="hola">Le pides algo y Ónix lo hace.</h1>
+      <p class="entrada" style="margin-top:22px">Tu asistente personal: graba tus clases, te recuerda tus entregas, abre tus apps y pone tu música. Le hablas o le escribes desde tu compu o tu cel.</p>
+    <div class="acciones">
+      <a class="boton" href="#invitacion">Pedir invitación</a>
+      <small>En beta, por invitación. En la compu, Mac y Windows; en el cel, iPhone o Android desde el navegador.</small>
+    </div>
+    </div>
+    <div class="en-vivo"><div class="demo">
+      <div>
+        <p class="frases-nota">Elige algo para pedirle:</p>
+        <ul class="frases" id="frases">
+          <li><button type="button" data-p="entregas" data-oye="¿Qué tengo que entregar esta semana?" data-dice="Tienes 3 entregas esta semana" data-sub="La más cerca: Física, el lunes">¿Qué tengo que entregar esta semana?</button></li>
+          <li><button type="button" data-p="musica" data-oye="Pon Blinding Lights en Spotify" data-dice="Ya suena Blinding Lights" data-sub="The Weeknd, en Spotify">Pon Blinding Lights en Spotify</button></li>
+          <li><button type="button" data-p="mensaje" data-oye="Mándale a Sofi que ya voy" data-dice="Mensaje enviado a Sofi" data-sub="Por WhatsApp">Mándale a Sofi que ya voy</button></li>
+          <li><button type="button" data-p="agenda" data-oye="¿Qué tengo mañana?" data-dice="Mañana tienes 3 cosas" data-sub="Lunes 26 de octubre">¿Qué tengo mañana?</button></li>
+          <li><button type="button" data-p="recordatorio" data-oye="Recuérdame pagar la renta el viernes a las 9" data-dice="Recordatorio guardado" data-sub="Te avisa el viernes a las 9">Recuérdame pagar la renta el viernes a las 9</button></li>
+          <li><button type="button" data-p="compu" data-oye="Hazme una PCB en KiCad de un 555" data-dice="Usando tu compu" data-sub="En KiCad, mientras lo ves">Hazme una PCB en KiCad de un 555</button></li>
+          <li><button type="button" data-p="apagar" data-oye="Apaga la computadora en 30 minutos" data-dice="Se apaga a las 23:12" data-sub="Puedes cancelarlo cuando quieras">Apaga la computadora en 30 minutos</button></li>
+          <li><button type="button" data-p="uso" data-oye="¿Cuánto uso de Claude me queda?" data-dice="Te queda 38 % de Claude" data-sub="Tu sesión se llena otra vez a las 3:00">¿Cuánto uso de Claude me queda?</button></li>
+          <li><button type="button" data-p="cc" data-cc="1" data-oye="Avísame cuando Claude Code termine" data-dice="Claude Code terminó" data-sub="Las 48 pruebas pasaron">Avísame cuando Claude Code termine</button></li>
+        </ul>
+      </div>
+      <div class="pantalla">
+        <div class="ventana" aria-hidden="true">
+          <div class="t"></div>
+          <div class="r" style="width:92%"></div><div class="r" style="width:84%"></div><div class="r" style="width:88%"></div><div class="r" style="width:60%"></div>
+          <div class="r" style="width:90%;margin-top:26px"></div><div class="r" style="width:78%"></div><div class="r" style="width:85%"></div>
+        </div>
+        <div class="islas">
+        <div class="isla" id="isla" aria-live="polite">
+          <div class="fila">
+            <span class="gm-hueco" id="gm-isla" aria-hidden="true"></span>
+            <div class="txt"><span id="isla-a"></span><small id="isla-b"></small></div>
+            <div class="puntos" aria-hidden="true"><i></i><i></i></div>
+            <div class="uso-m" title="Uso de Claude: la sesión (afuera) y la semana (adentro)"><svg class="anillo2 " viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="rgba(255,255,255,.16)" stroke-width="2.4"/><circle cx="10" cy="10" r="8" stroke="#D9A04A" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="50.27" stroke-dashoffset="19.1"/><circle cx="10" cy="10" r="4.4" stroke="rgba(255,255,255,.16)" stroke-width="1.8"/><circle cx="10" cy="10" r="4.4" stroke="#D9A04A" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="27.65" stroke-dashoffset="17.14"/></svg><span>62%</span></div>
+          </div>
+          <div class="panel" id="panel"></div>
+        </div>
+        <div class="burbuja" title="Uso de Claude: la sesión (afuera) y la semana (adentro)" aria-hidden="true"><svg class="anillo2 " viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="rgba(255,255,255,.16)" stroke-width="2.4"/><circle cx="10" cy="10" r="8" stroke="#D9A04A" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="50.27" stroke-dashoffset="19.1"/><circle cx="10" cy="10" r="4.4" stroke="rgba(255,255,255,.16)" stroke-width="1.8"/><circle cx="10" cy="10" r="4.4" stroke="#D9A04A" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="27.65" stroke-dashoffset="17.14"/></svg></div>
+        </div>
+      </div>
+    </div><template id="p-entregas"><ul class="p-lista"><li><time>Lun</time>Ejercicios 3 al 9, Física II</li><li><time>Mié</time>Reporte de práctica 4, Química</li><li><time>Vie</time>Examen parcial, Física II</li></ul></template><template id="p-musica"><div class="p-musica"><div class="portada-cd"></div><b>Blinding Lights</b><span>The Weeknd</span><div class="barrita"><i></i></div><div class="tiempos"><span>1:12</span><span>3:20</span></div><div class="controles" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></div></div></template><template id="p-recordatorio"><div class="p-tarjeta"><b>Pagar la renta</b><span>Viernes 30 de octubre, 9:00. Te llega al celular aunque la computadora esté apagada.</span></div></template><template id="p-agenda"><ul class="p-lista"><li><time>7:00</time>Cálculo</li><li><time>13:00</time>Junta de equipo</li><li><time>23:59</time>Entrega de Física</li></ul></template><template id="p-mensaje"><p class="p-de">Para Sofi</p><div class="p-burbuja">ya voy<small>23:42 ✓✓</small></div></template><template id="p-compu"><div class="p-tarjeta"><b>Parpadeador con un 555</b><span>Abrió KiCad, dibujó el esquemático y ahora acomoda la placa. Si algo no te late, lo paras cuando quieras.</span></div></template><template id="p-apagar"><div class="p-cuenta"><b id="cuenta">30:00</b><button type="button" id="cancelar-apagado">Cancelar</button></div></template><template id="p-uso"><div class="p-uso"><div><span>Sesión</span><span class="num"><b>62 %</b>, se reinicia 3:00</span><div class="barrita amarilla" style="grid-column:1/-1"><i style="width:62%"></i><em style="left:70%"></em></div></div><div><span>Semana</span><span class="num"><b>38 %</b> · sábado</span><div class="barrita amarilla" style="grid-column:1/-1"><i style="width:38%"></i><em style="left:44%"></em></div></div><p class="p-nota">La rayita es dónde irías si gastaras parejo. Si la barra va antes, vas bien.</p></div></template><template id="p-cc"><div class="p-cc"><div class="linea"><span>Proyecto onix</span><b class="ok" id="cc-estado">Listo</b></div><div class="linea"><span>Tiempo</span><b class="num" id="cc-tiempo">0:00</b></div></div></template><a class="liga ver-mas" href="/compu">Ver todo lo que hace en tu compu</a></div>
+  </div>
+</section>
+
+<section class="dia" aria-labelledby="t-dia">
+  <div class="cont">
+    <h2 id="t-dia">Un día con Ónix.</h2>
+    <div class="momento">
+      <div class="m-texto"><p class="m-cuando">En clase</p><h3>«Graba la clase de Física II»</h3><p>Te da la transcripción, el resumen y tus pendientes.</p><a class="liga" href="/clases">Ver cómo toma tus apuntes</a></div>
+      <div class="dc"><div class="dc-cab"><b>Física II: ley de Gauss</b><small class="num">Hoy, 9:30 a 10:58</small></div>
+        <div class="dc-fila"><span>Lo importante</span><p>El flujo eléctrico por una superficie cerrada depende solo de la carga que encierra.</p></div>
+        <div class="dc-fila"><span>Pendiente</span><p>Entregar los ejercicios 3 al 9 el lunes.</p></div>
+        <div class="dc-fila"><span>Repaso</span><p>Tarjetas para el examen del viernes.</p></div></div>
+    </div>
+    <div class="momento">
+      <div class="m-texto"><p class="m-cuando">Entre clases</p><h3>«¿Qué tengo que entregar esta semana?»</h3><p>Lee tu calendario de Canvas y te avisa antes.</p><a class="liga" href="/clases">Ver tus entregas</a></div>
+      <div class="dc"><div class="dc-cab"><b>Esta semana</b><small>3 entregas</small></div>
+        <div class="dc-fila"><span>Lun</span><p>Ejercicios 3 al 9<small>Física II</small></p></div>
+        <div class="dc-fila"><span>Mié</span><p>Reporte de práctica 4<small>Química</small></p></div>
+        <div class="dc-fila dc-pronto"><span>Vie</span><p>Examen parcial<small>Te avisa el miércoles para que repases.</small></p></div></div>
+    </div>
+    <div class="momento">
+      <div class="m-texto"><p class="m-cuando">En la compu</p><h3>«Pon Blinding Lights en Spotify»</h3><p>Vive arriba de tu pantalla y la gomita te dice cómo va.</p><a class="liga" href="/compu">Ver lo que hace en tu compu</a></div>
+      <div class="dc dc-isla"><div class="dc-pant"><div class="dc-pill"><span class="gm-hueco lugar-gm"></span><div><b>Ya suena Blinding Lights</b><small>The Weeknd, en Spotify</small></div></div></div>
+        <div class="dc-fila"><span>También</span><p>«Mándale a Sofi que ya voy», «Apaga la compu en 30 minutos» o «Hazme una gráfica de esta tabla».</p></div></div>
+    </div>
+    <div class="momento">
+      <div class="m-texto"><p class="m-cuando">A la hora de comer</p><h3>«Apunta lo que comí»</h3><p>Le tomas foto y calcula más o menos las calorías.</p><a class="liga" href="/cel">Ver lo que hace en tu cel</a></div>
+      <div class="dc"><div class="dc-cab"><b>Chilaquiles verdes con pollo</b><small class="num">14:20</small></div>
+        <div class="dc-fila"><span>Esta comida</span><p class="num">Unas 650 kcal, 34 g de proteína</p></div>
+        <div class="dc-fila"><span>Hoy llevas</span><p class="num">1,240 kcal y 86 de 140 g de proteína</p></div></div>
+    </div>
+    <div class="momento">
+      <div class="m-texto"><p class="m-cuando">En la tarde</p><h3>«Hazme una PCB en KiCad de un parpadeador con un 555»</h3><p>Abre KiCad y lo usa por ti: ve tu pantalla, da clic y escribe mientras lo ves.</p><a class="liga" href="/compu">Ver cómo usa tu compu</a></div>
+      <div class="dc"><div class="dc-cab"><b>KiCad: parpadeador con 555</b><small>Usando tu compu</small></div>
+        <div class="dc-fila"><span>Abrió</span><p>KiCad, con un proyecto nuevo</p></div>
+        <div class="dc-fila"><span>Dibujó</span><p>El 555, el LED, sus resistencias y el capacitor</p></div>
+        <div class="dc-fila dc-pronto"><span>Ahora</span><p>Acomoda la placa<small>Si algo no te late, lo paras cuando quieras.</small></p></div></div>
+    </div>
+    <div class="momento">
+      <div class="m-texto"><p class="m-cuando">Lejos de tu compu</p><h3>«Enséñame mi compu»</h3><p>Ves tu pantalla en el cel y la mueves con el dedo.</p><a class="liga" href="/compu">Ver cómo se maneja desde el cel</a></div>
+      <div class="dc"><div class="dc-cab"><b>Tu compu, en vivo</b><small>Desde tu cel</small></div>
+        <div class="dc-fila"><span>Tocas</span><p>Y da clic donde pusiste el dedo</p></div>
+        <div class="dc-fila"><span>Arrastras</span><p>El dedo funciona como trackpad</p></div>
+        <div class="dc-fila dc-pronto"><span>Acercas</span><p>Para leer nítido<small>Y si quieres, te manda una captura al cel.</small></p></div></div>
+    </div>
+    <div class="momento">
+      <div class="m-texto"><p class="m-cuando">Cuando es personal</p><h3>«Cámbiate a modo privado»</h3><p>Platicas con un modelo en Venice y no se guarda nada.</p><a class="liga" href="/por-dentro">Ver el modo privado</a></div>
+      <div class="dc"><div class="dc-cab"><b>Modo privado</b><small>Con Venice</small></div>
+        <div class="dc-fila"><span>Se guarda</span><p>Nada: ni historial, ni registros, ni chat</p></div>
+        <div class="dc-fila"><span>Puede</span><p>Platicar, escribir y ver tu pantalla</p></div>
+        <div class="dc-fila dc-pronto"><span>No hace</span><p>Clics, correos ni compras<small>Para eso regresas a Ónix normal.</small></p></div></div>
+    </div>
+    <div class="momento">
+      <div class="m-texto"><p class="m-cuando">Con tus amigos</p><h3>Mensajes cifrados de extremo a extremo</h3><p>Uno a uno o en grupo, con texto y notas de voz. Ónix, el asistente, no los lee. También funciona por Tor.</p><a class="liga" href="/cel#mensajes">Ver Mensajes</a></div>
+      <div class="dc"><div class="dc-cab"><b>Chat con Ana</b><small>Cifrado de extremo a extremo</small></div>
+        <div class="dc-fila"><span>La nube</span><p>Solo guarda paquetes que no puede abrir.<small>Y olvida quién mandó cada uno en menos de 15 minutos.</small></p></div>
+        <div class="dc-fila"><span>En persona</span><p>Comparan sus números de seguridad con un QR.</p></div>
+        <div class="dc-fila"><span>Se borran</span><p>Solos, en 7 días.<small>Un grupo puede bajarlo a 24 horas o a 1 hora.</small></p></div>
+        <div class="dc-fila"><span><svg class="ico-capas" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="3"/></svg>Por Tor</span><p>Si tu cel se conecta por Tor, Mensajes te lo marca.<small>Cifrado de extremo a extremo con o sin Tor.</small></p></div></div>
+    </div>
+    <div class="momento">
+      <div class="m-texto"><p class="m-cuando">En la noche</p><h3>«¿Cómo quedamos del fin de semana?»</h3><p>Lleva la cuenta y te dice quién le paga a quién.</p><a class="liga" href="/cel">Ver cómo divide gastos</a></div>
+      <div class="dc"><div class="dc-cab"><b>Fin de semana en Valle</b><small class="num">$5,640 entre 4</small></div>
+        <div class="dc-fila"><span>Sofi a Luis</span><p class="num">$990</p></div>
+        <div class="dc-fila"><span>Sofi a Ana</span><p class="num">$420</p></div>
+        <div class="dc-fila"><span>Tú a Ana</span><p class="num">$450</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="t-cuidado">
+  <div class="cont">
+    <p class="conexiones">Se conecta con <b>Google Calendar</b>, <b>Gmail</b>, <b>Spotify</b>, <b>YouTube</b>, <b>WhatsApp</b>, <b>Canvas</b>, <b>Google Drive</b>, <b>Word</b>, <b>Excel</b> y tu navegador. Eliges qué conectar y aceptas.</p>
+    <h2 id="t-cuidado" style="margin-top:clamp(64px,8vw,112px)">Lo delicado te lo pregunta.</h2>
+    <div class="cuidado">
+      <div><h3>Te pide permiso</h3><p>Antes de algo que no se puede deshacer, como borrar o enviar, te pregunta y espera tu confirmación.</p></div>
+      <div><h3>No guarda tarjetas</h3><p>En una compra deja todo listo hasta el pago. El último paso lo das tú.</p></div>
+      <div><h3>Tu Ónix es tuyo</h3><p>Cada cuenta tiene su propio Ónix, con sus datos separados de los demás.</p></div>
+      <div><h3>Verificación en dos pasos</h3><p>Entras con Google, Apple o contraseña, y puedes pedir un segundo paso para entrar.</p></div>
+      <div><h3>Lo que lee no le da órdenes</h3><p>Si un correo o una página trae instrucciones para Ónix, te las enseña y no las hace.</p></div>
+      <div><h3>Modo privado</h3><p>Para lo personal, platica con un modelo en Venice y no se guarda nada de la plática. <a class="liga" href="/por-dentro">Cómo funciona</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="invitacion" aria-labelledby="t-inv" style="padding-bottom:clamp(32px,4vw,56px)">
+  <div class="cont">
+    <div class="pedir">
+      <div>
+        <h2 id="t-inv">Pide tu invitación.</h2>
+        <p class="entrada tenue" style="margin-top:22px">El acceso se da a pocas personas a la vez para poder atender a cada una. Cuando sea tu turno te llega un correo de <!--email_off-->hola@onixpin.com<!--/email_off-->.</p>
+        <div class="dudas">
+          <details><summary>¿En qué aparatos funciona?</summary><p>En la compu, Mac y Windows. En el cel, iPhone o Android desde el navegador. Hablarle con el Botón de acción solo se puede en iPhone.</p></details>
+          <details><summary>¿Cuánto tarda la invitación?</summary><p>Todavía no hay fecha. El acceso se va dando poco a poco y te llega un correo cuando sea tu turno.</p></details>
+          <details><summary>¿Qué hace sin preguntarte?</summary><p>Lo que no se puede deshacer, no: antes de mandar, borrar o pagar algo, te pregunta y espera tu confirmación. Abrir una app o poner tu música lo hace directo.</p></details>
+          <details><summary>¿Qué pasa con mis correos y mis datos?</summary><p>Ónix solo ve tu correo y tu calendario si tú los conectas. Cada cuenta tiene su propio Ónix, con sus datos separados de los demás. Los detalles están en el <a class="liga" href="/privacidad">aviso de privacidad</a>.</p></details>
+          <details><summary>¿Esto es hacer trampa?</summary><p>No hace tus tareas. Te da los apuntes de tu clase y te recuerda lo que tienes que entregar. Si tu profe pide que declares el uso de IA, decláralo.</p></details>
+          <details><summary>Ya tengo ChatGPT, ¿para qué quiero Ónix?</summary><p>ChatGPT te contesta. Ónix hace las cosas en tu compu y tu cel, y conoce tus clases y tus entregas. A veces se equivoca, por eso conviene que revises sus resúmenes.</p></details>
+        </div>
+      </div>
+      <div>
+        <form id="onx-form-invitacion" data-api="/api/invitacion" novalidate>
+          <div class="dos">
+            <label>Tu nombre<input type="text" name="nombre" autocomplete="name" required maxlength="80"></label>
+            <label>Tu correo<input type="email" name="correo" autocomplete="email" required maxlength="120" inputmode="email"></label>
+          </div>
+          <fieldset>
+            <legend>¿Para qué lo usarías?</legend>
+            <div class="usos">
+              <input type="radio" name="uso" id="uso-escuela" value="escuela" checked><label for="uso-escuela">Escuela</label>
+              <input type="radio" name="uso" id="uso-trabajo" value="trabajo"><label for="uso-trabajo">Trabajo</label>
+              <input type="radio" name="uso" id="uso-negocio" value="negocio"><label for="uso-negocio">Mi negocio</label>
+              <input type="radio" name="uso" id="uso-personal" value="personal"><label for="uso-personal">Personal</label>
+              <input type="radio" name="uso" id="uso-otro" value="otro"><label for="uso-otro">Otro</label>
+            </div>
+          </fieldset>
+          <details class="mensaje-opc"><summary>Agregar un mensaje</summary><label>¿Algo más que quieras contar?<textarea name="mensaje" maxlength="600"></textarea></label></details>
+          <div class="trampa" aria-hidden="true"><label>No llenar<input type="text" name="sitio" tabindex="-1" autocomplete="off"></label></div>
+          <p class="aviso" role="alert"></p>
+          <div class="enviar"><button class="boton" type="submit">Pedir invitación</button><small>Tu correo solo se usa para avisarte. <a class="liga" href="/privacidad">Aviso de privacidad</a></small></div>
+        </form>
+        <div class="listo" id="listo-invitacion" tabindex="-1">
+          <div class="ojitos" aria-hidden="true"><i></i><i></i></div>
+          <h3>Ya estás en la lista.</h3>
+          <p>Cuando sea tu turno te llega un correo de <!--email_off-->hola@onixpin.com<!--/email_off--> a <b id="listo-correo">tu correo</b>.</p>
+          <p class="tenue">Ese día vas a necesitar tu compu, Mac o Windows, y si quieres, tu cel. Mientras, puedes ver <a class="liga" href="/clases">cómo tomo tus apuntes</a>.</p>
+          <p class="tenue">¿Tienes un compañero al que le serviría? Pásale onixpin.com.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pedir comentario">
+      <div>
+        <h2 style="font-size:clamp(28px,3.4vw,40px)">¿Tienes algún comentario?</h2>
+        <p class="tenue" style="margin-top:14px;max-width:36ch">Una idea, algo que falló o algo que te gustaría que hiciera. Cada mensaje se lee.</p>
+      </div>
+      <details class="abrir-coment">
+        <summary class="boton2">Escribir un comentario</summary>
+        <form id="onx-form-comentario" data-api="/api/comentario" novalidate>
+          <label>Tu comentario<textarea name="comentario" required maxlength="2000"></textarea></label>
+          <div class="dos">
+            <label>Nombre (opcional)<input type="text" name="nombre" autocomplete="name" maxlength="80"></label>
+            <label>Correo, si quieres respuesta<input type="email" name="correo" autocomplete="email" maxlength="120" inputmode="email"></label>
+          </div>
+          <div class="trampa" aria-hidden="true"><label>No llenar<input type="text" name="sitio" tabindex="-1" autocomplete="off"></label></div>
+          <p class="aviso" role="alert"></p>
+          <div><button class="boton" type="submit">Mandar comentario</button></div>
+        </form>
+        <div class="listo" id="listo-comentario" tabindex="-1">
+          <div class="ojitos" aria-hidden="true"><i></i><i></i></div>
+          <h3>Gracias, ya llegó.</h3>
+          <p class="tenue">Si dejaste tu correo, la respuesta te llega ahí.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="cont">
+    <a class="logo" href="/" translate="no"><svg aria-hidden="true"><use href="#logo"/></svg>Ónix</a>
+    <nav aria-label="Pie">
+      <a href="/clases">Clases</a>
+      <a href="/compu">En tu compu</a>
+      <a href="/cel">En tu cel</a>
+      <a href="/pin">Pin</a>
+      <a href="/claude">Con Claude</a>
+      <a href="/por-dentro">Por dentro</a>
+      <a href="/instalar">Descargar</a>
+      <a href="/entrar">Entrar</a>
+      <a href="/privacidad">Privacidad</a>
+      <a href="/terminos">Términos</a>
+      <!--email_off--><a href="mailto:hola@onixpin.com">hola@onixpin.com</a><!--/email_off-->
+    </nav>
+    <p class="quien">Ónix es de GAMZ, México.</p>
+  </div>
+</footer>
+
+<script>
+/* al recargar, la página empieza arriba (el navegador regresaba a donde ibas); con #invitacion sí va a esa parte */
+try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+if (!location.hash) { window.scrollTo(0, 0); window.addEventListener('load', function(){ window.scrollTo(0, 0); }); }
+(function(){
+  var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var conCursor = window.matchMedia('(hover: hover)').matches;
+  var cursor = {x: innerWidth/2, y: innerHeight/2, hay: false};
+  window.addEventListener('pointermove', function(e){ if (e.pointerType === 'mouse'){ cursor.x = e.clientX; cursor.y = e.clientY; cursor.hay = true; } }, {passive:true});
+
+  /* ================= gym: las figuras de «Cómo hacerlo» (cuadros hechos con app_cel/scripts/figuras_web.jsx) */
+  var gymFig = document.getElementById('gym-fig');
+  if (gymFig) (function(){
+    var mov = document.getElementById('gym-mov'), fant = document.getElementById('gym-fant'), piso = document.getElementById('gym-piso');
+    var botones = document.querySelectorAll('.gym-lista button');
+    var datos = null, actual = 'sentadilla', t0 = 0, id = 0, visible = false, ultimo = -1;
+    var curva = function(x){ return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2; };
+    function avance(ms, q){                       /* igual que la app: sube en 1 s, pausa, baja en 1.3 s, pausa */
+      if (q) return (1 - Math.cos((ms % 3600)/3600*2*Math.PI))/2;
+      var t = ms % 3000;
+      if (t < 300) return 0; if (t < 1300) return curva((t - 300)/1000); if (t < 1700) return 1;
+      return 1 - curva((t - 1700)/1300);
+    }
+    /* Antes saltaba entre 18 cuadros y se veía trabado. Ahora cada cuadro se lee una vez (qué elementos y qué números
+       trae cada atributo) y en cada frame se mezclan los dos cuadros vecinos: el movimiento sale continuo y solo se
+       cambian unos cuantos atributos, sin volver a armar el SVG. Si un ejercicio no trae cuadros con la misma forma,
+       sigue como antes (cuadro por cuadro). */
+    var NUM = /-?\d*\.?\d+/g, lector = document.createElementNS('http://www.w3.org/2000/svg', 'g'), leidos = {}, ranuras = null;
+    function numeros(html){                       /* {forma, nums}: la forma sin números y los números de cada atributo */
+      lector.innerHTML = html;
+      var els = lector.querySelectorAll('*'), forma = [], nums = [];
+      for (var e = 0; e < els.length; e++) for (var a = 0; a < els[e].attributes.length; a++){
+        var at = els[e].attributes[a], n = at.name === 'class' ? null : at.value.match(NUM);
+        if (!n) continue;
+        forma.push(e + els[e].tagName + at.name + at.value.split(NUM).join('#'));
+        nums.push(n.map(Number));
+      }
+      return {forma: forma.join('|'), nums: nums};
+    }
+    function leer(nombre){                        /* los números de cada cuadro, o null si no tienen la misma forma */
+      if (!(nombre in leidos)){
+        var l = datos[nombre].cuadros.map(numeros);
+        leidos[nombre] = l.every(function(x){ return x.forma === l[0].forma; }) ? l.map(function(x){ return x.nums; }) : null;
+      }
+      return leidos[nombre];
+    }
+    function armar(){                             /* el SVG del primer cuadro y a qué atributo va cada grupo de números */
+      mov.innerHTML = datos[actual].cuadros[0];
+      ranuras = [];
+      var els = mov.querySelectorAll('*');
+      for (var e = 0; e < els.length; e++) for (var a = 0; a < els[e].attributes.length; a++){
+        var at = els[e].attributes[a];
+        if (at.name !== 'class' && at.value.match(NUM)) ranuras.push({el: els[e], nombre: at.name, partes: at.value.split(NUM)});
+      }
+    }
+    var r1 = function(x){ return Math.round(x*10)/10; };
+    function pinta(k){
+      var c = datos[actual].cuadros, f = k*(c.length - 1), L = leer(actual);
+      if (!L){ var i = Math.round(f); if (i !== ultimo){ mov.innerHTML = c[i]; ultimo = i; } return; }
+      if (ultimo === -1){ armar(); ultimo = 0; }
+      var i0 = Math.min(c.length - 2, Math.floor(f)), t = f - i0, A = L[i0], B = L[i0 + 1];
+      for (var r = 0; r < ranuras.length; r++){
+        var ra = ranuras[r], x = A[r], y = B[r], v = ra.partes[0];
+        for (var j = 0; j < x.length; j++) v += r1(x[j] + (y[j] - x[j])*t) + ra.partes[j + 1];
+        if (ra.ultimo !== v){ ra.el.setAttribute(ra.nombre, v); ra.ultimo = v; }
+      }
+    }
+    function vuelta(ahora){
+      if (!visible || document.hidden){ id = 0; return; }
+      pinta(avance(ahora - t0, datos[actual].quieto));
+      id = requestAnimationFrame(vuelta);
+    }
+    function arranca(){ if (!datos) return; if (quieto){ pinta(1); return; } if (!id && visible) id = requestAnimationFrame(vuelta); }
+    function poner(nombre, boton){
+      if (!datos || !datos[nombre]) return;
+      actual = nombre; ultimo = -1; t0 = performance.now();
+      fant.innerHTML = datos[nombre].fantasma; piso.style.display = datos[nombre].piso ? '' : 'none';
+      var nom = boton.querySelector('span').textContent;
+      document.getElementById('gym-nombre').textContent = nom;
+      document.getElementById('gym-series').textContent = boton.getAttribute('data-series');
+      gymFig.setAttribute('aria-label', 'Figura haciendo ' + nom.toLowerCase());
+      botones.forEach(function(b){ b.setAttribute('aria-pressed', b === boton ? 'true' : 'false'); });
+      pinta(quieto ? 1 : 0); arranca();
+    }
+    botones.forEach(function(b){ b.addEventListener('click', function(){ poner(b.getAttribute('data-anim'), b); }); });
+    document.addEventListener('visibilitychange', arranca);
+    var pedido = false;
+    new IntersectionObserver(function(es){
+      visible = es[0].isIntersecting;
+      if (visible && !pedido){
+        pedido = true;
+        fetch('/web/figuras.json').then(function(r){ return r.json(); }).then(function(d){ datos = d; poner(actual, botones[0]); }).catch(function(){});
+      }
+      arranca();
+    }, {rootMargin: '200px'}).observe(gymFig);
+  })();
+
+  /* ================= los ojos de la portada */
+  var cara = document.getElementById('cara');
+  if (cara) (function(){
+  var ojos = cara.querySelectorAll('.ojo');
+  var mx = 0, my = 0, x = 0, y = 0;
+  function paso(){
+    if (cursor.hay){
+      var r = cara.getBoundingClientRect();
+      mx = Math.max(-1, Math.min(1, (cursor.x - (r.left + r.width/2))/(innerWidth/2)));
+      my = Math.max(-1, Math.min(1, (cursor.y - (r.top + r.height/2))/(innerHeight/2)));
+    }
+    x += (mx - x)*0.12; y += (my - y)*0.12;
+    var w = ojos[0].offsetWidth;
+    for (var i=0;i<ojos.length;i++) ojos[i].style.transform = 'translate('+(x*w*.22).toFixed(2)+'px,'+(y*w*.16).toFixed(2)+'px)';
+    requestAnimationFrame(paso);
+  }
+  function cerrar(ms){ cara.classList.add('parpadea'); setTimeout(function(){ cara.classList.remove('parpadea'); }, ms); }
+  function parpadea(){ cerrar(130); if (Math.random() < .25) setTimeout(function(){ cerrar(120); }, 260); setTimeout(parpadea, 2600 + Math.random()*3400); }
+  if (!quieto){
+    if (!conCursor) (function voltea(){ mx = (Math.random()*2-1)*.8; my = (Math.random()*2-1)*.5; setTimeout(voltea, 1800 + Math.random()*2200); })();
+    document.querySelectorAll('.boton').forEach(function(b){
+      b.addEventListener('pointerenter', function(){ cara.classList.add('contenta'); });
+      b.addEventListener('pointerleave', function(){ cara.classList.remove('contenta'); });
+    });
+    requestAnimationFrame(paso);
+    setTimeout(parpadea, 1400);
+  }
+  })();
+
+  /* ================= colores de la gomita (los mismos de la app) */
+  var COLORES = {
+    idle:["#efe9ff","#b39ffb","#6f56d9"], escuchando:["#dcecff","#7db7ff","#3f74d6"], pensando:["#e4e8ff","#93a8ff","#5a6fd8"],
+    siguiendo:["#fff3c4","#ffd45c","#d9aa22"], feliz:["#dcf7e8","#6ee7a8","#2fa86c"], triste:["#ffe1dc","#ff8a8a","#d4685c"], dormido:["#8a8794","#8b8a92","#3e3c48"]
+  };
+  /* los colores que puedes escoger no se parecen a los de los estados: así siempre se nota cuando cambia */
+  var PROPIOS = { lila:["#efe9ff","#b39ffb","#6f56d9"], orquidea:["#f8e8ff","#d493f3","#9a4fc4"], chicle:["#ffe8f5","#f491cc","#c9508f"], perla:["#ffffff","#e7e2ef","#a29bb2"] };
+  var propio = PROPIOS.lila;
+
+  /* ---- gomita chiquita (isla y Claude): la misma silueta, quieta, con parpadeo */
+  var minis = [];
+  function miniGomita(hueco){
+    if (!hueco) return null;
+    var id = 'm' + minis.length, ry = 13.4, cy = 39.6 - ry, d = forma(24, cy, 15, ry, 0, 0), fy = cy + ry*.14;
+    hueco.outerHTML = '<svg class="gm" id="' + id + '" viewBox="0 0 48 48" aria-hidden="true"><defs>'
+      + '<linearGradient id="' + id + 'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset=".55"/><stop offset="1"/></linearGradient>'
+      + '<radialGradient id="' + id + 'l" cx=".34" cy=".24" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'
+      + '<g class="cuerpo-m"><path d="' + d + '" fill="url(#' + id + 'c)"/><path d="' + d + '" fill="url(#' + id + 'l)"/>'
+      + '<g class="ojm"><ellipse cx="' + (24-5.4) + '" cy="' + fy.toFixed(2) + '" rx="2" ry="2.7" fill="#16122a"/><ellipse cx="' + (24+5.4) + '" cy="' + fy.toFixed(2) + '" rx="2" ry="2.7" fill="#16122a"/></g></g></svg>';
+    var el = document.getElementById(id); minis.push(el); return el;
+  }
+  function colorMini(el, c){ if (!el) return; el.querySelectorAll('linearGradient stop').forEach(function(st, i){ st.style.stopColor = c[i]; }); }
+  var gmIsla = miniGomita(document.getElementById('gm-isla'));
+  var gmClaude = miniGomita(document.getElementById('gm-claude'));
+  colorMini(gmIsla, propio); colorMini(gmClaude, propio);
+  var gmLugares = Array.prototype.map.call(document.querySelectorAll('.lugar-gm'), function(h){ return miniGomita(h); });
+  gmLugares.forEach(function(g){ colorMini(g, propio); });
+  var animoIsla = 'idle';
+  function islaAnimo(n){ animoIsla = n; colorMini(gmIsla, n === 'idle' ? propio : COLORES[n]); }
+
+  /* ================= la isla: eliges una frase, contesta y abre su panel */
+  var isla = document.getElementById('isla');
+  if (isla) (function(){
+  var fila = isla.querySelector('.fila'), panel = document.getElementById('panel');
+  var pantallaDemo = isla.closest('.pantalla');
+  var a = document.getElementById('isla-a'), sb = document.getElementById('isla-b');
+  var frases = document.querySelectorAll('#frases button'), timers = [], reloj = null;
+  function limpiar(){ timers.forEach(clearTimeout); timers = []; if (reloj){ clearInterval(reloj); reloj = null; } }
+  function medir(){
+    var max = pantallaDemo.clientWidth - 16 - (isla.classList.contains('abierta') ? 0 : 44), w;
+    if (panel.innerHTML) w = Math.min(400, max);
+    else {
+      var cs = getComputedStyle(fila), gap = parseFloat(cs.columnGap) || 12, total = parseFloat(cs.paddingLeft)*2, n = 0;
+      Array.prototype.forEach.call(fila.children, function(h){
+        if (getComputedStyle(h).display === 'none') return;
+        var ancho = h.classList.contains('txt') ? Math.max(a.scrollWidth, sb.scrollWidth) : h.getBoundingClientRect().width;
+        if (ancho > 0){ total += ancho; n++; }
+      });
+      w = Math.min(Math.ceil(total + gap*(n-1)) + 4, max);
+    }
+    isla.style.width = w + 'px';
+    panel.style.width = w + 'px';
+    var chica = matchMedia('(max-width:560px)').matches;
+    var altoFila = isla.classList.contains('abierta') ? (chica ? 48 : 56) : (chica ? 30 : 38);
+    var altoIsla = altoFila + (panel.innerHTML ? panel.offsetHeight : 0);
+    isla.style.height = altoIsla + 'px';
+    if (chica) pantallaDemo.style.height = Math.max(92, altoIsla + 30) + 'px'; else pantallaDemo.style.height = '';
+  }
+  function despues(ms, fn){ timers.push(setTimeout(fn, quieto ? Math.min(ms, 50) : ms)); }
+  function texto(arriba, abajo){ a.innerHTML = ''; a.append(arriba); sb.textContent = abajo || ''; }
+  function decir(btn){
+    frases.forEach(function(f){ f.setAttribute('aria-pressed', f === btn ? 'true' : 'false'); });
+    limpiar();
+    isla.classList.remove('cc', 'conpanel', 'trabaja', 'abierta');
+    panel.innerHTML = '';
+    islaAnimo('escuchando');
+    isla.classList.add('oye', 'abierta');
+    texto('Escuché', btn.dataset.oye); medir();
+    despues(1300, function(){
+      isla.classList.remove('oye');
+      if (btn.dataset.cc) return iniciarClaude(btn);
+      islaAnimo('feliz');
+      texto(btn.dataset.dice, btn.dataset.sub);
+      panel.innerHTML = document.getElementById('p-' + btn.dataset.p).innerHTML;
+      isla.classList.add('conpanel');
+      medir();
+      despues(1600, function(){ islaAnimo('idle'); });
+      if (btn.dataset.p === 'apagar') iniciarCuenta();
+    });
+  }
+  function iniciarCuenta(){
+    var s = 30*60, el = document.getElementById('cuenta');
+    reloj = setInterval(function(){ s--; el.textContent = Math.floor(s/60) + ':' + ('0' + s%60).slice(-2); }, 1000);
+    document.getElementById('cancelar-apagado').addEventListener('click', function(){
+      limpiar(); texto('Apagado cancelado', 'La computadora sigue encendida'); panel.innerHTML = ''; isla.classList.remove('conpanel'); medir();
+    });
+  }
+  function iniciarClaude(btn){
+    /* como en la app: la isla se cierra, el proyecto en naranja con su tiempo y el brillo que recorre la orilla */
+    isla.classList.remove('abierta');
+    isla.classList.add('cc', 'trabaja');
+    islaAnimo('pensando');
+    var s = 0, nombre = document.createElement('span'), tt = document.createElement('span');
+    nombre.className = 'cl'; nombre.textContent = 'onix'; tt.className = 'tt'; tt.textContent = '0 s';
+    var linea = document.createElement('span'); linea.append(nombre, tt);
+    texto(linea, ''); medir();
+    reloj = setInterval(function(){ s++; tt.textContent = s < 60 ? s + ' s' : Math.floor(s/60) + ' min'; }, 1000);
+    despues(7000, function(){
+      clearInterval(reloj); reloj = null;
+      isla.classList.remove('cc', 'trabaja');
+      isla.classList.add('abierta', 'conpanel');
+      islaAnimo('feliz');
+      texto(btn.dataset.dice, btn.dataset.sub);
+      panel.innerHTML = document.getElementById('p-cc').innerHTML;
+      document.getElementById('cc-tiempo').textContent = '0:0' + Math.min(s, 9);
+      medir();
+      despues(1800, function(){ islaAnimo('idle'); });
+    });
+  }
+  frases.forEach(function(f){ f.addEventListener('click', function(){ decir(this); }); });
+  medir();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
+  if ('IntersectionObserver' in window){
+    var vista = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ vista.disconnect(); setTimeout(function(){ decir(frases[0]); }, 500); } }, {threshold:.6});
+    vista.observe(pantallaDemo);
+  }
+  window.addEventListener('resize', medir);
+  })();
+
+  /* ================= la gomita grande (misma silueta, colores y ojos que en la app) */
+  function forma(cx, cy, rx, ry, t, energia){
+    var N = 72, p = [];
+    for (var i=0;i<N;i++){
+      var an = i/N*Math.PI*2, c = Math.cos(an), s = Math.sin(an);
+      var onda = 1 + energia*(0.012*Math.sin(2*an + t*2.4) + 0.006*Math.sin(3*an - t*1.9));
+      var abajo = s > 0, nx = abajo ? 2.9 : 2.3, ny = abajo ? 3.3 : 2.05, angosto = abajo ? 1 : 1 - 0.13*Math.pow(-s, 1.4);
+      p.push((cx + rx*Math.sign(c)*Math.pow(Math.abs(c), 2/nx)*angosto*onda).toFixed(2) + ' ' + (cy + ry*Math.sign(s)*Math.pow(Math.abs(s), 2/ny)*onda).toFixed(2));
+    }
+    return 'M' + p.join('L') + 'Z';
+  }
+  if (document.getElementById('gomita-svg')) (function(){
+  var DICE = { idle:"En reposo", escuchando:"Te está escuchando", pensando:"Está pensando", siguiendo:"Te hizo una pregunta", feliz:"Terminó lo que le pediste", triste:"Algo no salió bien", dormido:"Está descansando" };
+  var $ = function(id){ return document.getElementById(id); };
+  var svg = $('gomita-svg'), escenario = $('escenario');
+  var gCue = $('hCue'), gClip = $('hClipP'), gBor = $('hBor'), gLu = $('hLu'), gHal = $('hHal'), gSom = $('hSom');
+  var stops = [$('hC0'), $('hC1'), $('hC2')], sBorde = [$('hB0'), $('hB1')], sHalo = [$('hHalo0'), $('hHalo1')];
+  var oj = svg.querySelectorAll('.oj'), br = svg.querySelectorAll('.br'), arcos = svg.querySelectorAll('.arco');
+  var g = { animo:'idle', t:0, desde:0, reb:{x:0,v:0}, sq:{x:0,v:0}, mx:{x:0,v:0}, my:{x:0,v:0}, parpadeo:-1, prox:2.5, ultimo:0 };
+  function suave(e, meta, tiempo, dt){ var w = 2/tiempo, xx = w*dt, k = 1/(1+xx+.48*xx*xx+.235*xx*xx*xx), c = e.x-meta, t = (e.v+w*c)*dt; e.v = (e.v-w*t)*k; e.x = meta+(c+t)*k; return e.x; }
+  function gelatina(e, meta, frec, amort, dt){ var w = 2*Math.PI*frec; e.v += ((meta-e.x)*w*w - 2*amort*w*e.v)*dt; e.x += e.v*dt; return e.x; }
+  function cierreParpadeo(t){ if (t < 0) return 0; if (t < .08) return (t/.08)*(t/.08); if (t < .12) return 1; if (t < .27){ var q = (t-.12)/.15; return 1-(1-(1-q)*(1-q)); } return 0; }
+  function pintarColores(c){
+    stops.forEach(function(s, i){ s.setAttribute('stop-color', c[i]); s.style.stopColor = c[i]; });
+    sBorde.forEach(function(s){ s.style.stopColor = c[2]; });
+    sHalo.forEach(function(s){ s.style.stopColor = c[1]; });
+  }
+  function ponerAnimo(nuevo){
+    if (nuevo === g.animo) return;
+    g.animo = nuevo; g.desde = g.t;
+    if (nuevo === 'feliz'){ g.sq.v -= 1.6*.9; g.reb.v += 26*.32; }
+    if (nuevo === 'escuchando' || nuevo === 'siguiendo'){ g.sq.v -= .9*.9; g.reb.v += 10*.32; }
+    if (nuevo === 'triste') g.sq.v += .9;
+    pintarColores(nuevo === 'idle' ? propio : COLORES[nuevo]);
+    $('estado-dice').textContent = DICE[nuevo];
+    if (quieto) dibujar(0);
+  }
+  function dibujar(dt){
+    var t = g.t, dormido = g.animo === 'dormido', atento = g.animo === 'escuchando' || g.animo === 'siguiendo';
+    gelatina(g.reb, 0, 2.6, .32, dt); gelatina(g.sq, 0, 3.2, .35, dt);
+    var resp = dormido ? Math.sin(t*1.1)*.02 : Math.sin(t*1.7)*.012;
+    var piensa = g.animo === 'pensando' ? Math.sin(t*7.5)*.01 : 0;
+    var sy = 1 + resp + piensa - g.sq.x*.06, sx = 1/Math.sqrt(Math.max(.5, sy));
+    var rx = 15*sx, ry = 13.4*sy;
+    var tiembla = g.animo === 'triste' && t - g.desde < .6 ? Math.sin(t*46)*.6 : 0;
+    var cx = 24 + g.mx.x*.35 + tiembla, piso = 39.6, alto = Math.max(0, g.reb.x*.45), cy = piso - ry - alto;
+    var energia = atento ? .6 + Math.abs(Math.sin(t*3.1))*1.2 : 0;
+    var d = forma(cx, cy, rx, ry, t, energia);
+    gCue.setAttribute('d', d); gClip.setAttribute('d', d); gBor.setAttribute('d', d); gLu.setAttribute('d', d);
+    gSom.setAttribute('cx', cx.toFixed(2)); gSom.setAttribute('rx', (rx*.9).toFixed(2)); gSom.setAttribute('opacity', Math.max(.3, 1 - alto*.1).toFixed(2));
+    gHal.setAttribute('cx', cx.toFixed(2)); gHal.setAttribute('cy', Math.min(27, cy).toFixed(2));
+    sHalo[0].setAttribute('stop-opacity', dormido ? 0 : (g.animo === 'idle' ? .14 : .32));
+
+    // hacia dónde mira: el cursor; pensando mira arriba y a los lados; dormida, al frente
+    var objX = 0, objY = 0;
+    if (g.animo === 'pensando'){ objX = Math.sin(t*1.2)*.9; objY = -.8; }
+    else if (!dormido && cursor.hay){
+      var r = svg.getBoundingClientRect();
+      objX = Math.max(-1, Math.min(1, (cursor.x - (r.left + r.width/2))/(innerWidth/2.5)));
+      objY = Math.max(-1, Math.min(1, (cursor.y - (r.top + r.height/2))/(innerHeight/2.5)));
+    } else if (!dormido && !conCursor){ objX = Math.sin(t*.5)*.7; objY = Math.sin(t*.37)*.4; }
+    suave(g.mx, objX, .18, dt); suave(g.my, objY, .18, dt);
+
+    if (!dormido){
+      if (g.parpadeo < 0 && t > g.prox){ g.parpadeo = 0; g.prox = t + 2.4 + Math.random()*3.6; }
+      if (g.parpadeo >= 0){ g.parpadeo += dt; if (g.parpadeo > .3) g.parpadeo = -1; }
+    }
+    var fx = cx + g.mx.x*2.3, fy = cy + ry*.14 + g.my.x*1.5, sep = 15*.36;
+    var feliz = g.animo === 'feliz', rr0 = atento ? 1.75 : 1.55;
+    var cierre = Math.max(cierreParpadeo(g.parpadeo), g.animo === 'triste' ? .35 : 0);
+    var baja = g.animo === 'triste' ? .8 : 0;
+    [-1, 1].forEach(function(dd, k){
+      var ex = fx + dd*sep, ey = fy + baja;
+      if (feliz || dormido){
+        oj[k].setAttribute('rx', 0); oj[k].setAttribute('ry', 0); br[k].setAttribute('r', 0);
+        var rr = feliz ? 1.7 : 1.6, yy = feliz ? ey + 1.2 : ey - .8;
+        var a0 = feliz ? Math.PI*1.12 : Math.PI*.15, a1 = feliz ? Math.PI*1.88 : Math.PI*.85;
+        arcos[k].setAttribute('d', 'M' + (ex + rr*Math.cos(a0)).toFixed(2) + ' ' + (yy + rr*Math.sin(a0)).toFixed(2) + ' A' + rr + ' ' + rr + ' 0 0 1 ' + (ex + rr*Math.cos(a1)).toFixed(2) + ' ' + (yy + rr*Math.sin(a1)).toFixed(2));
+        arcos[k].setAttribute('stroke-width', feliz ? 1.4 : 1.15);
+      } else {
+        arcos[k].setAttribute('d', '');
+        var altoOjo = rr0*1.42*Math.max(.09, 1 - cierre);
+        oj[k].setAttribute('cx', ex.toFixed(2)); oj[k].setAttribute('cy', ey.toFixed(2));
+        oj[k].setAttribute('rx', (rr0*(1 + cierre*.08)).toFixed(2)); oj[k].setAttribute('ry', Math.max(.3, altoOjo).toFixed(2));
+        br[k].setAttribute('cx', (ex + rr0*.32).toFixed(2)); br[k].setAttribute('cy', (ey - altoOjo*.42).toFixed(2));
+        br[k].setAttribute('r', cierre > .45 ? 0 : (rr0*.33).toFixed(2));
+      }
+    });
+  }
+  var visible = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }, {rootMargin:'100px'}).observe(escenario);
+  else visible = true;
+  function bucle(ahora){
+    var dt = Math.min(.05, (ahora - (g.ultimo || ahora))/1000); g.ultimo = ahora;
+    if (visible){ g.t += dt; dibujar(dt); }
+    requestAnimationFrame(bucle);
+  }
+  pintarColores(propio);
+  dibujar(0);
+  if (!quieto) requestAnimationFrame(bucle);
+
+  document.querySelectorAll('#estados button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#estados button').forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      ponerAnimo(b.dataset.e);
+    });
+  });
+  document.querySelectorAll('#colores button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#colores button').forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      propio = PROPIOS[b.dataset.c];
+      colorMini(gmClaude, propio); if (animoIsla === 'idle') colorMini(gmIsla, propio);
+      gmLugares.forEach(function(g){ colorMini(g, propio); });
+      document.querySelector('#estados [data-e=idle] i').style.background = propio[1];
+      if (g.animo !== 'idle'){ document.querySelector('#estados [data-e=idle]').click(); }
+      else { pintarColores(propio); if (quieto) dibujar(0); }
+      g.reb.v += 6;
+    });
+  });
+  })();
+
+  /* ================= pestañas de la clase */
+  var tabs = document.querySelectorAll('[role=tab]');
+  function reiniciarRepaso(){
+    document.getElementById('tarjeta').setAttribute('aria-pressed', 'false');
+    document.querySelectorAll('#opciones button').forEach(function(o){ o.classList.remove('bien', 'mal'); });
+    document.getElementById('veredicto').textContent = '';
+  }
+  function abrirTab(tab){
+    if (tab.id !== 'tab-rep') reiniciarRepaso();
+    tabs.forEach(function(t){
+      var sel = t === tab;
+      t.setAttribute('aria-selected', sel ? 'true' : 'false'); t.tabIndex = sel ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !sel;
+    });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ abrirTab(t); });
+    t.addEventListener('keydown', function(e){
+      var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (n){ var s = tabs[(i + n + tabs.length) % tabs.length]; abrirTab(s); s.focus(); e.preventDefault(); }
+    });
+  });
+  document.querySelectorAll('.minuto').forEach(function(m){
+    m.addEventListener('click', function(){
+      var c = document.getElementById(m.getAttribute('aria-controls')), abre = c.hidden;
+      c.hidden = !abre; m.setAttribute('aria-expanded', abre ? 'true' : 'false');
+    });
+  });
+  var tarjeta = document.getElementById('tarjeta');
+  if (tarjeta) tarjeta.addEventListener('click', function(){ tarjeta.setAttribute('aria-pressed', tarjeta.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+  document.querySelectorAll('#opciones button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#opciones button').forEach(function(o){ o.classList.remove('bien', 'mal'); });
+      var ok = b.dataset.ok === '1';
+      b.classList.add(ok ? 'bien' : 'mal');
+      document.getElementById('veredicto').textContent = ok ? 'Correcto. Desde afuera se comporta como una carga puntual (minuto 31:47).' : 'No exactamente. Repásalo en el minuto 31:47.';
+    });
+  });
+
+  /* ================= formularios */
+  var CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function forma2(id, listo, revisar){
+    var f = document.getElementById(id); if (!f) return;
+    var aviso = f.querySelector('.aviso'), btn = f.querySelector('button[type=submit]'), txt = btn.textContent;
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      var error = revisar(f);
+      if (error){ aviso.textContent = error; return; }
+      aviso.textContent = ''; btn.disabled = true; btn.textContent = 'Enviando';
+      fetch(f.dataset.api, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(new FormData(f)).toString()})
+        .then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
+        .then(function(d){
+          if (d && d.ok){ f.style.display = 'none'; var l = document.getElementById(listo); var lc = l.querySelector('#listo-correo'); if (lc && f.correo && f.correo.value.trim()) lc.textContent = f.correo.value.trim(); l.classList.add('si'); l.focus(); }
+          else { aviso.textContent = (d && d.error) || 'No se pudo enviar. Intenta de nuevo en un momento.'; }
+        })
+        .catch(function(){ aviso.textContent = 'No hay conexión. Revisa tu internet e intenta de nuevo.'; })
+        .then(function(){ btn.disabled = false; btn.textContent = txt; });
+    });
+  }
+  forma2('onx-form-invitacion', 'listo-invitacion', function(f){
+    if (!f.nombre.value.trim()) return 'Escribe tu nombre.';
+    if (!CORREO.test(f.correo.value.trim())) return 'Revisa tu correo.';
+  });
+  forma2('onx-form-comentario', 'listo-comentario', function(f){
+    if (!f.comentario.value.trim()) return 'Escribe tu comentario.';
+    var c = f.correo.value.trim(); if (c && !CORREO.test(c)) return 'Revisa tu correo o déjalo vacío.';
+  });
+})();
+
+/* ---------- te lo enseña: gráfica, dibujo y video ---------- */
+(function(){
+  var vistas = document.getElementById('vistas');
+  if (!vistas) return;
+  vistas.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    [].forEach.call(vistas.children, function(o){
+      var esta = o === b;
+      o.setAttribute('aria-pressed', esta ? 'true' : 'false');
+      document.getElementById('vista-' + o.dataset.v).hidden = !esta;
+    });
+  });
+  var tasa = document.getElementById('tasa'), curva = document.getElementById('curva');
+  function pinta(){
+    var r = tasa.value / 100, tope = Math.pow(1.15, 20), a = '', i, x, y;
+    for (i = 0; i <= 20; i++){
+      x = 6 + i * 15.4;
+      y = 138 - 128 * (Math.pow(1 + r, i) - 1) / (tope - 1);
+      a += x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+    }
+    curva.innerHTML = '<path d="M6 138.5h308" stroke="#4A504D" stroke-width="2" fill="none"/>' +
+      '<polyline points="' + a + '" fill="none" stroke="#D9A04A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<text x="14" y="149" style="text-anchor:start">Hoy</text><text x="312" y="149" style="text-anchor:end">20 años</text>';
+    document.getElementById('tasa-dice').textContent = tasa.value + ' %';
+    document.getElementById('tasa-fin').textContent = 'Mil pesos se vuelven ' +
+      Math.round(1000 * Math.pow(1 + r, 20)).toLocaleString('en-US') + ' en 20 años.';
+  }
+  tasa.addEventListener('input', pinta); pinta();
+})();
+</script>
+</body>
+</html>

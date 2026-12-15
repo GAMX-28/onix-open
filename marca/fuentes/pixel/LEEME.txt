@@ -1,0 +1,3 @@
+Las letras de pixel de la pantalla OLED del prototipo (128x64): la Helvetica de X11 a 100 dpi (paquete xfonts-100dpi,
+libre de redistribuir), convertida al formato de PIL. Son de la misma familia que las de u8g2 que usa el firmware, así
+que lo que dibuja Ónix y lo que dibuja el Pin se ve igual.

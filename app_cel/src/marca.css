@@ -1,0 +1,373 @@
+/* Ónix con su propia cara (nov 2026). Va al final de todo y le gana a app.css, ios.css y vida.css.
+   Paleta «Obsidiana»: negro verdoso como la piedra y gris piedra claro (nunca #000 ni #fff), lujo callado y minimalista.
+   El color casi no aparece: los temas de Tu vida con un tinte muy apagado, y el cempasúchil apagado (#D9A04A) solo
+   en la marquita de la pestaña activa y cuando Ónix escucha. El botón principal es tinta sobre piedra (sin color).
+   IBM Plex en tres papeles (Sans para todo, Condensed para los números grandes, Mono solo en el estado del Pin), los
+   ojos como lo único con personalidad, listas en renglones con línea fina, botones de 44 pt o más y nada cortado con
+   «…». Lo que manda está en docs/DESIGN.md. */
+
+:root {
+  /* tema claro: piedra clara */
+  --fondo: #E9EAE5;
+  --hoja: #F4F5F1;                     /* hojas que suben, barra de abajo, lo poquito que va en caja */
+  --campo: #DADCD6;                    /* botones secundarios, círculos, campos, chips sin escoger */
+  --campo-2: #F4F5F1;                  /* lo escogido dentro de un control segmentado */
+  --linea: rgba(23, 27, 25, .14);
+  --linea-suave: rgba(23, 27, 25, .08);
+  --tinta: #171B19;                    /* 14.4:1 */
+  --tinta-2: rgba(23, 27, 25, .80);
+  --tinta-3: #5C605D;                  /* 5.6:1 */
+  --tinta-4: rgba(23, 27, 25, .40);
+  --cempa: #D9A04A;                    /* el acento, casi nunca: pestaña activa y «escuchando» */
+  --sobre-cempa: #0F1211;
+  --acento: #7E561A;                   /* el cempasúchil para texto en claro (5.4:1) */
+  --acento-suave: rgba(217, 160, 74, .18);
+  --pin: #171B19;
+  --ojo: var(--tinta);                 /* los ojos van del color del texto, como el ícono */
+  --boton: var(--tinta); --boton-t: var(--fondo);   /* botón principal: tinta, sin color */
+  --ok: #386652; --mal: #A8372E; --vivo: #A8372E;
+  /* los temas de Tu vida: un tinte muy apagado y del mismo peso (jade, latón, pizarra) */
+  --verde: #386652; --amarillo: #6A5832; --azul: #3A5F79; --rosa: #764D5C; --rojo: #A8372E; --coral: #386652;
+  --barra-verde: #7BAB95; --barra-amarillo: #B09C74; --barra-azul: #7DA4C0;
+  --radio: 16px;
+  --sans: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+  --display: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+  --num: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --puntos: none;
+  /* barra de pestañas pegada abajo (ya no flota) */
+  --barra: 58px;
+  --sobre-tabs: calc(var(--barra) + var(--abajo) + 8px);
+  --vidrio: var(--hoja); --vidrio-borde: var(--linea); --vidrio-luz: none;
+  --sombra-flota: 0 1px 2px rgba(23, 27, 25, .08), 0 8px 24px rgba(23, 27, 25, .10);
+  --suave: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0F1211; --hoja: #151918; --campo: #232826; --campo-2: #2B302E;
+    --linea: rgba(230, 231, 226, .12); --linea-suave: rgba(230, 231, 226, .07);
+    --tinta: #E6E7E2; --tinta-2: rgba(230, 231, 226, .78); --tinta-3: #999A97; --tinta-4: rgba(230, 231, 226, .30);   /* 15.2:1 y 6.7:1 */
+    --acento: #D9A04A; --acento-suave: rgba(217, 160, 74, .16);
+    --pin: #232826;
+    --ok: #97BBAA; --mal: #DB6D60; --vivo: #DB6D60;
+    --verde: #97BBAA; --amarillo: #BEAF91; --azul: #98B6CB; --rosa: #C9A6B2; --rojo: #DB6D60; --coral: #97BBAA;
+    --sombra-flota: 0 10px 30px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+
+/* ------------------------------------------------ letra */
+html, body { font-family: var(--sans); letter-spacing: 0; }
+body { background-color: var(--fondo); }
+.titulo-grande h1, .det-cab h1, .bienvenida h2 { font-family: var(--sans); font-weight: 500; letter-spacing: -0.015em; }
+.titulo-grande h1 { font-size: 32px; line-height: 38px; }
+.titulo-grande .sub { font-size: 15px; }
+.navbar .t, .fila .t, .hoja-modal h2, .texto h3, .an-cab h2, .perfil-n { letter-spacing: -0.005em; }
+.hoja-modal h2, .texto h3 { font-weight: 600; }
+/* los números grandes: condensados y tabulares */
+.g-num, .c-num, .an-cifra, .an-dato .v, .v-grande-n, .v-celda-n, .dv-saldo, .dv-monto, .cv-num {
+  font-family: var(--num) !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; letter-spacing: 0 !important; }
+.v-grande-n { font-size: 64px !important; line-height: 1 !important; }
+.v-celda-n { font-size: 26px !important; }
+.an-cifra { font-size: 64px; }
+/* la letra de máquina va solo en el estado del Pin (y el código) */
+.mono { font-family: var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+/* ------------------------------------------------ listas: renglones con línea fina, sin tarjeta */
+.lista { margin: 0; background: transparent; border-radius: 0; }
+.fila { padding: 12px 20px; }
+.fila::after { left: 20px; right: 20px; height: 1px; background: var(--linea); }
+.fila.con-icono::after { left: 58px; }
+.fila:active { background: var(--campo); }
+.fila .ico { color: var(--tinta-2); }
+.grupo { margin-top: 28px; }
+.grupo > .cab { padding: 0 20px 4px; font-size: 20px; font-weight: 500; color: var(--tinta); align-items: baseline; }
+.cab-ver { font-size: 15px; font-weight: 600; color: var(--tinta-3); padding: 10px 0; }
+.pie { padding: 8px 20px 0; }
+.plegable { margin: 0; padding: 14px 20px; }
+.hoja-modal .lista, .hoja-modal .rejilla > button, .hoja-modal .timer-rejilla button { background: transparent; }
+.hoja-modal .rejilla > button, .hoja-modal .timer-rejilla button { background: var(--campo); }
+.viene { padding: 12px 20px; }
+.viene + .viene::before { left: 20px; right: 20px; height: 1px; }
+.viene-riel { left: 20px; right: 20px; }
+.estados, .medidores, .canales, .grafica, .cifras { margin-left: 20px; margin-right: 20px; padding-left: 0; padding-right: 0; background: transparent; border-radius: 0; }
+.v-rejilla { margin: 0 20px; border-radius: 0; background: transparent; }
+.v-celda { padding: 14px 12px 12px 0; }
+.v-celda:nth-child(even) { padding-left: 16px; }
+.v-celda:active { background: transparent; opacity: .7; }
+/* lo poquito que sí va en caja (tu tarjeta en Ajustes, citas, opciones del repaso): papel, radio de 16 */
+button.perfil { width: calc(100% - 32px); margin: 14px 16px 0; }
+button.perfil, .tarjeta, .cita, .opcion, .plantilla-usada, .an-datos, .an-bloque, .mazo-pila > span { border-radius: var(--radio); }
+
+/* ------------------------------------------------ botones */
+.btn { height: 52px; border-radius: 12px; font-weight: 600; letter-spacing: 0; transition: transform .12s var(--suave), filter .12s; }
+.btn:active { transform: scale(.97); }
+.btn.borde { background: var(--campo); color: var(--tinta); }
+.btn.borde.peligro-t { color: var(--mal); }                    /* borrar algo: texto rojo, sin relleno rojo */
+.btn.peligro { background: var(--mal); color: var(--fondo); }
+.mini { border-radius: 10px !important; font-weight: 600; }
+.chip { border-radius: 10px; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); }
+.segmentos button { border-radius: 10px; }
+.cuadro { border-radius: 12px; }
+.seg-ajuste, .an-sel { border-radius: 10px; }
+.seg-ajuste button, .an-sel button { border-radius: 8px; }
+.seg-ajuste button[aria-pressed="true"], .an-sel button[aria-pressed="true"] { background: var(--campo-2); box-shadow: none; }
+.rejilla > button, .timer-rejilla button { border-radius: 12px; background: var(--campo); }
+.rejilla > button[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); }
+.lienzo-botones button, .player .vel, .fuente, .marca { border-radius: 10px; }
+.interruptor[aria-checked="true"] { background: var(--ok); }
+.interruptor i, .interruptor[aria-checked="true"] i { background: var(--ojo); }
+.campo, .buscador { border-radius: 12px; }
+.componer textarea { border-radius: 14px; }
+.yo { background: var(--campo); border-radius: 16px; }
+@media (prefers-color-scheme: light) { .yo { background: var(--campo); } }
+.lienzo-zona { background-color: var(--hoja); }
+@media (prefers-color-scheme: dark) {
+  .lienzo-zona { background: var(--hoja); background-image: radial-gradient(var(--campo) 1px, transparent 1px); }
+  .mazo-pila .mp-atras { background: var(--campo); } .mazo-pila .mp-atras2 { background: var(--campo-2); }
+  .interruptor[aria-checked="true"] i { background: var(--ojo); }
+}
+@media (prefers-color-scheme: light) {
+  .fila.peligro .t, .icono-btn.peligro, .btn.peligro-t, .fila.v-vence.urgente .valor, .fila.v-vence.vencido .valor { color: var(--mal); }
+  .btn.peligro { background: var(--mal); }
+}
+.velo { background: rgba(15, 18, 17, .5); }
+.hoja-modal { border-radius: 24px 24px 0 0; background: var(--hoja); }
+@media (prefers-color-scheme: light) { .hoja-modal { background: var(--hoja); } }
+
+/* ------------------------------------------------ barra de pestañas: pegada abajo, sin vidrio ni pastilla */
+.tabs { left: 0; right: 0; bottom: 0; height: calc(var(--barra) + var(--abajo)); padding: 0 4px var(--abajo); border-radius: 0; border: 0;
+  border-top: 1px solid var(--linea); background: var(--hoja); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.tabs button { margin: 0; border-radius: 0; font-size: 11px; font-weight: 500; color: var(--tinta-3); gap: 3px; background: transparent; }
+.tabs button[aria-current="page"] { color: var(--tinta); background: transparent; font-weight: 600; }
+.tabs button svg { width: 24px; height: 24px; }
+.tabs button span { overflow: visible; text-overflow: clip; }
+.player, .aviso { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--hoja); border-color: var(--linea); }
+.player { border-radius: 16px; }
+.aviso { border-radius: 14px; }
+.navbar.solida { background: var(--fondo); -webkit-mask-image: none; mask-image: none; border-bottom: 1px solid var(--linea); height: auto;
+  -webkit-backdrop-filter: none; backdrop-filter: none; }   /* el fondo es sólido: el desenfoque de ios.css no se veía y solo costaba */
+.navbar.solida .izq, .navbar.solida .der { bottom: auto; }
+.navbar.solida .t { margin-bottom: 0; }
+/* la barra crece con un título de varios renglones (nunca menos de 44 px) y Atrás y los botones quedan a media altura */
+.navbar.solida { min-height: calc(var(--arriba) + 44px); box-sizing: border-box; }
+.navbar.solida .t { padding: 9px 0; }
+.navbar.solida .izq, .navbar.solida .der { top: var(--arriba); bottom: 0; height: auto; }
+.panel-barra { background: var(--fondo); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ------------------------------------------------ Inicio: los ojos, el estado del Pin y lo principal */
+.estado-tarjeta { margin: 10px 20px 0; padding: 0; background: transparent; border-radius: 0; gap: 16px; align-items: center; }
+.et-ojos { flex: none; width: 72px; display: grid; place-items: center; }
+.et-ojos.lejos { opacity: .45; }
+.et-lineas { gap: 2px; }
+.et-l { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--tinta-3); text-transform: lowercase; letter-spacing: 0; }
+.et-l span { width: 44px; }
+.et-l b { font-weight: 500; color: var(--tinta); white-space: normal; overflow: visible; }
+/* atajos: botones redondos acomodados en una rejilla de 5 (dos filas con los de siempre), sin deslizar de lado */
+.redondos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 8px; padding: 22px 20px 0; overflow: visible;
+  scroll-snap-type: none; }
+.redondo { width: auto; min-width: 0; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 0; background: transparent;
+  border-radius: 0; color: var(--tinta); }
+.r-c { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--campo); color: var(--tinta);
+  transition: transform .12s var(--suave), background-color .15s; }
+.redondo:active .r-c { transform: scale(.94); background: var(--campo-2); }
+.r-c svg { width: 22px; height: 22px; }
+.r-n { font-size: 12px; font-weight: 500; color: var(--tinta-2); line-height: 1.2; text-align: center; max-width: none;
+  width: calc(100% + 12px); margin-inline: -6px; overflow-wrap: normal; }
+/* Tu vida en Inicio: el tema con su color en el texto y los días en número grande */
+.vt-tema { font-size: 14px; }
+.vt-dias { display: inline-flex; align-items: baseline; gap: 4px; color: var(--tinta-3); font-size: 14px; }
+.vt-dias b { font: 600 28px/1 var(--num); color: var(--tinta); font-variant-numeric: tabular-nums; }
+.vt-dias.urge b { color: var(--mal); }
+.tono-verde .vt-tema, .vt-tema.tono-verde { color: var(--verde); }
+.vt-tema.tono-amarillo { color: var(--amarillo); }
+.vt-tema.tono-azul { color: var(--azul); }
+
+/* ------------------------------------------------ Tu vida y Salud: color de cada tema, apagado */
+.medidor.tono-verde .m-riel span, .medidor.tono-coral .m-riel span { background: var(--barra-verde, var(--verde)); }
+.medidor.tono-amarillo .m-riel span { background: var(--barra-amarillo, var(--amarillo)); }
+.medidor.tono-azul .m-riel span { background: var(--barra-azul, var(--azul)); }
+.m-riel, .c-riel { background: var(--campo); }
+.m-riel span { background: var(--tinta); }
+.v-macros .c::before { background: var(--barra-amarillo, var(--amarillo)); }
+.v-macros .g::before { background: var(--barra-azul, var(--azul)); }
+
+/* el cuestionario de la rutina: chips grandes, escogido en crema/tinta, sin escoger con línea */
+.v-cuest-op { border-radius: 10px; background: transparent; box-shadow: inset 0 0 0 1px var(--linea); font-weight: 600; color: var(--tinta); }
+.v-cuest-op[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); box-shadow: none; }
+.v-cuest-p { font-size: 26px; line-height: 1.2; }
+
+/* nada se corta con «…»: si no cabe, baja de renglón */
+.r-n, .v-celda-s, .tabs button span { text-overflow: clip; }
+.rejilla > button { white-space: normal; line-height: 1.15; text-overflow: clip; }
+.v-celda-s { white-space: normal; }
+
+/* menos movimiento: nada de escalas al tocar */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .r-c { transition: none; }
+  .btn:active, .redondo:active .r-c { transform: none; }
+}
+
+/* la pestaña activa lleva una rayita de cempasúchil arriba: el único color fijo de la app */
+.tabs button[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 20px; height: 2px; margin-left: -10px;
+  border-radius: 0 0 2px 2px; background: var(--cempa); }
+
+/* ------------------------------------------------ todo se lee completo: nada de «…» ni textos cortados */
+.fila .t, .fila .s, .fila .t.multi, .fila .s.multi, .grupo.de-ajustes .fila .s, .hoja-modal .fila .s, .estado-celda .v, .fv-tit,
+.fv-pregunta, .adjunto-n, .viene-cuerpo .t, .av-cuerpo .s, .av-cuerpo .s.multi, .tr-paso .tr-frase, .cx-red span, .et-l b,
+.det-cab h1, .proy-fila .t, .proy-tira figcaption, .v-celda-s, .cuaderno.hj-cuaderno .cu-t, .mazo-pila .mp-frente, .vista-doc .vd-r,
+.cuaderno .cu-x {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; -webkit-line-clamp: unset !important;
+  display: block; overflow-wrap: break-word; }
+.av-nombre { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+/* los avisos guardan sus saltos de línea (el bloque de arriba los juntaba todos en un párrafo) */
+.av-cuerpo .s.av-texto { white-space: pre-line !important; }
+.av-mas { appearance: none; border: 0; background: var(--campo); color: var(--tinta); font: 500 14px/1 var(--sans);
+  padding: 9px 14px; border-radius: 999px; margin-top: 10px; cursor: pointer; }
+.tabs button span { white-space: nowrap; overflow: visible; text-overflow: clip; }
+.rejilla > button, .rejilla.cinco > button { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
+.navbar .t { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; text-align: center;
+  display: -webkit-box; -webkit-box-orient: vertical; }
+.fila .cuerpo { min-width: 0; }
+.fila .valor { flex: none; max-width: 45%; text-align: right; white-space: normal; }
+
+/* ------------------------------------------------ cuadros parejos: los campos y botones de un mismo renglón miden lo mismo */
+.campo, select.campo, input.campo { box-sizing: border-box; width: 100%; height: 50px; min-width: 0; }
+textarea.campo, .campo.area { height: auto; }
+input[type="date"].campo, input[type="time"].campo, input[type="month"].campo, input[type="datetime-local"].campo {
+  -webkit-appearance: none; appearance: none; display: block; line-height: 50px; padding-top: 0; padding-bottom: 0; text-align: left;
+  color: var(--tinta); }
+input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
+.v-cuatro, .v-dos, .v-tres { align-items: end; }
+.v-cuatro > *, .v-dos > *, .v-tres > *, .v-cuatro label, .v-tres label { min-width: 0; display: block; }
+.v-dos > .btn, .v-tres > .btn, .v-dos > button, .botones .btn, .v-acciones .btn { width: 100%; height: 52px; }
+.v-cuatro label span, .v-tres label span, .v-cuest-edad span { font-size: 13px; color: var(--tinta-3); margin: 0 0 6px 2px; }
+/* un botón al lado de un campo mide lo mismo que el campo (¿Me alcanza?, Súper, buscar…) */
+:is(div, form, label):has(> .campo) > .btn, :is(div, form):has(> .campo) > select, .v-alcanza > *, .v-alcanza .btn { height: 50px; min-height: 50px; }
+.v-alcanza select { border-radius: 12px; }
+
+/* ------------------------------------------------ listas otra vez en su tarjeta (nov 2026: a ras de la orilla se veía
+   plano, sobre todo en el iPad). Piedra un tono arriba del fondo, radio 16, renglones con línea fina adentro. */
+.lista { margin: 0 16px; background: var(--hoja); border-radius: var(--radio); overflow: hidden; }
+.fila { padding: 12px 16px; }
+.fila::after { left: 16px; right: 0; }
+.fila.con-icono::after { left: 54px; }
+.lista > .fila:last-child::after, .lista > :last-child .fila::after, .lista > :last-child.fila::after { display: none; }
+.viene { padding: 12px 16px; }
+.viene + .viene::before { left: 16px; right: 0; }
+.viene-riel { left: 16px; right: 16px; }
+.v-rejilla { margin: 0 16px; background: var(--hoja); border-radius: var(--radio); overflow: hidden; }
+.v-celda, .v-celda:nth-child(even) { padding: 14px 16px 12px; }
+.grupo > .cab { padding: 0 20px 8px; }
+.hoja-modal .lista { background: var(--campo); }
+@media (prefers-color-scheme: light) { .hoja-modal .lista { background: var(--fondo); } }
+
+/* iPad y pantallas anchas: todo en una columna centrada (no renglones de lado a lado de la pantalla) */
+@media (min-width: 700px) {
+  .desliza { padding-left: max(0px, calc((100% - 720px) / 2)); padding-right: max(0px, calc((100% - 720px) / 2)); }
+  .hoja-modal { width: min(640px, 100%); margin-inline: auto; }
+  .tabs { padding-left: max(4px, calc((100% - 720px) / 2)); padding-right: max(4px, calc((100% - 720px) / 2)); }
+  .player, .componer { width: min(720px, calc(100% - 24px)); margin-inline: auto; }
+  .redondos { grid-template-columns: repeat(6, minmax(0, 1fr)); }        /* en el iPad caben seis por fila */
+}
+
+/* Análisis: el dial y la cifra lado a lado (el dial solo a la izquierda dejaba media pantalla vacía) */
+.an-arriba { display: flex; align-items: center; gap: 22px; }
+.an-arriba .an-dial { width: 136px; height: 136px; flex: none; }
+.an-arriba .an-nota { margin-top: 10px; }
+.an-principal .an-datos { margin-top: 8px; }
+
+/* un link con cara de botón (los instaladores): centrado, sin subrayado, como cualquier .btn */
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+/* «Sin avisos de la Mac», «Con GitHub»: sin el color de acento, que es solo de la pestaña activa y de escuchar */
+.cmp-mas summary { color: var(--tinta); font-weight: 500; }
+.cmp-copiar span { color: var(--tinta) !important; text-decoration: underline; text-underline-offset: 3px; }
+.liga-olvide { display: inline-block; margin-top: 14px; padding: 6px 0; color: var(--tinta-2); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Tu rutina: cada día es su sección con raya arriba (sin tarjeta), encabezado grande y sus ejercicios en orden.
+   Lo único en caja es «Cómo hacerlo», porque se toca. */
+.v-rutina .v-rdia { margin-top: 28px; border-top: 1px solid var(--linea); padding-top: 16px; }
+.v-rutina .v-rdia-cab { display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; }
+.v-rutina .v-rdia-cab h3 { margin: 0; font: 600 22px/1.2 var(--sans); color: var(--tinta); }
+.v-rutina .v-rdia-cab span { font-size: 14px; color: var(--tinta-3); }
+.v-rutina .v-ejercicios { list-style: none; counter-reset: ej; margin: 0; padding: 0; }
+.v-rutina .v-ejercicios li { counter-increment: ej; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  column-gap: 10px; padding: 10px 0 12px 28px; border-bottom: 1px solid var(--linea-suave); }
+.v-rutina .v-ej-mas { grid-column: 1 / -1; }
+.v-rutina .v-ejercicios li:last-child { border-bottom: 0; }
+.v-rutina .v-ejercicios li::before { content: counter(ej); position: absolute; left: 0; top: 22px; width: 18px; text-align: right;
+  font: 600 14px/1.3 var(--num); color: var(--tinta-3); }
+.v-rutina .v-ej-n { font-size: 16px; color: var(--tinta); line-height: 1.3; }
+.v-rutina .v-ej-usa { font-size: 14px; color: var(--tinta-3); line-height: 1.35; margin-top: 2px; }
+.v-rutina .v-ej-dosis { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 14px; color: var(--tinta-3); }
+.v-rutina .v-ej-dosis b { font: 600 15px/1.3 var(--num); color: var(--tinta); }
+.v-ej-como { min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--campo); color: var(--tinta);
+  font: 600 14px/1.15 var(--sans); white-space: nowrap; transition: transform .12s var(--suave); }
+.v-ej-como:active { transform: scale(.96); }
+.v-ej-como:focus-visible, .v-como-op:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+/* Cómo hacerlo */
+.v-como .fig { margin-bottom: 6px; }
+.v-como-que { margin: 8px 0 0; font-size: 17px; line-height: 1.45; color: var(--tinta); }
+.v-como-datos { margin: 14px 0 0; }
+.v-como-datos > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--linea-suave); }
+.v-como-datos dt { font-size: 14px; color: var(--tinta-3); }
+.v-como-datos dd { margin: 0; font-size: 15px; line-height: 1.4; color: var(--tinta); }
+.v-como-h { margin: 22px 0 6px; font: 600 17px/1.3 var(--sans); color: var(--tinta); }
+.v-como-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+.v-como-pasos li { counter-increment: paso; position: relative; padding: 8px 0 8px 30px; font-size: 16px; line-height: 1.45; color: var(--tinta); }
+.v-como-pasos li::before { content: counter(paso); position: absolute; left: 0; top: 8px; width: 20px; text-align: right;
+  font: 600 16px/1.45 var(--num); color: var(--tinta-3); }
+.v-como-ojo { margin: 0; padding: 0; list-style: none; }
+.v-como-ojo li { padding: 8px 0; font-size: 15px; line-height: 1.45; color: var(--tinta-2); border-top: 1px solid var(--linea-suave); }
+.v-como-ojo li:first-child { border-top: 0; }
+.v-como-s { font-size: 14px; color: var(--tinta-3); margin-bottom: 8px; }
+.v-como-alt { display: grid; gap: 8px; padding-bottom: 8px; }
+.v-como-op { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 52px; padding: 11px 14px; border-radius: 12px;
+  background: var(--campo); color: var(--tinta); text-align: left; transition: transform .12s var(--suave); }
+.v-como-op:active { transform: scale(.98); }
+.v-como-op .t { font-weight: 600; font-size: 15px; }
+.v-como-op .s { font-size: 14px; line-height: 1.35; color: var(--tinta-3); }
+.v-rutina .v-cuest-nota { background: var(--campo); }
+
+/* ------------------------------------------------ en la compu (pantalla ancha con mouse): las pestañas pasan a un
+   menú a la izquierda, como cualquier app de escritorio, y el contenido queda en su columna a la derecha. En el cel
+   y en el iPad no cambia nada. */
+@media (min-width: 1000px) and (hover: hover) {
+  :root { --barra: 0px; --lado: 232px; }
+  #root { width: 992px; margin-left: -496px; }
+  .pila { left: var(--lado); }
+  .desliza, .tabs { padding-left: 0; padding-right: 0; }
+  .tabs { top: 0; bottom: 0; left: 0; right: auto; width: var(--lado); height: auto; flex-direction: column; justify-content: flex-start;
+    align-items: stretch; gap: 2px; padding: 22px 12px; border-top: 0; border-right: 1px solid var(--linea); background: var(--fondo); }
+  .tabs::before { content: "Ónix"; display: block; padding: 4px 12px 22px; font: 600 21px/1.2 var(--sans); letter-spacing: -.01em; color: var(--tinta); }
+  .tabs button { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px;
+    font-size: 16px; font-weight: 500; color: var(--tinta-3); }
+  .tabs button:hover { background: var(--linea-suave); color: var(--tinta); }
+  .tabs button[aria-current="page"] { background: var(--campo); color: var(--tinta); font-weight: 600; }
+  .tabs button[aria-current="page"]::before { top: 50%; left: 0; width: 2px; height: 20px; margin: -10px 0 0; border-radius: 0 2px 2px 0; }
+  .tabs button:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
+  .tabs button svg { width: 22px; height: 22px; flex: none; }
+  .tabs button.centro .marco { width: 22px; height: 22px; }
+  .tabs button.centro[aria-current="page"] .marco { transform: none; }
+  .player, .componer { width: auto; margin-inline: 0; }
+  .hoja-modal, .bv-pantalla, .fichas-velo, .lienzo-velo { left: calc(50% - 496px + var(--lado)); right: calc(50% - 496px); }
+  .hoja-modal { width: auto; }
+  body.escribiendo .tabs { display: flex; transform: none; opacity: 1; visibility: visible; }
+}
+
+/* el texto que va debajo de unos botones respira: antes quedaba pegado al botón (en las hojas, la bienvenida,
+   «Confirma este dispositivo» y Ajustes) */
+.botones + p, .botones + .nota, .botones + .pie, .botones + .bv-tenue, .botones + .liga-olvide,
+.hoja-modal .botones + .nota { margin-top: 16px; }
+
+/* ------------------------------------------------ el chat: con qué piensa (8 dic 2026) */
+/* arriba a la derecha, junto a Borrar: callado en Ónix normal, en tinta con su candado en privado o sin filtros */
+.modo-chat { color: var(--tinta-3); gap: 5px; }
+.modo-chat.privado { color: var(--tinta); }
+.icono-btn.con-texto.modo-chat .flecha { width: 12px; height: 12px; color: var(--tinta-3); }
+/* la línea que sale en el chat al cambiar de modo a media plática: sin caja, centrada */
+.aviso-modo { align-self: center; max-width: 84%; text-align: center; font-size: 13px; line-height: 1.4; color: var(--tinta-3); }
+

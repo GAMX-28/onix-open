@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Ónix",
+  "version": "1.13",
+  "description": "Ónix maneja tu navegador: abre páginas, lee, da clic y escribe mientras lo ves. Solo habla con Ónix en tu propia compu.",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "tabs",
+    "scripting",
+    "debugger",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "iconos/onix-16.png",
+    "32": "iconos/onix-32.png",
+    "48": "iconos/onix-48.png",
+    "128": "iconos/onix-128.png"
+  },
+  "homepage_url": "https://onixpin.com"
+}

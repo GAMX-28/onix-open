@@ -1,0 +1,103 @@
+{
+  "nombre": "Ónix",
+  "mostrar": "siempre",
+  "tamano": "mediano",
+  "tema": "oscuro",
+  "posicion": "arriba-centro",
+  "palabras_activacion": [
+    "onix",
+    "onyx",
+    "ónix",
+    "onis",
+    "unix"
+  ],
+  "atajo": "ctrl+alt+space",
+  "hablar": false,
+  "interrumpir_hablando": true,
+  "followup_automatico": true,
+  "segundos_followup": 6,
+  "voz": "es-MX-DaliaNeural",
+  "velocidad_voz": "+8%",
+  "modelo_whisper": "auto",
+  "silencio_fin": 0.75,
+  "vad_agresividad": 2,
+  "segundos_para_cancelar_mensaje": 3,
+  "puerto": 8765,
+  "modelo": "sonnet",
+  "modelo_tareas": "opus",
+  "modelo_corregir": "haiku",
+  "habla": "breve",
+  "usuario": "",
+  "sobre_mi": "",
+  "modelo_para_entender": "haiku",
+  "estilo_tareas": "Documento limpio: títulos en negro sin colores, citas en APA dentro del texto y referencias al final, listas solo cuando ayudan. Prosa natural que no suene a IA.",
+  "carpetas_proyectos": [],
+  "avisar_al_cel_si_no_estoy_min": 3,
+  "apps": {
+    "youtube": "https://www.youtube.com",
+    "whatsapp": "whatsapp:",
+    "spotify": "spotify:",
+    "claude": "https://claude.ai/new",
+    "gmail": "https://mail.google.com",
+    "chatgpt": "https://chatgpt.com",
+    "github": "https://github.com",
+    "calculadora": "calc",
+    "bloc de notas": "notepad",
+    "explorador": "explorer",
+    "configuracion": "ms-settings:",
+    "vs code": "code",
+    "terminal": "wt"
+  },
+  "config_version": 10,
+  "api_key": "",
+  "contar_horas": true,
+  "importantes": [],
+  "grabar_max_horas": 4,
+  "idioma_grabaciones": "es",
+  "modelo_resumenes": "haiku",
+  "enfoque_bloquear": [
+    "youtube",
+    "tiktok",
+    "instagram",
+    "facebook",
+    "x",
+    "reddit",
+    "netflix",
+    "twitch",
+    "disney+",
+    "prime video",
+    "kick"
+  ],
+  "audio_al_cel": "pedido",
+  "compras": {
+    "activo": false,
+    "tarjeta": "",
+    "ultimos4": "",
+    "tope_mes": 0,
+    "tope_compra": 0
+  },
+  "perfil": {},
+  "plan_semana": {
+    "activo": true,
+    "entre_semana": "16:00-22:00",
+    "fin_de_semana": "10:00-14:00,16:00-20:00",
+    "max_horas_dia": 4,
+    "dia": 6,
+    "hora": "19:00"
+  },
+  "estudio": {
+    "avisar": true
+  },
+  "pedidos": {
+    "activo": false
+  },
+  "gamz": {
+    "seguimiento": true
+  },
+  "pin": {
+    "activo": false,
+    "puerto": 8766
+  },
+  "modulos": {},
+  "bienvenida_hecha": false
+}

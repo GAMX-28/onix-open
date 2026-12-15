@@ -1,0 +1,2517 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Ónix</title>
+<style>
+  /* Ónix, la isla. Un objeto negro sólido como la Dynamic Island: una línea de 1 px, grises en escalones y un solo
+     acento, el color de la gomita (el mismo de los ojos del Pin). Letra del sistema (SF en la Mac, Segoe en Windows),
+     números de ancho fijo. Se mueve con resortes sin rebote: abre en 450 ms, cierra en 300 ms. */
+  :root {
+    --isla: #000000;
+    --linea: rgba(255, 255, 255, .075);
+    --linea2: rgba(255, 255, 255, .11);
+    --linea3: rgba(255, 255, 255, .2);
+    --texto: #F5F5F7;
+    --suave: #A1A1A8;
+    --tenue: #6E6E76;
+    --apagado: #48484E;
+    --ok: #30D158;
+    --aviso: #FFD60A;
+    --mal: #FF453A;
+    --acento: #B8A1FF;               /* lo cambia el color de la gomita */
+    --lila: var(--acento);
+    --pista: rgba(255, 255, 255, .09);
+    --relieve: #1C1C1E;
+    --relieve2: #2C2C2E;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --mono: "SF Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    /* resorte de abrir: rigidez 224, amortiguamiento 27 (casi crítico, sin rebote que se corte con la máscara) */
+    --abre: linear(0, 0.023, 0.076, 0.146, 0.226, 0.309, 0.392, 0.471, 0.544, 0.611, 0.671, 0.725, 0.771, 0.811, 0.846, 0.875, 0.899, 0.920, 0.937, 0.950, 0.962, 0.971, 0.978, 0.984, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 1.000, 1.000, 1);
+    --resorte: cubic-bezier(.23, 1, .32, 1);        /* salida rápida, llegada suave */
+    --salida: cubic-bezier(.23, 1, .32, 1);
+    /* cerrar: arranca suave y llega suave (la de antes salía disparada y luego se arrastraba: se sentía forzada) */
+    --cierra: cubic-bezier(.32, 0, .16, 1);
+    --esc: 1;
+    --claude: #d97757;
+    --claude2: #ffc4a8;
+    --alto-fila: 36px;
+  }
+  body.claro {
+    --isla: #FFFFFF;
+    --linea: rgba(0, 0, 0, .07);
+    --linea2: rgba(0, 0, 0, .1);
+    --linea3: rgba(0, 0, 0, .18);
+    --texto: #1D1D1F;
+    --suave: #6E6E73;
+    --tenue: #8E8E93;
+    --apagado: #AEAEB2;
+    --ok: #28A745;
+    --aviso: #C79100;
+    --mal: #E5372B;
+    --pista: rgba(0, 0, 0, .07);
+    --relieve: #F2F2F4;
+    --relieve2: #E8E8EC;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: transparent; overflow: hidden;
+    font-family: var(--sans); color: var(--texto); user-select: none;
+    -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; font-size: 13px;
+  }
+  button { font-family: var(--sans); }
+  button:focus-visible, input:focus-visible { outline: 2px solid color-mix(in oklch, var(--acento) 70%, transparent); outline-offset: 2px; }
+
+  /* modo "al pasar el mouse": se esconde hacia arriba y baja al acercar el cursor */
+  body.modohover #isla { transform: translate(var(--tx), calc(var(--ty) - var(--hy))); opacity: 0; }
+  body.modohover.cerca #isla, body.modohover.abierta #isla { transform: translate(var(--tx), var(--ty)); opacity: 1; }
+  /* modo "oculto": solo aparece cuando hay actividad */
+  body.modooculto #isla { opacity: 0; transform: translate(var(--tx), calc(var(--ty) - 10px)) scale(.96); pointer-events: none; }
+  body.modooculto.activa #isla, body.modooculto.abierta #isla { opacity: 1; transform: translate(var(--tx), var(--ty)); pointer-events: auto; }
+
+  /* fondo de la isla: «negro» (el de siempre) o «vidrio». El vidrio de verdad lo pone el sistema atrás de la ventana:
+     el Liquid Glass de macOS 26 (o el material de los menús en macOS de antes) y el Acrylic en Windows. Aquí solo va
+     un velo delgado del verde de Obsidiana, más ligero arriba, para que el color del fondo de pantalla se asome; donde
+     no hay vidrio del sistema es un Obsidiana casi sólido con la misma orilla. */
+  /* en body (no en :root): así toman el --isla del tema claro, que también se pone en body */
+  body { --fondo-isla: var(--isla); --anillo-punto: var(--isla); --borde-isla: var(--linea2); --brillo-isla: 0 0 0 0 transparent; --dx: 0px; }
+  body.fondoVidrio:not(.claro) {
+    --fondo-isla: #191E1C; --anillo-punto: #191E1C; --borde-isla: rgba(255, 255, 255, .12); --brillo-isla: inset 0 1px 0 rgba(255, 255, 255, .08);
+    --relieve: rgba(255, 255, 255, .07); --relieve2: rgba(255, 255, 255, .12); --pista: rgba(255, 255, 255, .14);
+    --linea: rgba(255, 255, 255, .08);
+  }
+  /* cerrada sobre vidrio: velo medio (la gomita y el texto corto se leen encima de una ventana blanca) */
+  body.fondoVidrio.vidrio:not(.claro) {
+    --fondo-isla: linear-gradient(180deg, rgba(26, 36, 32, .40), rgba(15, 18, 17, .52));
+    --borde-isla: rgba(255, 255, 255, .15); --brillo-isla: inset 0 1px 0 rgba(255, 255, 255, .16);
+    --suave: #C4C6C0; --tenue: #9FA39D;
+  }
+  /* abierta: el velo casi desaparece (.10 arriba, .24 abajo, nunca arriba del 35 % que usa Apple) y la orilla lleva
+     luz arriba; los grises suben para que se sigan leyendo con un fondo claro atrás */
+  body.fondoVidrio.vidrio.abierta:not(.claro) {
+    --fondo-isla: linear-gradient(180deg, rgba(26, 36, 32, .10) 0%, rgba(20, 25, 23, .16) 45%, rgba(15, 18, 17, .24) 100%);
+    --borde-isla: rgba(255, 255, 255, .18);
+    --brillo-isla: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 .5px rgba(255, 255, 255, .05);
+    --suave: #C9CBC5; --tenue: #A9ACA6;
+  }
+  body.fondoVidrio.vidrio.abierta:not(.claro) #isla { text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
+  /* Windows: el mismo velo y los mismos grises de la Mac (el tinte del vidrio de Windows hace lo que en la Mac hace el
+     Liquid Glass solo); como su vidrio no se ajusta a lo de atrás, la letra lleva una sombra suave para los fondos claros */
+  /* sin contorno oscuro (en la letra chica de Windows la ensuciaba y se veía gris oscuro): solo una sombra suave abajo */
+  body.fondoVidrio.vidrio[data-vidrio="win"]:not(.claro) { --suave: #EEEFEB; --tenue: #D7D9D3; }
+  body.fondoVidrio.vidrio[data-vidrio="win"]:not(.claro) #isla { text-shadow: 0 1px 2px rgba(0, 0, 0, .26); }
+  /* 5.75, Liquid Glass completo en la Mac (macOS 26): el vidrio lo dibuja todo el sistema, también su luz en la curva.
+     Sin borde, sin brillo y sin velo nuestros: eran lo que se veía como orilla. Que se lea sobre algo claro ya lo hace
+     el vidrio regular, que oscurece solo. */
+  body.fondoVidrio.vidrio[data-vidrio="liquido"]:not(.claro),
+  body.fondoVidrio.vidrio.abierta[data-vidrio="liquido"]:not(.claro) {
+    --fondo-isla: transparent; --borde-isla: transparent; --brillo-isla: 0 0 0 0 transparent;
+  }
+  body.fondoVidrio.vidrio[data-vidrio="liquido"]:not(.claro) #isla { text-shadow: 0 1px 2px rgba(0, 0, 0, .24); }
+  /* Windows se queda como estaba (el Acrylic con el velo y su orilla, que ya se ve como Liquid Glass). En la Mac, sin
+     orilla, el estado (listo, esperando tu permiso) tiñe el vidrio muy poquito en vez de pintar el borde */
+  body.fondoVidrio.vidrio[data-vidrio="liquido"]:not(.claro) #isla.ok {
+    border-color: transparent; background: color-mix(in oklch, var(--ok) 16%, transparent); }
+  body.fondoVidrio.vidrio[data-vidrio="liquido"]:not(.claro) #isla.aviso,
+  body.claudeEspera.fondoVidrio.vidrio[data-vidrio="liquido"]:not(.claro) #isla {
+    border-color: transparent; background: color-mix(in oklch, var(--aviso) 18%, transparent); }
+  /* con «Reducir transparencia» el sistema apaga el vidrio: va casi sólido para que no quede un gris raro */
+  @media (prefers-reduced-transparency: reduce) {
+    body.fondoVidrio.vidrio:not(.claro), body.fondoVidrio.vidrio.abierta:not(.claro),
+    body.fondoVidrio.vidrio[data-vidrio]:not(.claro), body.fondoVidrio.vidrio.abierta[data-vidrio]:not(.claro) { --fondo-isla: rgba(25, 30, 28, .95); }
+  }
+  /* al cerrarse, el vidrio del sistema se quedaba un instante del tamaño de antes (se veía un rectángulo más grande
+     que la isla): mientras se encoge va con el fondo sólido y el vidrio se esconde */
+  body.fondoVidrio.vidrio.cerrandoV:not(.claro), body.fondoVidrio.vidrio.cerrandoV[data-vidrio]:not(.claro) { --fondo-isla: #191E1C; }
+  #isla {
+    position: absolute; top: 0; left: calc(var(--mx, 50%) - var(--dx)); transform: translate(var(--tx), var(--ty));
+    width: var(--ancho, 300px); height: var(--alto-fila); border-radius: 18px;
+    background: var(--fondo-isla); border: 1px solid var(--borde-isla); box-shadow: var(--brillo-isla);
+    background-clip: padding-box;   /* el fondo no se mete abajo del borde: sin halo oscuro en la curva */
+    overflow: hidden;
+    transition: width .34s var(--cierra), height .34s var(--cierra), border-radius .34s var(--cierra), left .34s var(--cierra),
+                border-color .5s ease, opacity .25s ease, transform .35s var(--resorte), box-shadow .3s ease,
+                background-color .3s ease .05s;
+    animation: aparecer .8s var(--resorte) backwards;
+  }
+  body.claro #isla { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.08); }
+
+  /* dividida: el uso de Claude va en una burbuja de 36 px a la derecha, a 6 px. Las dos juntas quedan centradas
+     (la pastilla se corre 21 px a la izquierda). Al abrir, la burbuja se mete a la isla y su anillo aparece
+     en el encabezado. */
+  body.dividida:not(.abierta):not(.esquina) { --dx: 21px; }
+  #burbuja {
+    position: absolute; top: 0; left: calc(var(--mx, 50%) + var(--ancho, 300px) / 2 - 15px);
+    width: var(--alto-fila); height: var(--alto-fila); border-radius: 18px;
+    background: var(--fondo-isla); border: 1px solid var(--borde-isla); box-shadow: var(--brillo-isla); background-clip: padding-box;
+    display: grid; place-items: center; cursor: pointer;
+    opacity: 0; transform: translate(-30px, var(--ty)) scale(.5); pointer-events: none;
+    transition: left .34s var(--cierra), transform .24s var(--cierra), opacity .14s ease;
+  }
+  body.dividida:not(.abierta):not(.esquina) #burbuja {
+    opacity: 1; transform: translate(0, var(--ty)) scale(1); pointer-events: auto;
+    transition: left .34s var(--cierra), transform .45s var(--abre) .1s, opacity .2s ease .14s;
+  }
+  body.dividida:not(.abierta) #medidores { display: none; }
+  /* centrada con el margen (no con justify-content, que no se anima: al cerrar la gomita brincaba al centro) */
+  body.soloGomita:not(.abierta) #fila { padding: 0 0 0 calc((var(--ancho, 60px) - 36px) / 2); }
+  body.abajo #burbuja { top: auto; bottom: 0; }
+  body.modohover:not(.cerca):not(.abierta) #burbuja, body.modooculto:not(.activa):not(.abierta) #burbuja,
+  body.mudando #burbuja { opacity: 0 !important; pointer-events: none; }
+  body.mudando #burbuja { transition: opacity .16s ease !important; }
+  #anilloB { width: 20px; height: 20px; transform: rotate(-90deg); overflow: visible; display: block; }
+  #anilloB circle { fill: none; stroke-linecap: round; transition: stroke-dasharray .8s var(--resorte), stroke .4s ease; }
+  #anilloB .p { stroke: var(--pista); }
+  #bb5 { stroke-width: 2.4; stroke-dasharray: 0 999; }
+  #bb7 { stroke-width: 1.8; stroke-dasharray: 0 999; opacity: .75; }
+  @keyframes aparecer {
+    0% { width: 36px; opacity: 0; transform: translate(var(--tx), calc(var(--ty) - 16px)); }
+    45% { width: 36px; opacity: 1; transform: translate(var(--tx), var(--ty)); }
+    100% { width: var(--ancho, 300px); }
+  }
+  /* abrir: un solo objeto que crece (ancho, alto y esquinas juntos) con el resorte */
+  .abierta #isla { width: 420px; height: var(--alto, 360px); border-radius: 28px;
+    transition: width .45s var(--abre), height .45s var(--abre), border-radius .45s var(--abre), left .45s var(--abre),
+                border-color .5s ease, opacity .25s ease, transform .35s var(--resorte), box-shadow .3s ease,
+                background-color .18s ease; }
+  #isla.ok { border-color: color-mix(in oklch, var(--ok) 50%, transparent); }
+  #isla.aviso, body.claudeEspera #isla { border-color: color-mix(in oklch, var(--aviso) 55%, transparent); }
+
+  /* ------------------------------------------------ fila compacta: gomita | qué pasa | uso */
+  #fila { height: calc(var(--alto-fila) - 2px); display: flex; align-items: center; padding: 0 12px 0 4px; gap: 8px;
+    transition: padding .45s var(--abre), height .45s var(--abre); }
+  /* abierta, las esquinas son de 28 px: la gomita se mete hacia adentro y queda alineada con el texto del panel
+     (antes se quedaba en la curva de la esquina y abajo parecía que se caía) */
+  /* abierta: el encabezado mide 50 y lo de adentro queda a ~13 px de la orilla. Es la regla de esquinas concéntricas:
+     un botón redondo de 30 (radio 15) dentro de una esquina de 28 necesita 28 − 15 = 13 de margen para que su curva
+     siga la de afuera; pegado a la orilla se ve apretado y la esquina lo «muerde» */
+  .abierta #fila { height: 50px; padding: 0 13px 0 11px; gap: 10px; }
+  #orbeCaja { position: relative; flex: none; width: 34px; height: 34px; margin: 0 -1px 0 -1px; }
+  #orbe { width: 34px; height: 34px; flex: none; cursor: pointer; display: block; overflow: visible; }
+  #ticker {
+    flex: 1; min-width: 0; font-size: 13px; font-weight: 500; letter-spacing: -.005em; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; transition: opacity .16s ease, filter .16s ease;
+  }
+  #ticker .s { color: var(--suave); font-weight: 400; }
+  #ticker:empty { display: none; }
+  #medidores, #puntos, #posponer { margin-left: auto; }
+  body.conPuntos #puntos ~ #medidores, #posponer ~ #cancelar { margin-left: 0; }
+  .espera::after { content: ""; display: inline-block; width: 14px; text-align: left; animation: espera 1.2s steps(4) infinite; }
+  @keyframes espera { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+  /* el uso de Claude en la barra: un anillo doble chiquito (5 h afuera, semana adentro) y el porcentaje */
+  #medidores { display: flex; align-items: center; gap: 7px; flex: none; }
+  #anilloMini { width: 19px; height: 19px; transform: rotate(-90deg); overflow: visible; display: block; }
+  #anilloMini circle { fill: none; stroke-linecap: round; transition: stroke-dasharray .8s var(--resorte), stroke .4s ease; }
+  #anilloMini .p { stroke: var(--pista); }
+  #mm5 { stroke-width: 1.7; stroke-dasharray: 0 999; }
+  #mm7 { stroke-width: 1.5; stroke-dasharray: 0 999; opacity: .75; }
+  #m5 { font: 500 12.5px var(--sans); color: var(--texto); opacity: .78; min-width: 26px; text-align: right; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums; }
+  .medidor { display: none; }
+
+  #cancelar, #posponer {
+    display: none; flex: none; height: 26px; font: 600 12px var(--sans); cursor: pointer;
+    border-radius: 13px; padding: 0 12px; border: 0; transition: background .12s, transform .12s var(--resorte);
+  }
+  #cancelar { background: var(--texto); color: var(--isla); }
+  #posponer { background: var(--relieve2); color: var(--texto); }
+  #cancelar:active, #posponer:active { transform: scale(.96); }
+  .confirmando #cancelar { display: block; }
+  .confirmando #medidores { display: none; }
+
+  /* el botón ⋯ del encabezado (solo con la isla abierta) y su menú: mover, ajustes, color, fondo, actualizar.
+     Antes eran una fila de botones abajo del panel que repetía cosas y hacía la isla más alta */
+  #mas { display: none; position: relative; flex: none; width: 30px; height: 30px; border-radius: 15px; border: 0; padding: 0;
+    background: var(--relieve); color: var(--suave); cursor: pointer; place-items: center;
+    transition: background .12s, color .12s, transform .12s var(--resorte); }
+  #mas svg { width: 16px; height: 16px; display: block; }
+  #mas:hover, #mas.abierto { background: var(--relieve2); color: var(--texto); }
+  #mas:active { transform: scale(.94); }
+  body.abierta:not(.solowk) #mas { display: grid; }
+  body.hayVersion #mas::after { content: ""; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ok); box-shadow: 0 0 0 2px var(--anillo-punto, #191E1C); }
+  #controles { position: absolute; top: 52px; right: 12px; z-index: 8; width: 228px; padding: 6px; display: none;
+    flex-direction: column; gap: 2px; border-radius: 16px; background: #1D1C22; border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 14px 34px rgba(0, 0, 0, .45); transform-origin: calc(100% - 14px) 0; }
+  body.claro #controles { background: #FFFFFF; border-color: rgba(0, 0, 0, .1); box-shadow: 0 14px 34px rgba(0, 0, 0, .14); }
+  #controles.abierto { display: flex; animation: pop .2s var(--salida); }
+  body.esquina.der #controles { right: auto; left: 12px; transform-origin: 14px 0; }
+  body.abajo #controles { top: auto; bottom: 52px; transform-origin: calc(100% - 14px) 100%; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.96); } }
+  #controles > button { height: 34px; border-radius: 10px; border: 0; background: transparent; color: var(--texto); cursor: pointer;
+    font: 500 13px var(--sans); display: flex; align-items: center; gap: 10px; padding: 0 10px; text-align: left; width: 100%;
+    transition: background .1s; }
+  #controles > button svg { width: 16px; height: 16px; flex: none; color: var(--suave); }
+  #controles > button:hover { background: var(--relieve2); }
+  #controles .fila-menu { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 10px;
+    font: 500 13px var(--sans); color: var(--texto); }
+  #controles hr { border: 0; height: 1px; background: var(--linea); margin: 4px 6px; }
+  #fondos { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--relieve); }
+  #fondos button { height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--suave);
+    font: 500 12px var(--sans); cursor: pointer; transition: background .12s, color .12s; }
+  #fondos button.si { background: var(--relieve2); color: var(--texto); }
+  body.claro #fondos { display: none; }
+  /* el switch del menú (Uso de Claude): se prende al instante */
+  .sw { position: relative; width: 36px; height: 21px; flex: none; border: 0; border-radius: 11px; padding: 0; cursor: pointer;
+    background: var(--relieve2); transition: background .18s ease; }
+  .sw i { position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: var(--texto);
+    transition: transform .2s var(--resorte); }
+  .sw[aria-checked="true"] { background: var(--ok); }
+  .sw[aria-checked="true"] i { transform: translateX(15px); background: #fff; }
+  /* selector de posiciones (sale dentro del menú al picar Mover) */
+  /* una pantallita: cada lugar es la isla en miniatura (pastilla arriba y abajo al centro, bolita en las orillas) */
+  #posiciones { display: none; position: relative; width: 152px; height: 94px; margin: 4px auto 8px; border-radius: 12px;
+    background: var(--relieve); border: 1px solid var(--linea2); }
+  #posiciones.abierto { display: block; animation: pop .16s var(--salida); }
+  #posiciones i { position: absolute; width: 10px; height: 10px; border-radius: 5px; background: var(--linea3); cursor: pointer;
+    transition: background .15s, transform .15s var(--resorte); }
+  #posiciones i::before { content: ""; position: absolute; inset: -7px; }      /* más fácil de atinarle */
+  #posiciones i:hover { background: var(--tenue); transform: scale(1.12); }
+  #posiciones i.sel { background: var(--acento); }
+  #posiciones i[data-pos$="-centro"] { width: 28px; height: 8px; border-radius: 4px; left: calc(50% - 14px); }
+  #posiciones i[data-pos^="arriba"] { top: 8px; }
+  #posiciones i[data-pos^="abajo"] { bottom: 8px; }
+  #posiciones i[data-pos^="centro"] { top: calc(50% - 5px); }
+  #posiciones i[data-pos$="izquierda"] { left: 9px; }
+  #posiciones i[data-pos$="derecha"] { right: 9px; }
+  /* notch: rayita visible cuando Ónix está oculto */
+  #notch { position: absolute; top: 0; left: var(--mx, 50%); transform: translate(var(--tx), var(--ty)); width: 44px; height: 4px; border-radius: 0 0 4px 4px; background: var(--tenue); opacity: 0; transition: opacity .3s ease, width .25s var(--resorte), height .2s var(--resorte); pointer-events: none; z-index: 1; }
+  body.modooculto #notch { opacity: .8; pointer-events: auto; }
+  body.modooculto #notch:hover { height: 6px; width: 56px; background: var(--suave); }
+  body.modooculto.activa #notch, body.modooculto.abierta #notch { opacity: 0; }
+  body.alInstante #isla, body.alInstante #notch { transition: none !important; }
+  body.abajo.modohover #isla { transform: translate(var(--tx), calc(var(--ty) + var(--hy))); }
+  body.abajo.modohover.cerca #isla, body.abajo.modohover.abierta #isla { transform: translate(var(--tx), var(--ty)); }
+  body.abajo.modooculto #isla { transform: translate(var(--tx), calc(var(--ty) + 10px)) scale(.96); }
+  body.abajo.modooculto.activa #isla, body.abajo.modooculto.abierta #isla { transform: translate(var(--tx), var(--ty)); }
+  body.abajo #notch { top: auto; bottom: 0; border-radius: 4px 4px 0 0; }
+
+  /* ------------------------------------------------ permiso: se abre solo y se queda hasta que contestes */
+  #permiso { display: none; padding: 16px 18px 18px; border-top: 1px solid var(--linea); }
+  .pidiendo #permiso { display: block; }
+  #permiso .t { font-size: 12px; font-weight: 600; color: var(--aviso); margin-bottom: 6px; display: flex; align-items: center; gap: 7px; }
+  #permiso .t::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--aviso); }
+  #permiso .d { font-size: 14px; line-height: 1.42; word-break: break-word; max-height: 60px; overflow: hidden; letter-spacing: -.005em; }
+  #permiso .botones { display: flex; gap: 8px; margin-top: 14px; }
+  #permiso button {
+    flex: 1; height: 34px; border-radius: 17px; cursor: pointer; font: 600 13px var(--sans); border: 0;
+    transition: background .12s, transform .12s var(--resorte);
+  }
+  #permiso button:active { transform: scale(.97); }
+  #permitir { background: var(--texto); color: var(--isla); }
+  #negar { background: var(--relieve2); color: var(--texto); }
+  #negar:hover { background: color-mix(in oklch, var(--relieve2) 80%, var(--texto)); }
+  /* solo en los permisos de Claude Code: quita el aviso de la isla sin contestar (la pregunta sigue en la terminal) */
+  #permiso #quitarPermiso { display: none; width: 100%; margin-top: 8px; background: transparent; color: var(--tenue); border: 1px solid var(--linea); font-weight: 500; }
+  #permiso.de-claude #quitarPermiso { display: block; }
+  #permiso #quitarPermiso:hover { color: var(--texto); }
+  #permiso.solo-cel #permitir { display: none; }
+  #permiso.solo-cel #negar { flex: 1; }
+  #permiso .cola { font-size: 11.5px; color: var(--tenue); margin-top: 10px; text-align: center; }
+  #permiso .cola:empty { display: none; }
+
+  /* ------------------------------------------------ walkie: una nota de voz de un amigo */
+  #walkie { display: none; padding: 14px 16px 16px; border-top: 1px solid var(--linea); --c: var(--acento); }
+  .walkie #walkie { display: block; }
+  .solowk #panel { display: none; }
+  .wk-cab { display: flex; align-items: center; gap: 11px; }
+  .wk-av { position: relative; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--c);
+    color: #0B0A0C; font: 600 15px var(--sans); display: grid; place-items: center; }
+  .wk-av .nuevo { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--acento);
+    border: 2px solid var(--isla); display: none; }
+  #walkie.nueva .wk-av .nuevo { display: block; }
+  .wk-quien { flex: 1; min-width: 0; }
+  .wk-n { font-size: 13.5px; font-weight: 600; color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wk-s { font-size: 11.5px; color: var(--tenue); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wk-s .rec { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--mal); margin-right: 6px; vertical-align: 1px; }
+  .wk-mute { flex: none; width: 30px; height: 30px; border-radius: 15px; border: 0; background: transparent;
+    color: var(--tenue); cursor: pointer; display: grid; place-items: center; padding: 0; transition: color .12s, background .12s; }
+  .wk-mute:hover { color: var(--texto); background: var(--relieve); }
+  .wk-rep { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 6px 12px 6px 6px; background: var(--relieve); border-radius: 22px; }
+  .wk-play { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--texto);
+    color: var(--isla); display: grid; place-items: center; transition: transform .12s var(--resorte); }
+  .wk-play:active { transform: scale(.94); }
+  .wk-play svg { width: 12px; height: 12px; display: block; }
+  .wk-play .tri { margin-left: 1px; }
+  #walkie.grabando .wk-play { background: var(--mal); color: #fff; }
+  .wk-onda { position: relative; flex: 1; min-width: 0; height: 24px; }
+  .wk-onda svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .wk-onda .fondo { color: rgba(255, 255, 255, .26); }
+  body.claro .wk-onda .fondo { color: rgba(0, 0, 0, .18); }
+  .wk-onda .frente { color: var(--c); clip-path: inset(0 100% 0 0); }
+  #walkie.grabando .wk-onda .fondo, #walkie.grabando .wk-onda .frente { color: var(--mal); }
+  .wk-dur { flex: none; font: 500 11.5px var(--sans); color: var(--suave); min-width: 30px; text-align: right; }
+  .wk-botones { display: flex; gap: 8px; margin-top: 12px; }
+  .wk-botones:empty { display: none; }
+  .wk-botones button { height: 32px; padding: 0 16px; border-radius: 16px; cursor: pointer; font: 600 12.5px var(--sans);
+    background: var(--relieve2); color: var(--texto); border: 0; transition: background .12s, transform .12s var(--resorte); }
+  .wk-botones button:active { transform: scale(.97); }
+  .wk-botones button.uno { background: var(--texto); color: var(--isla); }
+  .wk-botones button.tenue { background: transparent; color: var(--suave); margin-left: auto; }
+  .wk-cola { font-size: 11.5px; color: var(--tenue); margin-top: 9px; }
+  .wk-cola:empty { display: none; }
+  @keyframes wk-entra { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+  .walkie #walkie { animation: wk-entra .22s var(--salida) backwards; }
+
+  /* ------------------------------------------------ panel */
+  /* el contenido entra con opacidad y un poquito de escala (sin desenfoque: en QtWebEngine el blur tironeaba) */
+  /* como el panel de macOS Tahoe: 16 px de margen y tarjetas con esquinas de 12 (28 afuera − 16 = 12: concéntricas),
+     sin rayas entre secciones, el espacio es el que separa */
+  #panel { width: 418px; padding-bottom: 16px; opacity: 0; transform: scale(.97) translateY(-6px); transform-origin: 50% 0;
+    transition: opacity .14s ease-out, transform .22s var(--cierra); }
+  .abierta #panel { opacity: 1; transform: none;
+    transition: opacity .26s ease .07s, transform .4s var(--abre) .03s; }
+  .seccion { padding: 0 16px; margin-top: 14px; }
+  #panel > .seccion:first-child { margin-top: 8px; }
+  body.abajo #panel { padding: 16px 0 0; }
+  body.abajo #panel > .seccion:last-child { margin-bottom: 8px; }
+  .titulo { font-size: 12px; font-weight: 600; color: var(--tenue); margin-bottom: 10px; display: flex; align-items: baseline; gap: 6px; }
+
+  #secResp { position: relative; }
+  #secResp.quitada { display: none; }
+  /* la x para quitar la respuesta cuando ya no la quieres ver (solo sale cuando hay una); alineada con el + de Notas */
+  #quitarResp { display: none; position: absolute; top: -6px; right: 13px; width: 28px; height: 28px; padding: 0; border: 0;
+                border-radius: 50%; background: transparent; color: var(--tenue); cursor: pointer; align-items: center; justify-content: center; }
+  #quitarResp svg { width: 12px; height: 12px; }
+  #quitarResp:hover { background: var(--relieve); color: var(--texto); }
+  #secResp.hay #quitarResp { display: flex; }
+  #secResp.hay #escuche, #secResp.hay #resp { margin-right: 26px; }
+  #escuche { font-size: 12px; line-height: 1.35; color: var(--tenue); margin-bottom: 5px; overflow-wrap: anywhere; }   /* completo: en varios renglones, sin «…» */
+  #escuche:empty { display: none; }
+  #resp { font-size: 14px; line-height: 1.45; max-height: 42px; overflow: hidden; white-space: pre-wrap; letter-spacing: -.005em; }
+  #resp.larga { max-height: 210px; overflow-y: auto; padding-right: 6px; overscroll-behavior: contain; }
+  #resp.larga.mas { -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }
+  #resp b { font-weight: 600; }
+  #resp code { font: 12.5px var(--mono); background: var(--relieve); border-radius: 4px; padding: 1px 5px; }
+  #resp a, #fuentes a { color: var(--texto); text-decoration: underline; text-decoration-color: var(--tenue); text-underline-offset: 2px; cursor: pointer; }
+  #resp a:hover, #fuentes a:hover { text-decoration-color: var(--texto); }
+  #fuentes { display: none; margin-top: 8px; font-size: 11.5px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #fuentes.ver { display: block; }
+  #fuentes a { color: var(--suave); }
+  #respPie { display: flex; align-items: center; gap: 10px; }
+  #respPie #fuentes { flex: 1; min-width: 0; }
+  #resp.larga::-webkit-scrollbar { width: 4px; }
+  #resp.larga::-webkit-scrollbar-thumb { background: var(--linea2); border-radius: 2px; }
+  #copiarResp { display: none; flex: none; margin-top: 8px; background: var(--relieve); border: 0; color: var(--suave);
+                border-radius: 12px; font: 500 11.5px var(--sans); height: 24px; padding: 0 10px; cursor: pointer; }
+  #copiarResp:hover { color: var(--texto); }
+  #copiarResp.ver { display: inline-block; }
+
+
+  /* colores de la gomita, en el panel */
+  #colores { display: flex; gap: 10px; align-items: center; height: 20px; }
+  #colores i { width: 16px; height: 16px; border-radius: 50%; cursor: pointer; transition: transform .15s var(--resorte), box-shadow .15s; }
+  #colores i:hover { transform: scale(1.15); }
+  #colores i.si { box-shadow: 0 0 0 2px #1D1C22, 0 0 0 3.5px var(--texto); }
+  body.claro #colores i.si { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--texto); }
+  #colores i[data-c=lila] { background: #b39ffb; } #colores i[data-c=orquidea] { background: #d493f3; }
+  #colores i[data-c=chicle] { background: #f491cc; } #colores i[data-c=perla] { background: #e7e2ef; }
+
+  /* tarjetas debajo de la respuesta (agenda, música, clima...): las mismas de onixpin.com */
+  #tarjeta:empty { display: none; }
+  #tarjeta { margin-top: 12px; font-size: 13.5px; animation: tj-entra .24s var(--salida) backwards; }
+  @keyframes tj-entra { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+  .tj-lista { list-style: none; margin: 0; padding: 0; max-height: 196px; overflow-y: auto; }
+  .tj-lista li { display: grid; grid-template-columns: minmax(46px, auto) 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--linea); }
+  .tj-lista li:first-child { border-top: 0; padding-top: 0; }
+  .tj-lista li.solo { grid-template-columns: 1fr; }
+  .tj-lista .tj-h { color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tj-lista .tj-x { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tj-musica { display: grid; grid-template-columns: 48px 1fr; gap: 3px 12px; align-items: center; }
+  .tj-musica .cd { width: 48px; height: 48px; border-radius: 8px; grid-row: span 2; background: linear-gradient(135deg, #3a1414, #b3261e) center/cover; }
+  .tj-musica b { font-weight: 600; font-size: 14px; align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tj-musica span { color: var(--suave); align-self: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tj-musica .ctl { grid-column: 1 / -1; display: flex; justify-content: center; gap: 26px; margin-top: 8px; }
+  .tj-musica .ctl button { background: none; border: 0; color: var(--texto); cursor: pointer; padding: 4px; border-radius: 8px; }
+  .tj-musica .ctl button:hover { background: var(--relieve); }
+  .tj-musica .ctl svg { width: 18px; height: 18px; display: block; fill: currentColor; }
+  .tj-trabajo { display: grid; gap: 6px; }
+  .tj-trabajo b { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+  .tj-trabajo span { color: var(--suave); line-height: 1.4; overflow-wrap: anywhere; }
+  .tj-trabajo .wk-botones { margin-top: 8px; }
+  .tj-dato { display: flex; align-items: baseline; gap: 10px; }
+  .tj-dato b { font-size: 28px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .tj-dato span { color: var(--suave); }
+
+  /* pendientes: timers, recordatorios y alarmas */
+  .seccion.oculta, #secClaude.vacia { display: none; }
+  .pend { display: grid; grid-template-columns: 8px 1fr auto 18px; align-items: center; gap: 10px; height: 28px; font-size: 13px; }
+  .pend .k { width: 8px; height: 8px; border-radius: 50%; background: var(--tenue); font-size: 0; overflow: hidden; }
+  .pend.timer .k { background: var(--acento); }
+  .pend.alarma .k { background: var(--aviso); }
+  .pend .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pend .h { color: var(--suave); font-size: 12.5px; white-space: nowrap; }
+  .pend.timer .h { color: var(--texto); font-weight: 600; }
+  .x { cursor: pointer; color: var(--tenue); border: 0; background: none; font: 400 16px var(--sans); padding: 0; line-height: 1;
+       width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; opacity: .0; transition: opacity .12s, color .12s, background .12s; }
+  .pend:hover .x, .sesion:hover .x { opacity: 1; }
+  .x:hover { color: var(--texto); background: var(--relieve); }
+  #pendientes .vacio { margin-top: 4px; }
+  /* relojitos: mosaicos de dos en dos (uno solo ocupa todo el ancho) */
+  .relojes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .relojes:last-child { margin-bottom: 0; }
+  .relojes > .reloj:only-child { grid-column: 1 / -1; }
+  .reloj { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px;
+    border-radius: 12px; background: var(--relieve); }
+  .reloj .dial { width: 40px; height: 40px; flex: none; overflow: visible; }
+  .reloj .dial.timer, .reloj .dial.apagado { transform: rotate(-90deg); }
+  .dial .pista { fill: none; stroke: var(--pista); stroke-width: 3.2; }
+  .dial .aro { fill: none; stroke: var(--acento); stroke-width: 3.2; stroke-linecap: round; }
+  .dial.apagado .aro { stroke: var(--aviso); }
+  .dial .cara { fill: none; stroke: var(--pista); stroke-width: 1.6; }
+  .dial .marcas line { stroke: var(--tenue); stroke-linecap: round; }
+  .dial .manos line { stroke: var(--texto); stroke-linecap: round; }
+  .dial .eje { fill: var(--aviso); }
+  .reloj .rj { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+  .reloj .rj b { font: 600 17px var(--display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--texto); }
+  .reloj .rj span { font-size: 11.5px; line-height: 1.35; color: var(--suave); overflow-wrap: anywhere; }
+  .reloj .x { position: absolute; top: 4px; right: 4px; }
+  .reloj:hover .x { opacity: 1; }
+  #isla::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid var(--aviso);
+    opacity: 0; pointer-events: none; z-index: 5; }
+  body.sonando #isla::after { animation: timbre 1s ease-in-out infinite; }
+  @keyframes timbre { 50% { opacity: 1; } }
+  body.sonando #cancelar, body.sonando #posponer { display: block; }
+  body.sonando #medidores, body.sonando #puntos { display: none; }
+  body.sonando #ticker { cursor: pointer; }
+  body.esquina.sonando:not(.abierta) #posponer { display: none; }
+  #ticker .tm:empty::before { content: "…"; }
+
+  /* uso de Claude */
+  #tituloUso { border-radius: 12px; background: var(--relieve); padding: 12px 14px 13px; }
+  .uso + .uso { margin-top: 12px; }
+  .uso .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; white-space: nowrap; }
+  .uso .n { font-size: 13px; font-weight: 600; color: var(--texto); }
+  .uso .r { font-size: 12.5px; font-weight: 400; color: var(--suave); overflow: hidden; text-overflow: ellipsis; }
+  .uso .r b { font-weight: 600; color: var(--texto); }
+  /* barra delgada; la rayita es dónde irías si gastaras parejo (si la barra va antes que la rayita, vas bien) */
+  .uso .b { position: relative; height: 5px; border-radius: 2.5px; background: var(--pista); margin-top: 8px; }
+  .uso .b i:first-child { display: block; height: 100%; width: 0; border-radius: 2.5px; background: var(--ok); transition: width .9s var(--resorte), background .4s; }
+  .uso .b .ritmo { position: absolute; top: -3.5px; width: 2px; height: 12px; margin-left: -1px; border-radius: 1px;
+    background: var(--texto); opacity: .85; display: none; transition: left .9s var(--resorte); }
+  .uso .b .ritmo.ver { display: block; }
+  .uso .d { display: none; }
+  .uso.oculto { display: none; }
+  #usoError { font-size: 12px; color: var(--suave); margin-top: 10px; }
+  #usoError:empty { display: none; }
+  #medidores.viejo { opacity: .5; }
+  #tituloUso { cursor: pointer; }
+
+  /* sesiones de Claude Code */
+  .sesion { display: grid; grid-template-columns: 8px 1fr auto auto 18px; align-items: center; gap: 10px; font-size: 13px; height: 32px; padding: 0 2px; }
+  .sesion.sale { opacity: 0; transform: translateX(8px); transition: opacity .18s, transform .18s var(--resorte); }
+  .sesion .p { width: 8px; height: 8px; border-radius: 50%; background: var(--tenue); }
+  .sesion .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .sesion .e { color: var(--suave); white-space: nowrap; font-size: 12.5px; }
+  .sesion .h { color: var(--tenue); font-size: 12px; text-align: right; white-space: nowrap; min-width: 64px; }
+  .trabajando .p { background: var(--texto); animation: latir 2.2s ease-in-out infinite; }
+  .termino .p { background: var(--ok); }
+  .necesita .p { background: var(--aviso); }
+  @keyframes latir { 50% { opacity: .3; } }
+  .vacio { font-size: 12.5px; color: var(--tenue); line-height: 1.4; }
+  /* recordatorios y notas: nada se corta, baja de renglón */
+  .pend { height: auto; min-height: 28px; padding: 3px 0; }
+  .pend .n { overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.3; }
+  #notaNueva { margin-left: auto; width: 22px; height: 22px; border: 0; border-radius: 50%; padding: 0; cursor: pointer;
+    display: grid; place-items: center; background: var(--relieve); color: var(--suave); transition: background .12s, color .12s; }
+  #notaNueva:hover { background: var(--relieve2); color: var(--texto); }
+  #notaNueva svg { width: 11px; height: 11px; }
+  #notasMas { font-weight: 400; }
+  .nota { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; padding: 5px 0; font-size: 13px; line-height: 1.35; }
+  .nota + .nota { border-top: 1px solid var(--linea); }
+  .nota .ck { width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--tenue); background: transparent;
+    padding: 0; cursor: pointer; transition: border-color .12s, background .12s; }
+  .nota .ck:hover { border-color: var(--ok); }
+  .nota .ck.si { background: var(--ok); border-color: var(--ok); }
+  .nota .t { color: var(--texto); overflow-wrap: break-word; }
+  .nota .s { color: var(--suave); font-size: 12px; }
+  #tareas { font-weight: 500; font-size: 12px; color: var(--suave); }
+
+  /* escribir una orden: una sola cápsula con el micrófono adentro (antes el mic blanco era lo que más pesaba) */
+  #entrada { display: flex; gap: 8px; align-items: center; height: 44px; padding: 0 6px 0 16px; border-radius: 22px;
+    background: var(--relieve); border: 1px solid transparent; transition: border-color .12s; }
+  #entrada:focus-within { border-color: color-mix(in oklch, var(--acento) 50%, transparent); }
+  #orden {
+    flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent;
+    color: var(--texto); font: 400 13.5px var(--sans);
+  }
+  #orden:focus-visible { outline: none; }
+  #capturaMini { display: none; flex: none; width: 26px; height: 26px; margin-left: -8px; border-radius: 6px; object-fit: cover; }
+  #entrada.con-captura #capturaMini { display: block; }
+  #orden::placeholder { color: var(--tenue); }
+  #hablar {
+    flex: none; width: 32px; height: 32px; border-radius: 16px; cursor: pointer; padding: 0;
+    background: var(--relieve2); color: var(--texto); border: 0; display: grid; place-items: center; font-size: 0;
+    transition: transform .12s var(--resorte), background .12s;
+  }
+  #hablar:hover { background: color-mix(in oklch, var(--relieve2) 60%, var(--texto) 18%); }
+  #hablar svg { width: 16px; height: 16px; display: block; flex: none; }
+  #hablar:active { transform: scale(.94); }
+  #hablar.oye { background: var(--mal); color: #fff; }
+
+  body { --tx: -50%; --ty: 0px; --hy: 46px; }
+
+  /* ===== modo esquina: widget redondo con el anillo de uso, crece desde su esquina ===== */
+  #anillo, #porc { display: none; }
+  /* «Uso de Claude en la isla» viene apagado: sin rayas afuera (los medidores y el aro de la esquina) ni adentro */
+  body.sinUso #medidores, body.sinUso #anillo, body.sinUso #porc, body.sinUso #secUso, body.sinUso #burbuja { display: none !important; }
+  #anillo { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; pointer-events: none; }  /* el aro es adorno: los clics van a la gomita */
+  #anillo circle { fill: none; stroke-linecap: round; transition: stroke-dasharray .9s var(--resorte), stroke .4s ease; }
+  #anillo .pista { stroke: rgba(255,255,255,.12); stroke-width: 2.4; }
+  #anillo .pista.fina { stroke-width: 1.8; opacity: .8; }
+  body.claro #anillo .pista { stroke: rgba(0,0,0,.12); }
+  #ar5 { stroke-width: 2.4; stroke: var(--ok); stroke-dasharray: 0 999; }
+  #ar7 { stroke-width: 1.8; stroke: var(--ok); stroke-dasharray: 0 999; opacity: .7; }
+  #porc { font: 600 12px var(--sans); color: var(--suave); line-height: 1; }
+
+  body.esquina { --tx: 0px; --hy: 120px; }
+  body.esquina #isla { left: 0; right: auto; top: 0; bottom: auto; width: 76px; height: 76px; border-radius: 38px; animation: none; }
+  /* en una esquina, cerrada, no es una caja: la gomita flota con su anillo de uso alrededor y una sombra suave para
+     que se lea sobre cualquier fondo. Al abrir, sí se vuelve el panel negro. */
+  body.esquina:not(.abierta) #isla { background: transparent; border-color: transparent; box-shadow: none; }
+  body.esquina:not(.abierta) #isla::before { display: none; }
+  /* Claude Code en la esquina: un tercer aro por fuera. Trabajando, un arco coral que gira; si te necesita, el aro
+     completo en amarillo que late */
+  #arClaude { display: none; fill: none; stroke: var(--claude); stroke-width: 2.8; stroke-linecap: round;
+    stroke-dasharray: 60 157; transform-origin: 32px 32px; }
+  body.esquina:not(.abierta).claudeTrabaja #arClaude { display: block; animation: giraClaude 1.6s linear infinite; }
+  body.esquina:not(.abierta).claudeEspera #arClaude { display: block; stroke: var(--aviso); stroke-dasharray: none;
+    animation: latir .9s ease-in-out infinite; }
+  @keyframes giraClaude { to { transform: rotate(360deg); } }
+  body.esquina.der #isla { left: auto; right: 0; }
+  body.esquina.abajo #isla { top: auto; bottom: 0; }
+  body.esquina.abierta #isla { width: 420px; height: var(--alto, 360px); border-radius: 28px; }
+  body.esquina:not(.abierta) #fila { flex-direction: column; justify-content: center; align-items: center; height: 74px; padding: 0; gap: 0;
+    width: 74px; }      /* del ancho de la bolita (no de la isla que se va encogiendo): la gomita llega directo a su lugar */
+  body.esquina.der:not(.abierta) #fila { margin-left: auto; }
+  body.esquina:not(.abierta) #ticker,
+  body.esquina:not(.abierta) #medidores,
+  body.esquina:not(.abierta) #cancelar { display: none; }
+  body.esquina #anillo { display: block; opacity: 0; transition: opacity .16s ease; }
+  body.esquina:not(.abierta) #anillo { opacity: 1; transition: opacity .3s ease .18s; }
+  /* flotando: pistas de vidrio claro (se ve el fondo a través) y arcos de color, trazos con precisión geométrica */
+  body.esquina:not(.abierta) #anillo { shape-rendering: geometricPrecision; }
+  body.esquina:not(.abierta) #anillo .pista { stroke: rgba(255,255,255,.24); stroke-width: 2.6; }
+  body.esquina:not(.abierta) #anillo .pista.fina { stroke-width: 2.1; opacity: 1; }
+  body.esquina:not(.abierta) #ar5 { stroke-width: 2.6; }
+  body.esquina:not(.abierta) #ar7 { stroke-width: 2.1; opacity: .9; }
+  body.esquina:not(.abierta) #orbeCaja { width: 60px; height: 60px; }
+  body.esquina:not(.abierta) #orbe { position: absolute; left: 10px; top: 8px; width: 40px; height: 40px; }
+  /* los puntitos de Claude Code van montados en el tercer aro (el de afuera), abajo al centro */
+  body.esquina:not(.abierta) #puntos { position: absolute; top: calc(50% + 33.3px); bottom: auto; left: 50%; transform: translate(-50%, -50%); }
+  body.esquina.abierta #fila { height: 50px; }
+
+  body.abajo #isla { display: flex; flex-direction: column-reverse; }
+  body.abajo #isla > * { flex-shrink: 0; }
+  body.abajo #panel { transform-origin: 50% 100%; }
+  body.esquina.der.abierta #fila { flex-direction: row-reverse; padding: 0 11px 0 13px; }
+  body.esquina.der.abierta #ticker { text-align: right; }
+  body.esquina.izq #notch { left: 18px; }
+  body.esquina.der #notch { left: auto; right: 18px; }
+
+  body.lateral { --ty: -50%; --hy: 0px; }
+  body.esquina.lateral #isla { top: 50%; bottom: auto; }
+  body.lateral #notch { top: 50%; left: 0; width: 4px; height: 44px; border-radius: 0 4px 4px 0; }
+  body.lateral.der #notch { left: auto; right: 0; border-radius: 4px 0 0 4px; }
+  body.modooculto.lateral #notch:hover { width: 6px; height: 56px; }
+  #posiciones b { display: none; }
+  body.mudando #isla, body.mudando #notch { opacity: 0 !important; transition: opacity .16s ease !important; }
+  body.esquina #burbuja { display: none; }
+  body.alInstante #burbuja { transition: none !important; }
+  /* aparece en su lugar nuevo */
+  @keyframes llegar { from { opacity: 0; transform: translate(var(--tx), calc(var(--ty) + var(--llega, -8px))) scale(.92); } }
+  @keyframes llegarB { from { opacity: 0; transform: translate(-12px, var(--ty)) scale(.6); } }
+  body.abajo { --llega: 8px; }
+  /* «aparecer» es solo al abrir Ónix: si se queda puesta, al quitar «llegando» el navegador la vuelve a correr y la
+     isla, ya en su lugar nuevo, se encogía a 36 px y se volvía a estirar (se veía que «se regresaba») */
+  body.yaAparecio #isla { animation: none; }
+  body.llegando #isla { animation: llegar .45s var(--abre) both; }
+  body.llegando.dividida:not(.esquina) #burbuja { animation: llegarB .45s var(--abre) .08s both; }
+
+  body.abajo #isla { top: auto; bottom: 0; animation: none; }
+  /* zona invisible donde vive la isla cerrada: contra ella se mide el hover y se recorta la ventana */
+  #zona { position: absolute; top: 0; left: 50%; width: var(--zona, 300px); height: var(--alto-fila); transform: translate(var(--tx), var(--ty)); visibility: hidden; pointer-events: none; }
+  body.abajo #zona { top: auto; bottom: 0; }
+  body.esquina #zona { left: 0; width: 76px; height: 76px; }
+  body.esquina.der #zona { left: auto; right: 0; }
+  body.lateral #zona { top: 50%; bottom: auto; }
+
+  /* ===== Claude Code trabajando: un brillo coral que recorre la orilla ===== */
+  @property --giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  #isla::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 4;
+    background: conic-gradient(from var(--giro), transparent 0deg 215deg,
+      color-mix(in oklch, var(--claude) 35%, transparent) 270deg, var(--claude) 325deg, var(--claude2) 348deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0; transition: opacity .6s ease;
+    animation: girar 3.2s linear infinite paused;
+  }
+  @keyframes girar { to { --giro: 360deg; } }
+  body.claudeTrabaja:not(.claudeEspera) #isla::before { opacity: 1; animation-play-state: running; }
+  /* abierta, ese brillo obligaba a repintar el panel entero en cada cuadro (y al crecer se trababa): se pausa */
+  body.abierta #isla::before { opacity: 0 !important; animation-play-state: paused !important; transition: none; }
+  body.esquina #isla::before { padding: 2px; }
+  :where(body.claudeTrabaja:not(.claudeEspera)) #isla { border-color: color-mix(in oklch, var(--claude) 25%, var(--linea2)); }
+  #puntos { display: none; flex: none; gap: 5px; align-items: center; }
+  body.conPuntos #puntos { display: flex; }
+  #puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--claude); }
+  #puntos i.trabaja { animation: latir 1.6s ease-in-out infinite; }
+  #puntos i.necesita { background: var(--aviso); animation: latir .9s ease-in-out infinite; }
+  #puntos i.listo { background: var(--ok); }
+  body.esquina.conPuntos:not(.abierta) #fila { gap: 3px; padding-top: 2px; }
+  body.esquina:not(.abierta) #puntos { gap: 4px; }
+  body.esquina:not(.abierta) #puntos i { width: 5px; height: 5px; }
+  #ticker .cl { color: var(--claude); }
+  #ticker .lo { color: var(--ok); }
+  .rec { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mal); margin-right: 7px;
+         vertical-align: 1px; animation: latir 1.4s ease-in-out infinite; }
+  #ticker .tl { display: flex; min-width: 0; }
+  #ticker .tn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  #ticker .tt, .medidorT .tt { flex: none; color: var(--suave); font-weight: 400; margin-left: 6px; }
+  body.esquina.der.abierta #ticker .tl { justify-content: flex-end; }
+  body:not(.abierta) #ticker .pre { display: none; }
+  #controles #btnActualizar { display: none; color: var(--ok); }
+  #controles #btnActualizar svg { color: var(--ok); }
+  body.hayVersion #controles #btnActualizar { display: flex; }
+  body.abierta #ticker .post { display: none; }
+  .sesion.trabajando .p { background: var(--claude); }
+  .sesion.pausa .p { background: var(--tenue); }
+  @keyframes latirNotch { 50% { filter: brightness(.5); } }
+  body.claudeTrabaja #notch { background: var(--claude); animation: latirNotch 1.8s ease-in-out infinite; }
+  body.claudeEspera #notch { background: var(--aviso); animation: latirNotch .9s ease-in-out infinite; }
+  body.modohover.claudeTrabaja #notch, body.modohover.claudeEspera #notch { opacity: .9; }
+  body.modohover.cerca #notch, body.modohover.abierta #notch { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { #isla, #panel, .abierta #isla, .abierta #panel { transition-duration: .01s !important; } }
+</style>
+
+</head>
+<body>
+<div id="notch"></div>
+<div id="zona"></div>
+<div id="burbuja" title="Uso de Claude: la sesión de 5 horas (afuera) y la semana (adentro)">
+  <svg id="anilloB" viewBox="0 0 20 20" aria-hidden="true">
+    <circle class="p" cx="10" cy="10" r="8.4" stroke-width="2.4"/><circle id="bb5" cx="10" cy="10" r="8.4"/>
+    <circle class="p" cx="10" cy="10" r="4.4" stroke-width="1.8"/><circle id="bb7" cx="10" cy="10" r="4.4"/>
+  </svg>
+</div>
+<div id="isla">
+  <div id="fila">
+    <div id="orbeCaja">
+      <svg id="anillo" viewBox="0 0 64 64">
+        <circle class="pista" cx="32" cy="32" r="28.5"/>
+        <circle id="ar5" cx="32" cy="32" r="28.5"/>
+        <circle class="pista fina" cx="32" cy="32" r="22"/>
+        <circle id="ar7" class="fina" cx="32" cy="32" r="22"/>
+        <circle id="arClaude" cx="32" cy="32" r="34.5"/>
+      </svg>
+      <svg id="orbe" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <radialGradient id="gHaloG"><stop offset="0"/><stop offset="1"/></radialGradient>
+          <linearGradient id="gCuerpoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset=".55"/><stop offset="1"/></linearGradient>
+          <radialGradient id="gBordeG" cx=".5" cy=".42" r=".62"><stop offset=".62"/><stop offset="1"/></radialGradient>
+          <radialGradient id="gLuzG" cx=".34" cy=".24" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="gReboteG" x1="0" y1="0" x2="0" y2="1"><stop offset=".72"/><stop offset="1"/></linearGradient>
+          <radialGradient id="gSombraG"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <clipPath id="gClip"><path id="gClipP"/></clipPath>
+        </defs>
+        <ellipse id="gSombra" rx="14" ry="2.2" fill="url(#gSombraG)"/>
+        <circle id="gHalo" cx="24" cy="27" r="21" fill="url(#gHaloG)"/>
+        <path id="gCuerpo" fill="url(#gCuerpoG)"/>
+        <g clip-path="url(#gClip)">
+          <path id="gBorde" fill="url(#gBordeG)"/><path id="gLuz" fill="url(#gLuzG)"/><path id="gRebote" fill="url(#gReboteG)"/>
+        </g>
+        <g id="gOjos">
+          <ellipse class="oj" fill="#16122a"/><ellipse class="oj" fill="#16122a"/>
+          <circle class="br" fill="#fff" fill-opacity=".9"/><circle class="br" fill="#fff" fill-opacity=".9"/>
+          <path class="arco" fill="none" stroke="#16122a" stroke-linecap="round"/><path class="arco" fill="none" stroke="#16122a" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div id="porc">–</div>
+    <div id="ticker"></div>
+    <div id="puntos"></div>
+    <button id="posponer" title="Vuelve a sonar en 10 minutos">10 min</button>
+    <button id="cancelar">Cancelar</button>
+    <div id="medidores" title="Uso de Claude: la sesión de 5 horas (afuera) y la semana (adentro)">
+      <svg id="anilloMini" viewBox="0 0 20 20">
+        <circle class="p" cx="10" cy="10" r="8.8" stroke-width="1.7"/><circle id="mm5" cx="10" cy="10" r="8.8"/>
+        <circle class="p" cx="10" cy="10" r="4.7" stroke-width="1.5"/><circle id="mm7" cx="10" cy="10" r="4.7"/>
+      </svg>
+      <span id="m5">–</span>
+      <div class="medidor"><span id="m7"></span><i id="mb5"></i><i id="mb7"></i></div>
+    </div>
+    <button id="mas" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor"/></svg></button>
+  </div>
+
+  <div id="controles" role="menu">
+    <button id="btnActualizar" role="menuitem" title="Instalar la versión nueva de Ónix"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.8 7.5 8 10.7l3.2-3.2M3 13.5h10"/></svg><span id="txtActualizar">Actualizar Ónix</span></button>
+    <button id="btnMover" role="menuitem" title="Mover Ónix en la pantalla"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8v12.4M1.8 8h12.4M8 1.8 6.2 3.6M8 1.8l1.8 1.8M8 14.2l-1.8-1.8M8 14.2l1.8-1.8M1.8 8l1.8-1.8M1.8 8l1.8 1.8M14.2 8l-1.8-1.8M14.2 8l-1.8 1.8"/></svg>Mover</button>
+    <div id="posiciones">
+      <i data-pos="arriba-izquierda" title="Arriba a la izquierda"></i><i data-pos="arriba-centro" title="Arriba al centro"></i><i data-pos="arriba-derecha" title="Arriba a la derecha"></i>
+      <i data-pos="centro-izquierda" title="A la izquierda"></i><b></b><i data-pos="centro-derecha" title="A la derecha"></i>
+      <i data-pos="abajo-izquierda" title="Abajo a la izquierda"></i><i data-pos="abajo-centro" title="Abajo al centro"></i><i data-pos="abajo-derecha" title="Abajo a la derecha"></i>
+    </div>
+    <button id="btnMenu" role="menuitem" title="Abrir ajustes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.6"/><circle cx="6" cy="11.5" r="1.6"/></svg>Ajustes</button>
+    <hr>
+    <div class="fila-menu"><span>Gomita</span>
+      <div id="colores" role="radiogroup" aria-label="Color de la gomita">
+        <i data-c="lila" title="Lila"></i><i data-c="orquidea" title="Orquídea"></i><i data-c="chicle" title="Chicle"></i><i data-c="perla" title="Perla"></i>
+      </div>
+    </div>
+    <div class="fila-menu" id="filaFondo"><span>Fondo</span>
+      <div id="fondos" role="radiogroup" aria-label="Fondo de la isla"><button data-f="vidrio">Vidrio</button><button data-f="negro">Negro</button></div>
+    </div>
+    <div class="fila-menu" id="filaUso"><span>Uso de Claude</span>
+      <button id="swUso" class="sw" role="switch" aria-checked="false" aria-label="Rayas de uso de Claude"><i></i></button>
+    </div>
+  </div>
+
+  <div id="permiso">
+    <div class="t" id="permisoTitulo">Falta tu permiso</div>
+    <div class="d" id="permisoTexto"></div>
+    <div class="botones"><button id="negar">Negar</button><button id="permitir">Permitir</button></div>
+    <button id="quitarPermiso" title="El aviso se quita de aquí y la pregunta se queda en la terminal de Claude Code">Quitar aviso</button>
+    <div class="cola" id="permisoCola"></div>
+  </div>
+  <div id="walkie">
+    <div class="wk-cab">
+      <div class="wk-av" id="wkAv"><span class="nuevo"></span></div>
+      <div class="wk-quien"><div class="wk-n" id="wkN"></div><div class="wk-s" id="wkS"></div></div>
+      <button class="wk-mute" id="wkMute" title="Silenciar el Walkie en esta compu (lo prendes en la app o diciendo «prende el walkie»)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 11V7.2a4 4 0 0 1 6.6-3M12 6.6V11l1 1.3H3.5M6.7 14a1.5 1.5 0 0 0 2.6 0M2.5 2.5l11 11"/></svg>
+      </button>
+    </div>
+    <div class="wk-rep">
+      <button class="wk-play" id="wkPlay" aria-label="Oír">
+        <svg class="tri" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 1.6v8.8L10.4 6z"/></svg>
+      </button>
+      <div class="wk-onda" id="wkOnda"></div>
+      <div class="wk-dur" id="wkDur">0:00</div>
+    </div>
+    <div class="wk-botones" id="wkBotones"></div>
+    <div class="wk-cola" id="wkCola"></div>
+  </div>
+  <div id="panel">
+    <div class="seccion" id="secResp">
+      <button id="quitarResp" type="button" aria-label="Quitar la respuesta" title="Quitar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      <div id="escuche"></div>
+      <div id="resp">Listo para lo que ocupes</div>
+      <div id="tarjeta"></div>
+      <div id="respPie"><button id="copiarResp">Copiar</button><div id="fuentes"></div></div>
+    </div>
+    <div class="seccion" id="secPend">
+      <div class="titulo">Recordatorios</div>
+      <div id="pendientes"><div class="vacio">Nada pendiente. Dile «recuérdame a las 6 llamar a mi mamá».</div></div>
+    </div>
+    <div class="seccion" id="secNotas">
+      <div class="titulo">Notas <span id="notasMas"></span><button id="notaNueva" title="Anotar algo" aria-label="Anotar algo">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></button></div>
+      <div id="notas"><div class="vacio">Sin notas. Escribe «anota comprar pan» abajo o en la app.</div></div>
+    </div>
+    <div class="seccion" id="secUso">
+      <div id="tituloUso" title="Uso de Claude. Toca para actualizar">
+      <div class="uso" id="u5"><div class="cab"><span class="n" id="n5">Sesión de Claude</span><span class="r" id="r5">Cargando</span></div><div class="b"><i id="b5"></i><i class="ritmo" id="k5"></i></div><div class="d" id="d5"></div></div>
+      <div class="uso" id="u7"><div class="cab"><span class="n" id="n7">Semana</span><span class="r" id="r7"></span></div><div class="b"><i id="b7"></i><i class="ritmo" id="k7"></i></div><div class="d" id="d7"></div></div>
+      <div class="uso oculto" id="um"><div class="cab"><span class="n" id="nm">Semanal por modelo</span><span class="r" id="rm"></span></div><div class="b"><i id="bm"></i><i class="ritmo" id="km"></i></div><div class="d" id="dm"></div></div>
+      <div id="usoError"></div>
+      </div>
+    </div>
+    <div class="seccion" id="secClaude">
+      <div class="titulo">Claude Code <span id="tareas"></span></div>
+      <div id="sesiones"><div class="vacio">Sin sesiones recientes</div></div>
+    </div>
+    <div class="seccion">
+      <div id="entrada"><img id="capturaMini" alt=""><input id="orden" placeholder="Escribe una orden" autocomplete="off"><button id="hablar" aria-label="Hablar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="1.8" width="5" height="8.2" rx="2.5" fill="currentColor" stroke="none"/><path d="M3 7.6a5 5 0 0 0 10 0M8 12.6v1.8"/></svg></button></div>
+    </div>
+  </div>
+</div>
+
+<script src="qrc:///qtwebchannel/qwebchannel.js" onerror="void 0"></script>
+<script>
+// en la Mac el qrc:// de Qt no siempre carga: la misma librería va junto a esta página (ui/qwebchannel.js)
+if (!window.QWebChannel) document.write('<script src="qwebchannel.js"><\/script>');
+</script>
+<script>
+"use strict";
+// ================================================================ puente con Python
+let py = null;
+const mandar = (o) => py && py.desde_js(JSON.stringify(o));
+(function conectar(intento) {          // el transporte de Qt a veces llega un instante después de la página
+  if (window.qt && window.qt.webChannelTransport && window.QWebChannel) {
+    new QWebChannel(qt.webChannelTransport, (c) => {
+      py = c.objects.puente; mandar({ tipo: "listo" });
+      setTimeout(() => { const e = escalas(); mandar({ tipo: "diag", z: e.z, rect: e.rect, off: e.off, dpr: window.devicePixelRatio,
+        iw: window.innerWidth, ih: window.innerHeight, ua: navigator.userAgent.slice(-60) }); }, 1500);
+    });
+  } else if (intento < 50) setTimeout(() => conectar(intento + 1), 100);
+})(0);
+
+// el centro de la ventana en un pixel entero: con «left: 50%» en una ventana de ancho impar la isla quedaba a medio
+// pixel y Chromium suavizaba las orillas raro (se veía tantito pixeleado)
+// Ojo con el zoom (tamaño chico/grande): «left» se mide en pixeles con zoom, así que el centro de la ventana se divide
+// entre el zoom. Sin eso, en grande la isla quedaba corrida a la derecha y la ventana la cortaba
+function centrarIsla() {
+  if (!document.body) return;
+  const z = parseFloat(document.body.style.zoom) || 1;
+  const mx = Math.round(window.innerWidth / 2) / z;
+  document.body.style.setProperty("--mx", mx + "px");
+}
+window.addEventListener("resize", centrarIsla);
+document.addEventListener("DOMContentLoaded", centrarIsla);
+centrarIsla();
+
+// ================================================================ sonidos (sutiles, sintetizados)
+let audio = null;
+function tono(f, t0, dur, vol = 0.045, hacia = null, tipo = "sine") {
+  audio = audio || new AudioContext();
+  const t = audio.currentTime + t0, o = audio.createOscillator(), g = audio.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f, t);
+  if (hacia) o.frequency.exponentialRampToValueAtTime(hacia, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const sonidos = {
+  escucha: () => { tono(740, 0, .09); tono(1108, .06, .14); },
+  listo:   () => { tono(660, 0, .1); tono(990, .08, .22); },
+  aviso:   () => { tono(880, 0, .16, .04, null, "triangle"); tono(880, .2, .18, .04, null, "triangle"); },
+  toque:   () => tono(300, 0, .08, .05, 160),
+  walkie:  () => { tono(659, 0, .08, .04); tono(988, .1, .18, .035); },
+  enviado: () => tono(660, 0, .18, .04, 1320),
+  oido:    () => tono(1175, 0, .07, .035),
+  error:   () => tono(330, 0, .25, .04, 220),
+  recordatorio: () => { tono(659, 0, .2, .06); tono(784, .17, .2, .06); tono(1047, .34, .4, .06); },
+  timer:   () => { for (let i = 0; i < 4; i++) tono(1319, i * .17, .11, .07, null, "triangle"); },
+  alarma:  (k = 0) => {           // sube poquito a poco, como la del celular
+    const v = Math.min(.17, .06 + k * .012);
+    [0, .2, .4].forEach((t) => tono(988, t, .15, v, null, "triangle")); tono(1319, .62, .32, v, null, "triangle");
+  },
+};
+const sonar = (n, k) => { try { sonidos[n] && sonidos[n](k); } catch (e) {} };
+
+// ================================================================ slime
+const lienzo = document.getElementById("orbe");   // (el nombre se quedó: ahora es un SVG, nítido a cualquier escala)
+const W = 48;
+// Antes la gomita se pintaba en un <canvas> y el navegador lo reescalaba (zoom grande, pantallas 1x): orillas
+// pixeleadas. En SVG la dibuja la pantalla a su resolución, siempre suave.
+function ajustarLienzo() {}
+const G = (id) => document.getElementById(id);
+const gHalo = G("gHalo"), gCuerpo = G("gCuerpo"), gClipP = G("gClipP"), gSombra = G("gSombra");
+const gCapas = ["gBorde", "gLuz", "gRebote"].map(G);
+const gOjos = [...document.querySelectorAll("#gOjos .oj")], gBr = [...document.querySelectorAll("#gOjos .br")],
+      gArcos = [...document.querySelectorAll("#gOjos .arco")];
+const paradas = (id) => [...document.querySelectorAll(`#${id} stop`)];
+const gStops = { halo: paradas("gHaloG"), cuerpo: paradas("gCuerpoG"), borde: paradas("gBordeG"), rebote: paradas("gReboteG") };
+
+const COLORES = {            // luz, medio, sombra (el del medio es el que se usa: ojos, orilla y tinte del cuerpo)
+  idle:       ["#efe9ff", "#b39ffb", "#6f56d9"],
+  escuchando: ["#dcecff", "#7db7ff", "#3f74d6"],   /* te escucha: azul cielo */
+  oyendo:     ["#dcecff", "#7db7ff", "#3f74d6"],
+  siguiendo:  ["#fff3c4", "#ffd45c", "#d9aa22"],   /* te preguntó algo o espera que sigas: amarillo */
+  pensando:   ["#e4e8ff", "#93a8ff", "#5a6fd8"],   /* piensa: azul lavanda */
+  trabajando: ["#e4e8ff", "#93a8ff", "#5a6fd8"],
+  feliz:      ["#dcf7e8", "#6ee7a8", "#2fa86c"],
+  alerta:     ["#fff0d0", "#ffb547", "#d5862a"],
+  triste:     ["#ffe1dc", "#ff8a8a", "#d4685c"],
+  dormido:    ["#8a8794", "#8b8a92", "#3e3c48"],
+};
+// el color de la gomita en reposo (Ajustes › Apariencia o la app)
+const COLOR_GOMITA = {
+  // ninguno se confunde con los colores de lo que está haciendo (azul escucha, amarillo pregunta, verde listo,
+  // rojo falló, naranja alerta, gris dormida): así siempre se nota cuando cambia
+  lila:     ["#efe9ff", "#b39ffb", "#6f56d9"],
+  orquidea: ["#f8e8ff", "#d493f3", "#9a4fc4"],
+  chicle:   ["#ffe8f5", "#f491cc", "#c9508f"],
+  perla:    ["#ffffff", "#e7e2ef", "#a29bb2"],
+};
+const COLOR_VIEJO = { rosa: "chicle", menta: "lila", durazno: "lila", grafito: "lila" };   // los de antes
+const colorGomita = (c) => COLOR_GOMITA[c] ? c : (COLOR_VIEJO[c] || "lila");
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const mezcla = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+
+// ---- colores en OKLab: al pasar de un estado a otro (lila → azul → verde) no se ensucia a gris en medio
+const _lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+const _gam = (c) => 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+function aLab(rgb) {
+  const [r, g, b] = rgb.map(_lin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+          0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+}
+function deLab([L, A, B]) {
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3,
+        s = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+          -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s].map((c) => Math.max(0, Math.min(255, _gam(c))));
+}
+
+// ---- movimiento: todo con resortes críticos (smoothDamp, como Unity) y a paso fijo de 1/120 s. Así se ve igual
+// a 60 o a 144 Hz, no brinca después de que la ventana estuvo escondida, y nada rebota ni tiembla.
+function suave(e, meta, tiempo, dt) {           // e = {x, v}; tiempo ≈ lo que tarda en llegar
+  const w = 2 / Math.max(1e-4, tiempo), x = w * dt, k = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const c = e.x - meta, t = (e.v + w * c) * dt;
+  e.v = (e.v - w * t) * k; e.x = meta + (c + t) * k;
+  return e.x;
+}
+function gelatina(e, meta, frec, amort, dt) {    // resorte con poquito rebote (para los brincos de gusto o susto)
+  const w = 2 * Math.PI * frec;
+  e.v += ((meta - e.x) * w * w - 2 * amort * w * e.v) * dt; e.x += e.v * dt;
+  return e.x;
+}
+const R = () => ({ x: 0, v: 0 });
+const o = {
+  animo: "idle", t: 0, desde: 0,                  // desde: cuándo cambió el ánimo
+  lab: aLab(hex(COLORES.idle[1])), luz: hex(COLORES.idle[1]),
+  nivel: 0, objNivel: 0, env: 0,                  // voz: envolvente con ataque rápido y caída suave
+  objInclina: { x: 0, y: 0 }, ix: R(), iy: R(),   // hacia dónde está tu cursor
+  mx: R(), my: R(),                               // hacia dónde miran los ojos
+  rebote: R(), squash: R(),                       // brincos (gelatina)
+  parpadeo: -1, proxParpadeo: 2.5, dobleParpadeo: false,
+  mirada: null, proxMirada: 4, finMirada: 0,
+  entrecierra: R(), sacude: 0, toques: [], acum: 0,
+  aprieta: R(),                                   // mientras la tienes apretada se aplasta tantito (como gomita)
+};
+let apretando = false;
+function empujar(aplasta, salto) { o.squash.v += aplasta * 0.9; o.rebote.v += salto * 0.32; }
+function animo(nuevo) {
+  if (!COLORES[nuevo]) nuevo = "idle";
+  if (nuevo === o.animo) return;
+  o.animo = nuevo; o.desde = o.t;
+  if (nuevo === "feliz") empujar(-1.6, 26);
+  if (nuevo === "alerta") empujar(1.4, 16);
+  if (nuevo === "escuchando" || nuevo === "siguiendo" || nuevo === "oyendo") empujar(-0.9, 10);
+  if (nuevo === "triste") empujar(1.0, 0);
+}
+
+function forma(cx, cy, rx, ry, t, energia) {
+  // silueta de gomita: domo arriba, más ancha y plana abajo, esquinas muy suaves. La onda solo se nota con tu voz.
+  const N = 72, p = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+    const onda = 1 + energia * (0.012 * Math.sin(2 * a + t * 2.4) + 0.006 * Math.sin(3 * a - t * 1.9));
+    const abajo = s > 0;
+    const nx = abajo ? 2.9 : 2.3, ny = abajo ? 3.3 : 2.05;
+    const angosto = abajo ? 1 : 1 - 0.13 * Math.pow(-s, 1.4);
+    p.push((cx + rx * Math.sign(c) * Math.pow(Math.abs(c), 2 / nx) * angosto * onda).toFixed(2) + " " +
+           (cy + ry * Math.sign(s) * Math.pow(Math.abs(s), 2 / ny) * onda).toFixed(2));
+  }
+  return "M" + p.join("L") + "Z";
+}
+
+const facilEntrada = (x) => x * x, facilSalida = (x) => 1 - (1 - x) * (1 - x);
+function cierreParpadeo(t) {                     // 0 abierto, 1 cerrado: cierra en 80 ms, se queda 40, abre en 150
+  if (t < 0) return 0;
+  if (t < 0.08) return facilEntrada(t / 0.08);
+  if (t < 0.12) return 1;
+  if (t < 0.27) return 1 - facilSalida((t - 0.12) / 0.15);
+  return 0;
+}
+
+const PASO = 1 / 120;
+let _ppu = 1, _ppuT = -1e9;
+let _org = { x: 0, y: 0 }, _orgT = -1e9;
+function origenOrbe() {                          // en qué pixel real de la pantalla empieza el dibujo de la gomita
+  const ya = performance.now();
+  if (ya - _orgT > 250) {
+    _orgT = ya;
+    let e; try { e = escalas(); } catch (x) { e = { z: parseFloat(document.body.style.zoom) || 1, rect: 1 }; }   // al arrancar aún no existe
+    const b = G("orbe").getBoundingClientRect(), k = e.z / e.rect, dpr = window.devicePixelRatio || 1;
+    _org = { x: b.left * k * dpr, y: b.top * k * dpr };
+  }
+  return _org;
+}
+function pxPorUnidad() {                         // pixeles reales de la pantalla por cada unidad del dibujo (48 de ancho)
+  const ya = performance.now();
+  if (ya - _ppuT > 1000) {
+    _ppuT = ya;
+    const w = parseFloat(getComputedStyle(G("orbe")).width) || 34;
+    _ppu = w * (parseFloat(document.body.style.zoom) || 1) * (window.devicePixelRatio || 1) / 48;
+  }
+  return _ppu;
+}
+// Hacia dónde está tu cursor, medido desde donde está la gomita AHORITA. Antes se calculaba solo cuando movías el mouse:
+// si la isla se abría o se corría (dividida), los ojos se quedaban viendo a donde ya no era y luego brincaban. Y la zona
+// muerta era por eje (x y y por separado): los ojos se movían en escalones. Ahora la zona muerta es suave y redonda.
+let _orbeR = null, _orbeRT = -1e9;
+function apuntar() {
+  if (!o.cursor) return;
+  const ya = performance.now();
+  if (!_orbeR || ya - _orbeRT > 120) { _orbeRT = ya; _orbeR = lienzo.getBoundingClientRect(); }
+  const c = _orbeR, dx = o.cursor.x - (c.left + c.width / 2), dy = o.cursor.y - (c.top + c.height / 2);
+  const d = Math.hypot(dx, dy) || 1;
+  let f = Math.min(1, 140 / Math.max(d, 140)) * Math.min(1, d / 40);
+  const u = Math.max(0, Math.min(1, (f - 0.06) / 0.14));
+  f *= u * u * (3 - 2 * u);
+  o.objInclina = { x: (dx / d) * f, y: (dy / d) * f };
+}
+function fisica(dt) {
+  o.t += dt; const t = o.t;
+  const atento = ["escuchando", "siguiendo", "oyendo"].includes(o.animo);
+  // color: hacia el del estado (o tu color en reposo), en OKLab, en ~0.35 s
+  const tuColor = o.animo === "idle" || (gomitaDiscreta && o.animo !== "dormido");
+  const meta = aLab(hex((tuColor ? COLORES.idle : COLORES[o.animo] || COLORES.idle)[1]));
+  const kc = 1 - Math.exp(-dt / (o.animo === "alerta" ? 0.07 : o.animo === "dormido" ? 0.3 : 0.13));
+  o.lab = o.lab.map((v, i) => v + (meta[i] - v) * kc);
+  // voz: sube en 40 ms, baja en 220 ms
+  const objetivo = atento ? Math.min(1, o.objNivel) : 0;
+  o.env += (objetivo - o.env) * (1 - Math.exp(-dt / (objetivo > o.env ? 0.04 : 0.25)));
+  o.nivel = o.env;
+  // brincos de gelatina (vuelven solos a 0)
+  gelatina(o.rebote, 0, 3.2, 0.42, dt);
+  gelatina(o.squash, 0, 4.2, 0.38, dt);
+  // cursor y mirada
+  suave(o.ix, o.objInclina.x, 0.32, dt); suave(o.iy, o.objInclina.y, 0.32, dt);
+  // mientras mueves el mouse cerca, no se pone a ver para otro lado (se veía que los ojos brincaban solos)
+  if (performance.now() - (o.cursorT || 0) < 2500) { o.mirada = null; o.proxMirada = Math.max(o.proxMirada, t + 2); }
+  if (t > o.proxMirada && !atento && o.animo !== "dormido") {
+    o.mirada = { x: (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.4), y: (Math.random() - 0.65) * 0.5 };
+    o.finMirada = t + 0.7 + Math.random() * 0.6; o.proxMirada = t + 4 + Math.random() * 5;
+  }
+  if (o.mirada && t > o.finMirada) o.mirada = null;
+  const piensa = o.animo === "pensando" || o.animo === "trabajando";
+  // los ojos van directo a tu cursor (antes pasaban por dos suavizados seguidos, ~0.5 s: se sentía con lag); el cuerpo
+  // sí se inclina despacio
+  const mira = piensa ? { x: 0.6 + 0.15 * Math.sin(t * 0.9), y: -0.75 } : o.mirada || { x: o.objInclina.x, y: o.objInclina.y };
+  const rapido = !piensa && !o.mirada;
+  suave(o.mx, mira.x, rapido ? 0.07 : 0.15, dt); suave(o.my, mira.y, rapido ? 0.07 : 0.15, dt);
+  // parpadeo: cada 2.5 a 6 s, a veces doble
+  if (o.parpadeo >= 0) { o.parpadeo += dt; if (o.parpadeo > 0.27) o.parpadeo = -1; }
+  if (o.parpadeo < 0 && t > o.proxParpadeo && o.animo !== "dormido") {
+    o.parpadeo = 0;
+    o.proxParpadeo = t + (o.dobleParpadeo ? 2.5 + Math.random() * 3.5 : Math.random() < 0.18 ? 0.32 : 2.5 + Math.random() * 3.5);
+    o.dobleParpadeo = !o.dobleParpadeo && o.proxParpadeo - t < 0.5;
+  }
+  suave(o.entrecierra, 0, 0.35, dt);
+  suave(o.aprieta, apretando ? 1 : 0, apretando ? 0.09 : 0.14, dt);
+  o.sacude = Math.max(0, o.sacude - dt);
+}
+
+const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+// Escribir un atributo del SVG, aunque sea el mismo valor, hace que el navegador vuelva a pintar todo lo que usa ese
+// degradado. Se guarda lo último que se puso y solo se escribe lo que cambió.
+const _puesto = new WeakMap();
+function pon(el, a, v) {
+  let m = _puesto.get(el); if (!m) _puesto.set(el, m = {});
+  v = String(v); if (m[a] === v) return; m[a] = v; el.setAttribute(a, v);
+}
+function parada(el, c, a) { pon(el, "stop-color", `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`); pon(el, "stop-opacity", a); }
+function dibujar(dt) {
+  // paso fijo: la física avanza en pasitos iguales pase lo que pase con los cuadros
+  if (dt > 0.25) dt = PASO;                       // volvió de estar escondida: no recupera de golpe
+  // El tiempo avanza exactamente lo que duró el cuadro, partido en pasitos iguales de ≤ 1/120 s. Antes eran pasos
+  // fijos con sobrante: un cuadro avanzaba 1 paso y el siguiente 3, y la gomita se movía a tirones (se veía laggy).
+  const n = Math.max(1, Math.ceil(dt / PASO - 1e-6)), h = dt / n;
+  apuntar();
+  for (let i = 0; i < n; i++) fisica(h);
+  const t = o.t, dormido = o.animo === "dormido", atento = ["escuchando", "siguiendo", "oyendo"].includes(o.animo);
+  o.luz = deLab(o.lab);
+  const ac = o.luz;
+
+  // respira (2 %, conservando el volumen); con tu voz se infla poquito
+  const resp = Math.sin((t / (dormido ? 6 : 4.2)) * Math.PI * 2) * (dormido ? 0.03 : 0.02);
+  const trabajo = o.animo === "trabajando" ? Math.sin(t * 7.5) * 0.012 : 0;
+  const sy = 1 + resp + trabajo - o.squash.x * 0.06 - o.aprieta.x * 0.09 + o.nivel * 0.05, sx = 1 / Math.sqrt(Math.max(0.5, sy));
+  const rx = 15 * sx, ry = 13.4 * sy;
+  const tiembla = o.sacude > 0 ? Math.sin(t * 46) * 0.9 * o.sacude : 0;
+  const cx = 24 + o.ix.x * 0.35 + tiembla;
+  const piso = 39.6, alto = Math.max(0, o.rebote.x * 0.45);
+  const cy = piso - ry - alto;
+  const energia = dormido ? 0 : atento ? 0.3 + o.nivel * 1.6 : 0;
+
+  // gomita de silicón mate (como un dulce de goma suave): todo el cuerpo del color del momento, más claro arriba y
+  // más hondo abajo, la orilla apenas sombreada, una luz difusa grande (no un brillo de plástico) y ojos de tinta
+  const L = o.lab, tono = (dl, dc = 1) => deLab([L[0] + dl, L[1] * dc, L[2] * dc]);
+  const claro = tono(0.11, 0.7), medio = ac, hondo = tono(-0.16, 1.15);
+  const enEsquina = document.body.classList.contains("esquina") && !document.body.classList.contains("abierta");
+  // sombra de contacto (en la esquina no: flota)
+  pon(gSombra, "cx", cx.toFixed(2)); pon(gSombra, "cy", (piso + 0.6).toFixed(2));
+  pon(gSombra, "rx", (rx * 0.9).toFixed(2)); pon(gSombra, "opacity", enEsquina ? 0 : Math.max(0.3, 1 - alto * 0.1).toFixed(2));
+  // brillo de color detrás
+  const fuerzaHalo = dormido ? 0 : (o.animo === "idle" ? 0.14 : 0.3) + o.nivel * 0.3;
+  pon(gHalo, "cx", cx.toFixed(2)); pon(gHalo, "cy", Math.min(27, cy).toFixed(2));   // r 21: cabe completo en el cuadro (antes se veía un cuadrito)
+  parada(gStops.halo[0], ac, fuerzaHalo.toFixed(3)); parada(gStops.halo[1], ac, 0);
+  // cuerpo
+  const d = forma(cx, cy, rx, ry, t, energia);
+  pon(gCuerpo, "d", d); pon(gClipP, "d", d); gCapas.forEach((c) => pon(c, "d", d));
+  parada(gStops.cuerpo[0], claro, 1); parada(gStops.cuerpo[1], medio, 1); parada(gStops.cuerpo[2], hondo, 1);
+  parada(gStops.borde[0], hondo, 0); parada(gStops.borde[1], hondo, 0.55);
+  parada(gStops.rebote[0], claro, 0); parada(gStops.rebote[1], claro, dormido ? 0.1 : 0.32);
+
+  // ojos de tinta con un puntito de luz
+  let fx = cx + o.mx.x * 2.3, fy = cy + ry * 0.14 + o.my.x * 1.5;
+  // Los ojos miden 2 o 3 pixeles: si la distancia entre ellos no es un número entero de pixeles de la pantalla, cada
+  // uno cae distinto en la cuadrícula y se dibuja diferente (uno más alto, más gordo o con el brillo y el otro no):
+  // se veía bizca. La separación es fija (no respira con el cuerpo) y redondeada a pixeles enteros, así los dos
+  // ojos caen igual siempre.
+  const kp = pxPorUnidad(), sep = Math.max(2, Math.round(2 * 15 * 0.36 * kp)) / kp / 2;
+  // Pantalla sin Retina: ojos de ~2 px, en cajitas de pixel entero. En Retina se mueven suave, a fracciones de pixel
+  // (en cajitas de pixel entero avanzaban a saltitos y se veía a tirones)
+  const chiquita = kp < 1.6;
+  const sinBrillo = kp < 2.4;                    // el brillito mediría menos de 2 px: al moverse titilaba
+  const org = chiquita ? origenOrbe() : null;
+  const feliz = o.animo === "feliz";
+  const r = (atento || o.animo === "alerta" ? 1.75 : 1.55) * (chiquita ? 1.12 : 1);
+  const cierre = Math.max(cierreParpadeo(o.parpadeo), o.entrecierra.x * 0.85, o.animo === "triste" ? 0.35 : 0);
+  const baja = o.animo === "triste" ? 0.8 : 0;
+  [-1, 1].forEach((dd, k) => {
+    const x = fx + dd * sep, y = fy + baja;
+    const oj = gOjos[k], arco = gArcos[k], br = gBr[k];
+    if (feliz || dormido) {                     // feliz: arquitos hacia arriba; dormida: rayitas curvas hacia abajo
+      pon(oj, "rx", 0); pon(oj, "ry", 0); pon(br, "r", 0);
+      const rr = feliz ? 1.7 : 1.6, yy = feliz ? y + 1.2 : y - 0.8;
+      const a0 = feliz ? Math.PI * 1.12 : Math.PI * 0.15, a1 = feliz ? Math.PI * 1.88 : Math.PI * 0.85;
+      pon(arco, "d", `M${(x + rr * Math.cos(a0)).toFixed(2)} ${(yy + rr * Math.sin(a0)).toFixed(2)} A${rr} ${rr} 0 0 1 ${(x + rr * Math.cos(a1)).toFixed(2)} ${(yy + rr * Math.sin(a1)).toFixed(2)}`);
+      pon(arco, "stroke-width", feliz ? 1.4 : 1.15); pon(arco, "stroke-opacity", dormido ? 0.7 : 1);
+    } else {
+      pon(arco, "d", "");
+      const alto = r * 1.42 * Math.max(0.09, 1 - cierre);
+      if (chiquita) {
+        // Pantalla sin Retina: cada ojo es una cajita de pixeles enteros (3 × 4) que empieza justo en la orilla de un
+        // pixel REAL de la pantalla (se mide dónde cae la gomita, que con el zoom queda en medio pixel). Antes los
+        // ojos caían a la mitad de un pixel, se veían cortados, y cada uno distinto: bizca.
+        const wpx = Math.max(2, Math.round(2 * r * (1 + cierre * 0.08) * kp));
+        const hpx = Math.max(1, Math.round(2 * Math.max(0.3, alto) * kp));
+        const sepPx = Math.round(2 * sep * kp);
+        const izq = Math.round(org.x + (fx - sep) * kp - wpx / 2) + (dd > 0 ? sepPx : 0);
+        const arriba = Math.round(org.y + y * kp - hpx / 2);
+        pon(oj, "cx", ((izq + wpx / 2 - org.x) / kp).toFixed(3)); pon(oj, "cy", ((arriba + hpx / 2 - org.y) / kp).toFixed(3));
+        pon(oj, "rx", (wpx / 2 / kp).toFixed(3)); pon(oj, "ry", (hpx / 2 / kp).toFixed(3));
+      } else {
+        pon(oj, "cx", x.toFixed(3)); pon(oj, "cy", y.toFixed(3));
+        pon(oj, "rx", (r * (1 + cierre * 0.08)).toFixed(2)); pon(oj, "ry", Math.max(0.3, alto).toFixed(2));
+      }
+      pon(br, "cx", (x + r * 0.32).toFixed(2)); pon(br, "cy", (y - alto * 0.42).toFixed(2));
+      pon(br, "r", cierre > 0.45 || chiquita || sinBrillo ? 0 : (r * 0.33).toFixed(2));   // chiquita, el brillito era un pixel que la hacía ver bizca
+    }
+  });
+}
+
+// medidor: si hubo tirones de verdad (más del 2 % de los cuadros arriba de 45 ms, o uno de más de 120 ms), lo anota en
+// el log una vez cada 20 s como mucho. Antes anotaba cualquier cuadro lento (4 a 14 de ~1,170, lo normal): eran 21 mil
+// renglones en una semana y el log se rotaba en 4 días, perdiendo lo que sí servía.
+const lentos = { n: 0, peor: 0, total: 0, desde: performance.now() };
+function contarCuadro(ms) {
+  lentos.total++;
+  if (ms > 45 && ms < 2000) { lentos.n++; lentos.peor = Math.max(lentos.peor, ms); }
+  const ya = performance.now();
+  if (ya - lentos.desde > 20000) {
+    if (lentos.n > lentos.total * 0.02 || lentos.peor > 120)
+      console.warn(`Isla cuadros: ${lentos.n} trabados de ${lentos.total} (peor ${lentos.peor | 0} ms)`);
+    lentos.n = lentos.peor = lentos.total = 0; lentos.desde = ya;
+  }
+}
+let antes = performance.now();
+(function cuadro(ahora) {
+  ahora = ahora || performance.now();
+  const dt = (ahora - antes) / 1000; antes = ahora;
+  if (!document.hidden) contarCuadro(dt * 1000);
+  dibujar(Math.max(0, dt));
+  requestAnimationFrame(cuadro);
+})();
+
+// Apretarla: se aplasta suave mientras la tienes apretada y al soltar rebota poquito, como gomita. Un toque casi no
+// hace nada; si le picas varias veces seguidas se va animando más (brinca, entrecierra los ojos y al final se sacude)
+lienzo.addEventListener("pointerdown", () => { apretando = true; });
+window.addEventListener("pointerup", () => { apretando = false; });
+window.addEventListener("pointercancel", () => { apretando = false; });
+lienzo.addEventListener("click", () => {
+  pedirUso();
+  const ahora = performance.now();
+  o.toques = o.toques.filter((x) => ahora - x < 1200); o.toques.push(ahora);
+  const n = o.toques.length, k = Math.min(1, (n - 1) / 3);   // 0 al primer toque, 1 al cuarto seguido
+  empujar(-0.5 + 2.3 * k, 2 + 12 * k);
+  if (n >= 3) o.entrecierra.x = Math.min(1, 0.5 + 0.25 * (n - 3));
+  sonar("toque");
+  if (n >= 5) { o.sacude = 1.0; o.toques = []; }
+});
+
+// ================================================================ panel
+const $ = (id) => document.getElementById(id);
+const isla = $("isla");
+let nombre = "Ónix", atajo = "Ctrl + Alt + Espacio";
+let permisos = [];
+let permisoGuardado = false;   // picaste fuera: la tarjeta se guarda (sigue esperando) y la isla se cierra; al pasar el mouse vuelve
+let wk = null, wkProg = 0, wkCerrar = null;   // la nota del Walkie que se ve en la isla
+function pintarPermiso() {
+  document.body.classList.toggle("pidiendo", permisos.length > 0);
+  // al contestar se va la tarjeta: la isla se vuelve a medir (si no, se quedaba con el alto de antes y un hueco vacío arriba)
+  if (!permisos.length) { actualizarApertura(); if (abierta) setTimeout(() => abierta && mandar({ tipo: "expandir", valor: true, alto: medirAlto() }), 0); return; }
+  const titulo = "Falta tu permiso";                       // quién lo pide ya lo dice el texto de abajo
+  $("permiso").classList.toggle("de-claude", !!permisos[0].cc);
+  // un pago arriba de tu límite: aquí solo se puede negar; el «sí» va en la app del cel (antes salía Permitir y no hacía nada)
+  $("permiso").classList.toggle("solo-cel", !!permisos[0].solo_cel);
+  $("permisoTexto").textContent = permisos[0].texto + (permisos[0].solo_cel ? ". Apruébalo en la app de tu cel." : "");
+  $("permisoCola").textContent = permisos.length > 1 ? `y ${permisos.length - 1} más en espera` : "";
+  ticker(titulo);
+  actualizarApertura();
+  if (abierta) mandar({ tipo: "expandir", valor: true, alto: medirAlto() });
+}
+function contestarPermiso(ok) {
+  const p = permisos.shift(); if (!p) return;
+  if (!permisos.length) permisoGuardado = false;
+  mandar({ tipo: "permiso", id: p.id, ok }); pintarPermiso();
+}
+let hover = false, fijadaHasta = 0, abierta = false, confirmando = false, confirmarTimer = null;
+const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let enReposo = false;           // el ticker muestra el texto de reposo (se puede refrescar sin pisar nada)
+function ticker(html, espera = false, deReposo = false) {
+  enReposo = deReposo;
+  const t = $("ticker");
+  if (t.dataset.html === html && t.classList.contains("espera") === espera) return;   // igual: sin parpadeo
+  t.dataset.html = html;
+  t.style.opacity = 0;
+  setTimeout(() => { if (t.dataset.html !== html) return; t.innerHTML = html; contarTimers(); t.classList.toggle("espera", espera); t.style.opacity = 1; ajustarAncho(); }, 120);
+}
+
+let usoPedido = 0;
+function pedirUso() {                  // le picaste al slime: el uso al día (como mucho una vez cada 20 s)
+  if (Date.now() - usoPedido < 20000) return;
+  usoPedido = Date.now();
+  mandar({ tipo: "refrescar_uso", urgente: true });
+  if (ultimoUso && ultimoUso.t && Date.now() / 1000 - ultimoUso.t > 90) $("usoError").textContent = "Actualizando…";
+}
+// En una esquina la gomita cambia de lugar y de tamaño al abrir (del centro de la bolita al encabezado): se mide dónde
+// estaba y dónde queda, y se anima de un lugar al otro con el mismo resorte (antes brincaba y se veía con bug)
+function flipGomita(cambiar) {
+  const b_ = document.body.classList;
+  if (!b_.contains("esquina")) { cambiar(); return; }
+  const el = $("orbe"), a = el.getBoundingClientRect();
+  cambiar();
+  const b = el.getBoundingClientRect(), k = escalas().rect || 1;
+  if (!a.width || !b.width) return;
+  const dx = ((a.left + a.width / 2) - (b.left + b.width / 2)) / k, dy = ((a.top + a.height / 2) - (b.top + b.height / 2)) / k;
+  const s_ = a.width / b.width;
+  el.style.transition = "none"; el.style.transformOrigin = "50% 50%";
+  el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${s_.toFixed(3)})`;
+  el.getBoundingClientRect();
+  el.style.transition = "transform .45s var(--abre)";
+  el.style.transform = "";
+}
+function actualizarApertura() {
+  // con una nota del Walkie la isla abre solo la tarjeta, no todo el panel (aunque pases el mouse: así no brinca
+  // de tamaño justo cuando vas a picarle a un botón)
+  const solo = !!wk;
+  if (solo !== document.body.classList.contains("solowk")) {
+    document.body.classList.toggle("solowk", solo);
+    if (abierta) setTimeout(() => abierta && mandar({ tipo: "expandir", valor: true, alto: medirAlto() }), 0);
+  }
+  const quiere = hover || confirmando || (permisos.length > 0 && !permisoGuardado) || !!wk || performance.now() < fijadaHasta || (document.activeElement === $("orden") && $("orden").value.trim() !== "");
+  if (quiere === abierta) return;
+  abierta = quiere;
+  if (quiere) {
+    const alto = medirAlto();
+    mandar({ tipo: "expandir", valor: true, alto });
+    setTimeout(() => abierta && flipGomita(() => document.body.classList.add("abierta")), 34);
+  }
+  else { document.body.classList.add("cerrandoV"); clearTimeout(window.__cerrV); window.__cerrV = setTimeout(() => document.body.classList.remove("cerrandoV"), 460);
+    flipGomita(() => document.body.classList.remove("abierta")); cerrarMenu(); ajustarAncho(true, true); setTimeout(() => !abierta && mandar({ tipo: "expandir", valor: false }), 0); }
+}
+setInterval(actualizarApertura, 80);
+// El tamaño chico/grande es un zoom, y no todos los Chromium lo miden igual: en los nuevos getBoundingClientRect y
+// offsetHeight ya traen el zoom y en los viejos no. Con eso el mouse no cuadraba con la isla (con chico o grande se
+// quedaba trabada, sin abrirse completa). Una cajita invisible de 100 px dice cómo mide esta PC.
+let sonda = null;
+let _esc = null, _escT = 0;
+function escalas() {
+  const z0 = parseFloat(document.body.style.zoom) || 1, ya = performance.now();
+  if (_esc && _esc.z === z0 && ya - _escT < 2000) return _esc;     // medir la sonda obliga a recalcular toda la página
+  if (!sonda) {
+    sonda = document.createElement("div");
+    sonda.style.cssText = "position:absolute;left:-9999px;top:0;width:100px;height:100px;visibility:hidden;pointer-events:none";
+    document.body.appendChild(sonda);
+  }
+  const z = z0;
+  _escT = ya;
+  return _esc = { z, rect: sonda.getBoundingClientRect().width / 100 || 1, off: sonda.offsetHeight / 100 || 1 };
+}
+function medirAlto() {
+  const { z, off } = escalas();
+  const fila = 50;            // el encabezado abierto (se mide antes de abrir, cuando todavía mide 34)
+  const total = () => fila + ($("permiso").offsetHeight + $("walkie").offsetHeight + $("panel").offsetHeight) / off + 2;
+  // la ventana tiene un alto fijo: si el panel no cabe, la respuesta se hace más chica (y se scrollea)
+  const r = $("resp");
+  r.style.maxHeight = "";
+  let alto = total();
+  const limite = Math.floor(window.innerHeight / z) - 6;
+  if (alto > limite && r.classList.contains("larga")) {
+    r.style.maxHeight = Math.max(64, r.clientHeight / off - (alto - limite)) + "px";
+    alto = total();
+  }
+  // con el menú ⋯ abierto la isla no se queda más chica que el menú (si no, se cortaría abajo)
+  if ($("controles").classList.contains("abierto")) alto = Math.max(alto, 52 + $("controles").offsetHeight / off + 14);
+  alto = Math.min(alto, limite);
+  isla.style.setProperty("--alto", alto + "px");
+  return alto;
+}
+{ const ro = new ResizeObserver(() => { if (abierta) mandar({ tipo: "expandir", valor: true, alto: medirAlto() }); });
+  ["panel", "permiso", "walkie"].forEach((id) => $(id) && ro.observe($(id))); }   // la tarjeta de permiso y el Walkie también cambian el alto
+// Lo que se ve de la isla, medido aquí y en pixeles de la ventana: Python recorta la ventana con esto (antes lo
+// calculaba con números fijos y, con otra escala de Windows o el zoom de chico/grande, cortaba la gomita o el panel).
+let cajaAntes = "", animandoHasta = 0;
+const animando = () => performance.now() < animandoHasta;
+isla.addEventListener("transitionrun", (e) => {
+  if (e.target === isla && (e.propertyName === "width" || e.propertyName === "height")) animandoHasta = performance.now() + 560;
+});
+isla.addEventListener("transitionend", (e) => {
+  if (e.target === isla && (e.propertyName === "width" || e.propertyName === "height")) { animandoHasta = 0; enviarCaja(); }
+});
+function cajaVentana(el) {
+  const r = el.getBoundingClientRect(), e = escalas(), k = e.z / e.rect;
+  return { x: Math.floor(r.left * k), y: Math.floor(r.top * k), w: Math.ceil(r.width * k), h: Math.ceil(r.height * k) };
+}
+function enviarCaja() {
+  if (!py || animando()) return;     // a media animación la caja mide un tamaño de paso y la ventana se recortaba de más
+  const abiertaYa = document.body.classList.contains("abierta");
+  const c = { ...cajaVentana(abiertaYa ? isla : $("zona")), abierta: abiertaYa };
+  const firma = JSON.stringify(c);
+  if (firma !== cajaAntes && c.w > 0 && c.h > 0) { cajaAntes = firma; mandar({ tipo: "caja", ...c }); }
+}
+setInterval(enviarCaja, 400);
+// ---------------------------------------------------------------- el vidrio del sistema
+// macOS (y Windows) ponen el desenfoque en una ventanita atrás de la isla; aquí se le dice, cuadro por cuadro mientras algo se
+// mueve, qué forma tiene: la isla y la burbuja (posición, tamaño, esquina y opacidad, en pixeles de la ventana).
+// Quieto no se manda nada (y cada medio segundo se revisa por si algo cambió sin animación).
+let vidrioFirma = "", vidrioHasta = 0, vidrioCorre = false;
+function formaDe(el, b) {
+  const cs = getComputedStyle(el), a = parseFloat(cs.opacity);
+  if (!(a > 0.01) || cs.display === "none" || cs.visibility === "hidden") return null;
+  const r = el.getBoundingClientRect();
+  if (r.width < 2 || r.height < 2) return null;
+  const e = escalas(), k = e.z / e.rect;
+  const x = r.left * k, y = r.top * k, w = r.width * k, h = r.height * k;
+  // la esquina actual (a media animación va de 18 a 28) en pixeles de la ventana; con escala de la burbuja se achica
+  const esc_ = el.offsetWidth ? r.width / (el.offsetWidth * e.rect / e.off) : 1;
+  const rad = Math.min(w / 2, h / 2, (parseFloat(cs.borderTopLeftRadius) || 0) * e.z * esc_);
+  return [x, y, w, h, rad, a].map((n) => Math.round(n * 2) / 2);
+}
+function formaVidrio(forzar) {
+  if (!py) return;
+  const b = document.body.classList;
+  let f = [];
+  if (b.contains("vidrio")) {
+    const fi = ((b.contains("esquina") && !b.contains("abierta")) || b.contains("cerrandoV")) ? null : formaDe(isla, b);
+    const fb = b.contains("esquina") ? null : formaDe($("burbuja"), b);
+    f = [fi, fb].filter(Boolean);
+  }
+  const firma = JSON.stringify(f);
+  if (!forzar && firma === vidrioFirma) return;
+  vidrioFirma = firma;
+  mandar({ tipo: "vidrio", f });
+}
+function cuadroVidrio() {
+  formaVidrio();
+  if (performance.now() < vidrioHasta) requestAnimationFrame(cuadroVidrio);
+  else { vidrioCorre = false; formaVidrio(); }
+}
+function vidrioMover(ms = 700) {
+  if (!document.body.classList.contains("vidrio")) return;
+  vidrioHasta = Math.max(vidrioHasta, performance.now() + ms);
+  if (!vidrioCorre) { vidrioCorre = true; requestAnimationFrame(cuadroVidrio); }
+}
+for (const el of [isla, $("burbuja")]) {
+  el.addEventListener("transitionrun", (e) => { if (e.target === el) vidrioMover(700); });
+  el.addEventListener("animationstart", (e) => { if (e.target === el) vidrioMover(1000); });
+}
+new MutationObserver(() => vidrioMover(700)).observe(document.body, { attributes: true, attributeFilter: ["class", "style"] });
+setInterval(() => document.body.classList.contains("vidrio") && formaVidrio(), 500);
+// La isla cerrada mide lo que trae adentro, como la Dynamic Island: en reposo solo la gomita y el anillo; con algo
+// que decir crece hasta 340. Al crecer, la ventana se recorta más grande ANTES de animar; al encogerse, después.
+let anchoActual = 0, zonaActual = 0, tAncho = null;
+const medidorTexto = document.createElement("div");
+medidorTexto.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font:500 13px var(--sans);letter-spacing:-.005em;font-variant-numeric:tabular-nums";
+medidorTexto.className = "medidorT";
+document.body.appendChild(medidorTexto);
+let firmaAncho = "";
+// ¿la isla va dividida? Con algo que decir (un texto en la pastilla) el uso de Claude se va a la burbuja de al lado.
+// En reposo, sonando una alarma o confirmando algo, va todo junto en una sola pastilla
+function quiereDividir() {
+  const b = document.body.classList;
+  // con el uso de Claude apagado no hay nada que mandar a la burbuja: la isla va en una sola pieza (en medio o arriba
+  // en medio se seguía partiendo y la burbuja con el anillo se quedaba a un lado)
+  return !b.contains("esquina") && !b.contains("sonando") && !b.contains("confirmando") && !b.contains("sinUso")
+    && $("m5").textContent !== "–";
+}
+function ajustarAncho(forzar, yaCerrando) {
+  // abierta no se mide: el ⋯ y el anillo del encabezado contarían y al cerrar la pastilla quedaba más ancha y luego se
+  // encogía (dos pasos). Al cerrar se mide justo antes de que empiece a encogerse
+  const b_ = document.body.classList;
+  if (b_.contains("esquina") || b_.contains("abierta") || (animando() && !yaCerrando)) return;
+  const divide = quiereDividir();
+  if (divide !== document.body.classList.contains("dividida")) document.body.classList.toggle("dividida", divide);
+  // con el uso de Claude apagado tampoco va nada a la derecha: la pastilla se ajusta igual de justa que dividida
+  const justa = divide || b_.contains("sinUso");
+  // en reposo: solo la gomita, centrada (si hay puntitos de Claude Code, van con su margen normal)
+  const sola = justa && $("ticker").textContent.trim() === "" && !document.body.classList.contains("conPuntos");
+  if (sola !== document.body.classList.contains("soloGomita")) document.body.classList.toggle("soloGomita", sola);
+  const fila = $("fila");
+  // solo se mide si algo de la fila cambió: medir obliga al navegador a acomodar toda la página y, cada medio segundo,
+  // eso daba un tironcito en la animación de la gomita
+  let firma = $("ticker").innerHTML + "|" + $("ticker").className + "|" + document.body.className + "|" + (document.body.style.zoom || "");
+  for (const el of fila.children) if (el.id !== "ticker" && el.id !== "orbeCaja") firma += "|" + el.id + el.className + el.textContent;
+  if (!forzar && firma === firmaAncho) return;
+  firmaAncho = firma;
+  medidorTexto.innerHTML = $("ticker").innerHTML;
+  medidorTexto.querySelectorAll(".pre").forEach((x) => x.remove());
+  const texto = $("ticker").textContent.trim() ? Math.ceil(medidorTexto.getBoundingClientRect().width / escalas().rect) + 4 +
+    ($("ticker").classList.contains("espera") ? 16 : 0) : 0;
+  let extras = 0, n = 0;
+  for (const el of fila.children) {
+    if (el.id === "ticker" || el.id === "orbeCaja" || el.offsetWidth === 0) continue;
+    extras += el.offsetWidth / escalas().off; n++;
+  }
+  // en escalones de 12 px y sin encogerse por poquito: un timer que cuenta (4:30, 4:29...) no la hace temblar.
+  // Dividida, la pastilla puede ser más chica (el uso ya no va adentro) y las dos juntas no pasan de 340
+  const tope = justa ? 296 : 340;
+  // (el medidor de texto no ve el margen del tiempo «4 min» ni el respiro de la orilla: dividida ya no hay mínimo de
+  // 200 que lo tape, así que se suman aquí)
+  let w = Math.min(tope, Math.max(texto ? (justa ? 156 : 200) : (justa ? 60 : 100), 3 + 34 + 12 + extras + 8 * n + (texto ? texto + 8 : 0)));
+  // dividida, la pastilla se ajusta más justo al texto (escalones de 6 en vez de 12). El texto se medía con el zoom
+  // incluido: en tamaño grande la pastilla quedaba 18 % más ancha y sobraba un hueco antes del puntito
+  const esc12 = justa ? 6 : 12;
+  w = Math.min(tope, Math.ceil(w / esc12) * esc12);
+  const zw = w + (divide ? 42 : 0);
+  if (w === anchoActual && zw === zonaActual) return;
+  if (zw === zonaActual + (w - anchoActual) && w < anchoActual && anchoActual - w < (divide ? 12 : 24) && texto) return;
+  const crece = zw > zonaActual;
+  anchoActual = w; zonaActual = zw;
+  document.body.style.setProperty("--ancho", w + "px");
+  vidrioMover(600);
+  clearTimeout(tAncho);
+  if (crece) { document.body.style.setProperty("--zona", zw + "px"); enviarCaja(); }
+  else tAncho = setTimeout(() => { document.body.style.setProperty("--zona", zw + "px"); enviarCaja(); }, 340);
+}
+setInterval(() => ajustarAncho(), 500);
+setInterval(() => ajustarAncho(true), 6000);   // por si cambió la letra o algo que la firma no ve
+const fijar = (seg) => { fijadaHasta = performance.now() + seg * 1000; actualizarApertura(); };
+
+let salida = null, dentroDesde = 0, notchDesde = 0;
+const ICO_MIC = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="1.8" width="5" height="8.2" rx="2.5" fill="currentColor" stroke="none"/><path d="M3 7.6a5 5 0 0 0 10 0M8 12.6v1.8"/></svg>`;
+const ICO_DETENER = `<svg viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="2" fill="currentColor"/></svg>`;
+$("hablar").addEventListener("click", () => mandar({ tipo: "escuchar" }));
+$("orden").addEventListener("focus", () => mandar({ tipo: "escribiendo" }));
+$("quitarResp").addEventListener("click", (e) => {
+  e.stopPropagation();
+  $("secResp").classList.add("quitada");
+  $("secResp").classList.remove("hay");
+  $("escuche").textContent = ""; $("resp").textContent = ""; respPlano = "";
+  $("fuentes").innerHTML = ""; $("fuentes").classList.remove("ver");
+  $("copiarResp").classList.remove("ver"); $("resp").classList.remove("larga", "mas");
+});
+$("copiarResp").addEventListener("click", () => {
+  mandar({ tipo: "copiar", texto: respPlano || $("resp").textContent });
+  $("copiarResp").textContent = "Copiado"; setTimeout(() => { $("copiarResp").textContent = "Copiar"; }, 1500);
+});
+/* una respuesta larga (explicación, resumen) se lee completa en el panel; la voz solo dice la primera frase.
+   Viene con markdown a veces (negritas, viñetas, links, "Sources:"): se muestra limpio, con las fuentes chiquitas. */
+let respPlano = "";
+const RE_LINK = /\[([^\]\n]+)\]\(((?:https?:\/\/|www\.)[^)\s]+)\)/g;
+const RE_URL = /(?:https?:\/\/|www\.)[^\s<>()]+[^\s<>().,;:!?"'»”]/g;
+const dominio = (u) => { try { return new URL(u.startsWith("http") ? u : "https://" + u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
+/* solo los links de sitios conocidos se pueden tocar (como en la app, app_cel/src/enlaces_seguros.js): una orden
+   escondida en una página no puede hacer que un toque mande tus datos a otro sitio. Los demás, como texto. */
+const DOMINIOS_OK = ["onixpin.com", "google.com", "google.com.mx", "youtube.com", "youtu.be", "spotify.com", "wa.me",
+  "whatsapp.com", "claude.ai", "anthropic.com", "github.com", "apple.com", "wikipedia.org", "instructure.com", "tec.mx",
+  "amazon.com.mx", "mercadolibre.com.mx", "liverpool.com.mx", "walmart.com.mx", "gob.mx", "microsoft.com", "office.com",
+  "live.com", "notion.so", "canva.com", "zoom.us", "uber.com", "rappi.com.mx", "didiglobal.com"];
+function linkSeguro(u) {
+  let x;
+  try { x = new URL(u.startsWith("http") ? u : "https://" + u); } catch (e) { return false; }
+  if (x.protocol !== "https:" || x.username || x.password || (x.port && x.port !== "443")) return false;
+  if (/https?(:|%3A)/i.test(x.search + x.hash) || /%2F%2F/i.test(x.search)) return false;
+  const h = x.hostname.toLowerCase();
+  return DOMINIOS_OK.some((d) => h === d || h.endsWith("." + d));
+}
+/* un link de un sitio no conocido sale con su sitio, no entero (con sus %20 no se leía nada); completo en el título */
+const enlace = (u, t) => linkSeguro(u) ? `<a data-url="${esc(u)}" title="${esc(u)}">${esc(t)}</a>`
+  : `<span class="sin-link" title="${esc(u)}">${esc(t === dominio(u) ? t : t + " (" + dominio(u) + ")")}</span>`;
+function separarFuentes(t) {
+  const m = /\n[ \t]*(?:\*\*|#+\s*)?(?:fuentes|sources|referencias)(?:\*\*)?[ \t]*:?(?:\*\*)?[ \t]*(?:\n|$)|\n[ \t]*(?:\*\*)?(?:fuentes|sources)(?:\*\*)?[ \t]*:[ \t]*(?=\S)/i.exec(t);
+  if (!m) return [t, []];
+  const cuerpo = t.slice(0, m.index), resto = t.slice(m.index + m[0].length);
+  const links = [], vistos = new Set();
+  resto.replace(RE_LINK, (_, titulo, u) => { if (!vistos.has(u)) { vistos.add(u); links.push([u, titulo]); } return ""; })
+       .replace(RE_URL, (u) => { if (!vistos.has(u)) { vistos.add(u); links.push([u, dominio(u)]); } return ""; });
+  return links.length ? [cuerpo, links] : [t, []];
+}
+function enLinea(x) {        // una línea, ya escapada: links, negritas y código
+  const guardados = [];
+  x = x.replace(RE_LINK, (_, titulo, u) => { guardados.push(enlace(u, titulo)); return `\u0000${guardados.length - 1}\u0000`; });
+  x = esc(x).replace(RE_URL, (u) => enlace(u.replace(/&amp;/g, "&"), dominio(u)));
+  x = x.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/__([^_]+)__/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  return x.replace(/\u0000(\d+)\u0000/g, (_, i) => guardados[+i]);
+}
+function respuesta(t) {
+  t = String(t || "").replace(/\r\n/g, "\n").trim();
+  const [cuerpo, fuentes] = separarFuentes(t);
+  const lineas = cuerpo.replace(/\n{3,}/g, "\n\n").split("\n").map((l) => {
+    const h = /^\s*#{1,6}\s+(.*)$/.exec(l);
+    if (h) return `<b>${enLinea(h[1])}</b>`;
+    const v = /^(\s*)[-*•]\s+(.*)$/.exec(l);
+    if (v) return `${v[1]}• ${enLinea(v[2])}`;
+    return enLinea(l);
+  });
+  $("resp").innerHTML = lineas.join("\n");
+  respPlano = cuerpo.replace(RE_LINK, "$1 ($2)").replace(/\*\*|__|`/g, "").replace(/^\s*#{1,6}\s+/gm, "").trim()
+    + (fuentes.length ? "\n\nFuentes:\n" + fuentes.map(([u, n]) => `${n}: ${u}`).join("\n") : "");
+  $("fuentes").innerHTML = fuentes.length ? "Fuentes: " + fuentes.map(([u, n]) => enlace(u, n.length > 34 ? dominio(u) : n)).join(" · ") : "";
+  $("fuentes").classList.toggle("ver", fuentes.length > 0);
+  const larga = $("resp").textContent.length > 110 || cuerpo.includes("\n");
+  $("resp").classList.toggle("larga", larga);
+  $("copiarResp").classList.toggle("ver", larga);
+  $("secResp").classList.remove("quitada");
+  $("secResp").classList.toggle("hay", cuerpo.length > 0);
+  if (larga) $("resp").scrollTop = 0;
+  requestAnimationFrame(hayMas);
+}
+function hayMas() {
+  const r = $("resp");
+  r.classList.toggle("mas", r.classList.contains("larga") && r.scrollTop + r.clientHeight < r.scrollHeight - 4);
+}
+$("resp").addEventListener("scroll", hayMas);
+new ResizeObserver(hayMas).observe($("resp"));
+// los links de las respuestas se abren en tu navegador
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a[data-url]");
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  mandar({ tipo: "link", url: a.dataset.url });
+});
+$("cancelar").addEventListener("click", () => mandar({ tipo: "cancelar" }));
+$("tituloUso").addEventListener("click", (e) => { e.stopPropagation(); usoPedido = 0; pedirUso(); });
+$("posponer").addEventListener("click", (e) => { e.stopPropagation(); mandar({ tipo: "alarma", accion: "posponer" }); });
+$("ticker").addEventListener("click", () => { if (sonando && sonando.largo) mandar({ tipo: "alarma" }); });
+
+// botón de menú (engrane) y mover a 6 posiciones
+let posicionActual = new URLSearchParams(location.search).get("pos") || "arriba-centro";
+$("btnMenu").addEventListener("click", (e) => { e.stopPropagation(); mandar({ tipo: "ajustes" }); });
+let versionNueva = null;
+$("btnActualizar").addEventListener("click", (e) => {
+  e.stopPropagation(); mandar({ tipo: "actualizar" });
+  $("txtActualizar").textContent = "Actualizando…"; $("btnActualizar").disabled = true;
+});
+$("btnMover").addEventListener("click", (e) => { e.stopPropagation(); $("posiciones").classList.toggle("abierto"); marcarPos(); medirAbierta(); });
+// el menú ⋯: se abre debajo del botón, dentro de la isla; se cierra al picar fuera de él o al cerrarse la isla
+function cerrarMenu() {
+  $("controles").classList.remove("abierto"); $("posiciones").classList.remove("abierto");
+  const estaba = $("mas").classList.contains("abierto");
+  $("mas").classList.remove("abierto"); $("mas").setAttribute("aria-expanded", "false");
+  if (estaba) medirAbierta();
+}
+function medirAbierta() { if (abierta) setTimeout(() => abierta && mandar({ tipo: "expandir", valor: true, alto: medirAlto() }), 0); }
+$("mas").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const si = !$("controles").classList.contains("abierto");
+  if (!si) { cerrarMenu(); return; }
+  $("controles").classList.add("abierto"); $("mas").classList.add("abierto"); $("mas").setAttribute("aria-expanded", "true");
+  marcarPos(); marcarFondo(); medirAbierta();
+});
+$("controles").addEventListener("click", (e) => e.stopPropagation());
+isla.addEventListener("click", () => cerrarMenu());
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarMenu(); });
+$("burbuja").addEventListener("click", () => { usoPedido = 0; pedirUso(); });
+// fondo de la isla: vidrio o negro (se guarda en tu config)
+let fondoIsla = "vidrio", vidrioNativo = false;
+function marcarFondo() {
+  document.querySelectorAll("#fondos button").forEach((b) => b.classList.toggle("si", b.dataset.f === fondoIsla));
+}
+function aplicarFondo() {
+  const b = document.body.classList;
+  b.toggle("fondoVidrio", fondoIsla === "vidrio");
+  b.toggle("vidrio", fondoIsla === "vidrio" && vidrioNativo && !b.contains("claro"));
+  marcarFondo(); vidrioMover(500); formaVidrio(true);
+}
+document.querySelectorAll("#fondos button").forEach((b) => b.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (fondoIsla === b.dataset.f) return;
+  fondoIsla = b.dataset.f; aplicarFondo(); mandar({ tipo: "fondo", fondo: fondoIsla });
+}));
+// Notas: las 3 más nuevas sin tachar (las mismas de la app); la bolita las tacha, el + te deja escribir «anota …»
+function pintarNotas(m) {
+  const l = (m && m.lista) || [];
+  $("notasMas").textContent = m && m.total > l.length ? `${m.total}` : "";
+  $("notas").innerHTML = l.length ? l.map((n) => `<div class="nota"><button class="ck" data-id="${esc(n.id)}" title="Ya quedó" aria-label="Tachar"></button>` +
+    `<div><div class="t">${esc(n.texto)}</div>${n.sobre ? `<div class="s">${esc(n.sobre)}</div>` : ""}</div></div>`).join("")
+    : `<div class="vacio">Sin notas. Escribe «anota comprar pan» abajo o en la app.</div>`;
+  requestAnimationFrame(() => ajustarLienzo());
+}
+$("notas").addEventListener("click", (e) => {
+  const b = e.target.closest(".ck"); if (!b) return;
+  e.stopPropagation(); b.classList.add("si");
+  setTimeout(() => mandar({ tipo: "nota_hecha", id: b.dataset.id }), 250);
+});
+$("notaNueva").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const c = $("orden"); c.value = "anota "; c.focus(); c.setSelectionRange(c.value.length, c.value.length);
+});
+// Uso de Claude, desde el menú de la isla: se ve (o se quita) al momento y se guarda en tu config
+$("swUso").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const prender = $("swUso").getAttribute("aria-checked") !== "true";
+  $("swUso").setAttribute("aria-checked", prender ? "true" : "false");
+  document.body.classList.toggle("sinUso", !prender);
+  if (prender) { usoPedido = 0; pedirUso(); }
+  requestAnimationFrame(() => { ajustarAncho(true); ajustarLienzo(); });
+  mandar({ tipo: "uso_isla", prender });
+});
+function marcarPos() {
+  document.querySelectorAll("#posiciones i").forEach((d) => d.classList.toggle("sel", d.dataset.pos === posicionActual));
+  document.body.classList.toggle("abajo", posicionActual.startsWith("abajo"));
+  document.body.classList.toggle("esquina", /(izquierda|derecha)$/.test(posicionActual));
+  document.body.classList.toggle("izq", posicionActual.endsWith("izquierda"));
+  document.body.classList.toggle("der", posicionActual.endsWith("derecha"));
+  document.body.classList.toggle("lateral", posicionActual.startsWith("centro"));
+}
+document.querySelectorAll("#posiciones i").forEach((d) => d.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (d.dataset.pos === posicionActual) { $("posiciones").classList.remove("abierto"); return; }
+  posicionActual = d.dataset.pos;
+  mudarse(() => mandar({ tipo: "mover", pos: posicionActual }));
+}));
+// Cambiar de lugar: se desvanece, la ventana se va al lugar nuevo y, ya que llegó (Python avisa «movido»), aparece ahí
+// cerrada, con un resorte chiquito. Antes cambiaba de forma a la vista, se abría y se cerraba y brincaba de lugar
+let tMudanza = null;
+function mudarse(mover) {
+  const b = document.body.classList;
+  cerrarMenu();
+  b.add("mudando");
+  clearTimeout(tMudanza);
+  setTimeout(() => {
+    b.add("alInstante");
+    hover = false; fijadaHasta = 0;
+    if (abierta) { abierta = false; b.remove("abierta"); }
+    marcarPos(); centrarIsla(); ajustarAncho(true, true);
+    if (mover) mover();
+    tMudanza = setTimeout(llegar, 700);        // por si no llega el aviso
+  }, 170);
+}
+function llegar() {
+  clearTimeout(tMudanza);
+  const b = document.body.classList;
+  if (!b.contains("mudando")) return;
+  mandar({ tipo: "expandir", valor: false });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    b.remove("alInstante", "mudando"); b.add("llegando");
+    setTimeout(() => b.remove("llegando"), 600);
+    vidrioMover(700); enviarCaja();
+  }));
+}
+// el notch: al dar clic baja a Ónix
+$("notch").addEventListener("click", () => destello());
+marcarPos();   // aplica la forma (barra o esquina) desde que carga
+// la entrada de la isla corre una sola vez (ver body.yaAparecio en el CSS)
+isla.addEventListener("animationend", (e) => { if (e.animationName === "aparecer") document.body.classList.add("yaAparecio"); });
+setTimeout(() => document.body.classList.add("yaAparecio"), 1500);
+$("permitir").addEventListener("click", () => contestarPermiso(true));
+$("negar").addEventListener("click", () => contestarPermiso(false));
+$("quitarPermiso").addEventListener("click", () => {      // un permiso de Claude Code: se quita de aquí, sigue en su terminal
+  const p = permisos.shift(); if (!p) return;
+  if (!permisos.length) permisoGuardado = false;
+  mandar({ tipo: "permiso_quitar", id: p.id, cc: !!p.cc }); pintarPermiso();
+});
+// pegar una captura (Win + Shift + S y luego Ctrl + V): va con lo que escribas, como en el chat de la app
+let capturaPegada = null;
+const ORDEN_VACIA = $("orden").placeholder;
+function quitarCaptura() {
+  capturaPegada = null; $("entrada").classList.remove("con-captura"); $("capturaMini").removeAttribute("src");
+  $("orden").placeholder = ORDEN_VACIA;
+}
+$("orden").addEventListener("paste", (e) => {
+  const it = [...((e.clipboardData && e.clipboardData.items) || [])].find((x) => x.kind === "file" && /^image\//.test(x.type));
+  if (!it) return;                                     // texto: se pega como siempre
+  e.preventDefault();
+  const f = it.getAsFile();
+  if (!f) return;
+  if (f.size > 15 * 1048576) { $("orden").placeholder = "Esa imagen pesa más de 15 MB"; return; }
+  const lector = new FileReader();
+  lector.onload = () => {
+    capturaPegada = String(lector.result);
+    $("capturaMini").src = capturaPegada; $("entrada").classList.add("con-captura");
+    $("orden").placeholder = "Qué hago con esta captura";
+  };
+  lector.readAsDataURL(f);
+});
+$("orden").addEventListener("keydown", (e) => {
+  const texto = e.target.value.trim();
+  if (e.key === "Enter" && (texto || capturaPegada)) {
+    mandar(capturaPegada ? { tipo: "orden", texto, imagen: capturaPegada } : { tipo: "orden", texto });
+    e.target.value = ""; quitarCaptura();
+  }
+  if (e.key === "Escape") { if (capturaPegada) quitarCaptura(); else e.target.blur(); }
+});
+
+// un solo color para el uso (amarillo, el del anillo); naranja cuando ya va alto y rojo cuando casi se acaba
+const colorUso = (p) => p >= 90 ? "var(--mal)" : p >= 75 ? "#FF9F43" : "#FFD45C";
+const VENTANA_USO = { "5": 5 * 3600, "7": 7 * 86400, "m": 7 * 86400 };
+function reinicio(ts) {
+  if (!ts) return "";
+  const d = new Date(ts * 1000), hoy = new Date();
+  const hora = d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === hoy.toDateString()) return `se reinicia ${hora}`;
+  const dia = d.toLocaleDateString("es-MX", { weekday: "long" });
+  return `${dia} ${hora}`;
+}
+function pintarUso(id, dato) {
+  // ya pasó la hora en que se reiniciaba (o la sesión de 5 h no ha empezado): va en 0 %, no en «–». Antes, justo al
+  // reiniciarse, la pastilla se quedaba con un guion y el anillo vacío, y ya no se dividía
+  const ahoraS = Date.now() / 1000;
+  if (dato && dato.reinicia && dato.reinicia < ahoraS) dato = { ...dato, usado: 0, reinicia: null };
+  if (!dato && id === "5" && ultimoUso && (ultimoUso.semana || ultimoUso.modelo)) dato = { usado: 0, reinicia: null };
+  const p = dato ? Math.max(0, Math.min(100, dato.usado)) : null;
+  const ancho = (p ?? 0) + "%", color = colorUso(p ?? 0);
+  if ($("m" + id)) {
+    $("m" + id).textContent = p == null ? "–" : p + "%";
+    $("mb" + id).style.width = ancho; $("mb" + id).style.background = color;
+  }
+  $("b" + id).style.width = ancho; $("b" + id).style.background = color;
+  for (const pre of ["mm", "bb"]) {            // el anillo chiquito de la pastilla y el de la burbuja
+    const mm = $(pre + id);
+    if (mm) { const C = 2 * Math.PI * +mm.getAttribute("r"); mm.style.strokeDasharray = `${Math.max(.001, (p ?? 0) / 100 * C)} ${C}`; mm.style.stroke = color; }
+  }
+  const ar = $("ar" + id);
+  if (ar) { const C = 2 * Math.PI * +ar.getAttribute("r"); ar.style.strokeDasharray = `${(p ?? 0) / 100 * C} ${C}`; ar.style.stroke = color; }
+  if (id === "5") $("porc").textContent = p == null ? "–" : p + "%";
+  const cuando = p == null ? "" : reinicio(dato.reinicia);
+  $("r" + id).innerHTML = p == null ? "" : `<b>${p}%</b>${cuando ? " · " + esc(cuando) : ""}`;
+  // la rayita de ritmo: qué tanto de la ventana (5 h o la semana) ya pasó
+  const k = $("k" + id), dur = VENTANA_USO[id];
+  let f = null;
+  if (p != null && dato.reinicia && dur) f = 1 - (dato.reinicia - Date.now() / 1000) / dur;
+  if (k) {
+    const ver = f != null && f > 0.02 && f < 0.98;
+    k.classList.toggle("ver", ver);
+    if (ver) k.style.left = (f * 100).toFixed(1) + "%";
+  }
+  $("d" + id).textContent = p == null ? "" : reinicio(dato.reinicia);
+}
+let ultimoUso = null;
+setInterval(() => ultimoUso && recibir(ultimoUso), 60000);
+
+function hace(ts) {
+  const m = Math.round((Date.now() / 1000 - ts) / 60);
+  return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : `hace ${Math.round(m / 60)} h`;
+}
+let claudeEspera = null;   // proyecto de Claude Code que te está esperando (aprobar algo, contestar)
+let claudeTrabajando = [];   // sesiones de Claude Code trabajando ahorita
+let tareasActivas = 0, procesando = false;   // trabajos largos corriendo en segundo plano
+let grabando = null;         // {desde, nombre} mientras graba una clase o junta
+function duracion(seg) {
+  const m = Math.floor(Math.max(0, seg) / 60);
+  if (m < 1) return "<1 min";
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} h` + (m % 60 ? ` ${m % 60} min` : "");
+}
+function reposo() {
+  // prioridad: suena algo > Claude te necesita (amarillo) > Ónix trabajando > timer > Claude Code trabajando (coral) > nada
+  if (sonando && sonando.largo) { animo("alerta"); ticker(`<span class="tl"><span class="tn">${esc(sonando.texto)}</span></span>`); return; }
+  if (claudeEspera) {
+    animo("alerta");
+    ticker(`<span class="tl"><span class="tn"><span class="pre">Claude te espera en </span>${esc(claudeEspera)}<span class="post"> te espera</span></span></span>`, false, true);
+    return;
+  }
+  if (grabando) {
+    ticker(`<span class="tl"><span class="tn"><i class="rec"></i>Grabando${grabando.nombre ? " " + esc(grabando.nombre.charAt(0).toLowerCase() + grabando.nombre.slice(1)) : ""}</span>` +
+           `<span class="tt grab" data-desde="${grabando.desde}">${duracion(Date.now() / 1000 - grabando.desde)}</span></span>`, false, true);
+    return;
+  }
+  if (tareasActivas > 0) { animo("trabajando"); ticker(tareasActivas === 1 ? "Trabajando en tu encargo" : `Trabajando en ${tareasActivas} encargos`, true, true); return; }
+  const tm = timerCorriendo();
+  if (tm) {        // el html no cambia cada segundo (sin parpadeo): los números los llena el reloj de abajo
+    ticker(`<span class="tl"><span class="tn">${esc(tm.texto)}</span><span class="tt tm" data-fin="${tm.cuando}"></span></span>`, false, true);
+    setTimeout(contarTimers, 140);
+    return;
+  }
+  // Claude Code acaba de terminar algo (los primeros segundos): se dice cuál, en verde. Antes solo quedaba la gomita con
+  // un puntito verde pegado a la orilla de la pastilla y no se entendía qué pasó
+  let recien = [];
+  try { recien = sesionesClaude.filter((x) => estadoClaude(x, Date.now() / 1000) === "recien"); } catch (e) {}
+  if (recien.length) {
+    const x = recien[0], mas = recien.length - 1;
+    ticker(`<span class="tl"><span class="tn"><span class="lo">${esc(x.proyecto)}</span>${mas ? ` +${mas}` : ""}</span>` +
+           `<span class="tt">terminó</span></span>`, false, true);
+    return;
+  }
+  if (claudeTrabajando.length) {
+    const x = claudeTrabajando[0], mas = claudeTrabajando.length - 1;
+    ticker(`<span class="tl"><span class="tn"><span class="pre">Claude en </span><span class="cl">${esc(x.proyecto)}</span>${mas ? ` +${mas}` : ""}</span>` +
+           `<span class="tt">${duracion(Date.now() / 1000 - (x.desde || x.t))}</span></span>`, false, true);
+    return;
+  }
+  if (versionNueva) { ticker(`<span class="s">Versión ${esc(versionNueva)} lista para instalar</span>`, false, true); return; }
+  ticker("", false, true);          // en reposo no hay nada que decir: solo la gomita (y el anillo de uso)
+}
+let alReposo = null;
+function volverAReposo(seg = 6) {
+  clearTimeout(alReposo);
+  alReposo = setTimeout(() => { if (!["dormido", "trabajando", "pensando"].includes(o.animo) || (o.animo === "trabajando" && !tareasActivas && !procesando)) { animo("idle"); reposo(); } }, seg * 1000);
+}
+
+
+// ---------------------------------------------------------------- tarjetas (agenda, música, clima, dólar, listas)
+const ICO_TJ = {
+  ant: '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>',
+  pausa: '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>',
+  sig: '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>',
+};
+function tarjeta(m) {
+  const t = $("tarjeta");
+  if (!m) { t.innerHTML = ""; return; }
+  if (m.tipo_tj === "lista" && Array.isArray(m.items) && m.items.length) {
+    t.innerHTML = '<ul class="tj-lista">' + m.items.map((x) => {
+      if (Array.isArray(x)) return `<li><span class="tj-x">${esc(x[0])}</span><span class="tj-h">${esc(x[1] || "")}</span></li>`;
+      const r = /^(\d{1,2}:\d{2}|Todo el día)\s+(.*)$/.exec(String(x));
+      return r ? `<li><span class="tj-h">${esc(r[1])}</span><span class="tj-x">${esc(r[2])}</span></li>` : `<li class="solo"><span class="tj-x">${esc(x)}</span></li>`;
+    }).join("") + "</ul>";
+  } else if (m.tipo_tj === "musica") {
+    // la portada solo de Spotify o YouTube (nunca una imagen de cualquier sitio: cargarla ya es mandar una petición)
+    const cd = m.portada && /^https:\/\/([a-z0-9-]+\.)*(scdn\.co|spotifycdn\.com|ytimg\.com|googleusercontent\.com)\//.test(m.portada) && !/['"()\\]/.test(m.portada)
+      ? ` style="background-image:url('${esc(m.portada)}')"` : "";
+    t.innerHTML = `<div class="tj-musica"><div class="cd"${cd}></div><b>${esc(m.titulo)}</b><span>${esc(m.texto || "")}</span>` +
+      `<div class="ctl"><button data-m="anterior" aria-label="Anterior">${ICO_TJ.ant}</button><button data-m="pausa" aria-label="Pausa o seguir">${ICO_TJ.pausa}</button>` +
+      `<button data-m="siguiente" aria-label="Siguiente">${ICO_TJ.sig}</button></div></div>`;
+    t.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); mandar({ tipo: "medios", que: b.dataset.m }); }));
+  } else if (m.tipo_tj === "trabajo") {
+    // un trabajo de programar que terminó: qué hizo, qué cambió, cómo salieron las pruebas, y qué sigue
+    const lineas = (Array.isArray(m.lineas) ? m.lineas : []).map((x) => `<span>${esc(x)}</span>`).join("");
+    const juntar = m.juntar ? `<button class="${m.ok ? "uno" : ""}" data-tr="juntar">${m.ok ? "Juntar" : "Juntar igual"}</button>` : "";
+    const ver = m.juntar ? '<button data-tr="ver">Ver cambios</button>' : "";
+    const fuera = m.juntar ? '<button class="tenue" data-tr="descartar">Descartar</button>' : "";
+    t.innerHTML = `<div class="tj-trabajo"><b>${esc(m.titulo || "")}</b>${lineas}<div class="wk-botones">${juntar}${ver}${fuera}</div></div>`;
+    t.querySelectorAll("[data-tr]").forEach((b) => b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      mandar({ tipo: "trabajo", accion: b.dataset.tr, id: m.id });
+      if (b.dataset.tr !== "ver") tarjeta(null);
+    }));
+  } else if (m.tipo_tj === "dato" || m.tipo_tj === "clima") {
+    const valor = m.tipo_tj === "clima" ? `${Math.round(m.temp)}°` : m.valor;
+    const etq = m.tipo_tj === "clima" ? `${m.ciudad || ""}${m.descripcion ? ", " + m.descripcion : ""}. Máx ${Math.round(m.maxi)}°, mín ${Math.round(m.mini)}°` : (m.etiqueta || "");
+    t.innerHTML = `<div class="tj-dato"><b>${esc(valor)}</b><span>${esc(etq)}</span></div>`;
+  } else t.innerHTML = "";
+}
+document.querySelectorAll("#colores i").forEach((x) => x.addEventListener("click", (e) => {
+  e.stopPropagation();
+  ponerColor(x.dataset.c);
+  animo("feliz"); volverAReposo(2);
+  mandar({ tipo: "color", color: x.dataset.c });
+}));
+
+// ---------------------------------------------------------------- mensajes de Python
+let modoMostrar = "siempre";
+let gomitaDiscreta = false;        // Ajustes › «Cambia de color con lo que hace» apagado: siempre tu color (menos dormida)
+function ponerColor(color) {
+  const c = colorGomita(color);
+  COLORES.idle = COLOR_GOMITA[c]; document.documentElement.style.setProperty("--acento", COLOR_GOMITA[c][1]);
+  document.querySelectorAll("#colores i").forEach((x) => x.classList.toggle("si", x.dataset.c === c));
+}
+function aplicarApariencia(m) {
+  // tema
+  const claro = m.tema === "claro" || (m.tema === "sistema" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+  document.body.classList.toggle("claro", claro);
+  if (m.fondo) fondoIsla = m.fondo === "negro" ? "negro" : "vidrio";
+  document.body.classList.toggle("sinUso", !m.uso);          // las rayas de Claude: apagadas si no las prendiste
+  requestAnimationFrame(() => ajustarAncho(true));
+  $("swUso").setAttribute("aria-checked", m.uso ? "true" : "false");
+  if (typeof m.vidrio === "boolean") vidrioNativo = m.vidrio;
+  if (typeof m.vidrio_tipo === "string") document.body.dataset.vidrio = m.vidrio_tipo;
+  aplicarFondo();
+  // color de la gomita
+  if (m.color) ponerColor(m.color);
+  if (typeof m.discreta === "boolean") gomitaDiscreta = m.discreta;
+  // tamaño
+  const z = { chico: 0.85, mediano: 1, grande: 1.18 }[m.tamano] || 1;
+  document.body.style.zoom = z;
+  centrarIsla();
+  requestAnimationFrame(() => ajustarLienzo());
+  // modo de mostrar
+  const antes = modoMostrar;
+  modoMostrar = m.mostrar || "siempre";
+  document.body.classList.toggle("modohover", modoMostrar === "hover");
+  document.body.classList.toggle("modooculto", modoMostrar === "oculto");
+  if (modoMostrar !== "siempre" && antes !== modoMostrar) {
+    // lo acabas de esconder: que desaparezca ya, sin esperar a que se acabe el "acabo de hacer algo"
+    clearTimeout(window.__act); clearTimeout(window.__cerca);
+    document.body.classList.remove("activa", "cerca");
+    hover = false; fijadaHasta = 0; $("posiciones").classList.remove("abierto");
+    document.body.classList.add("alInstante");
+    setTimeout(() => document.body.classList.remove("alInstante"), 60);
+    actualizarApertura();
+  }
+}
+function destello(seg = 4) {
+  if (modoMostrar === "oculto") {
+    document.body.classList.add("activa");
+    clearTimeout(window.__act);
+    window.__act = setTimeout(() => document.body.classList.remove("activa"), seg * 1000);
+  }
+}
+function apagarDestello() {      // oculto: en cuanto ya no hay nada que ver, se va (sin quedarse segundos de más)
+  if (modoMostrar !== "oculto" || procesando || permisos.length || confirmando || wk || (sonando && sonando.largo)) return;
+  clearTimeout(window.__act);
+  window.__act = setTimeout(() => document.body.classList.remove("activa"), 250);
+}
+
+// dónde va a quedar la isla abierta (aunque todavía esté creciendo): mismo borde fijo que su posición
+function cajaFinal() {
+  const r = isla.getBoundingClientRect(), k = escalas().rect;
+  const w = Math.max(r.width, 420 * k), h = Math.max(r.height, (parseFloat(isla.style.getPropertyValue("--alto")) || 360) * k);
+  const b = document.body.classList;
+  const zc = $("zona").getBoundingClientRect();     // centrada: el centro de siempre (dividida, la pastilla va corrida)
+  const left = b.contains("izq") ? r.left : b.contains("der") ? r.right - w : (zc.left + zc.right) / 2 - w / 2;
+  const top = b.contains("abajo") ? r.bottom - h : b.contains("lateral") ? r.top + r.height / 2 - h / 2 : r.top;
+  return { left, top, right: left + w, bottom: top + h };
+}
+window.recibir = function (m) {
+  if (["saludo", "estado", "oido", "vivo", "aviso", "permiso", "confirmar"].includes(m.tipo)) destello();
+  switch (m.tipo) {
+    case "config":
+      nombre = m.nombre;
+      atajo = m.atajo.split("+").map((x) => x.trim()).map((x) => x === "space" ? "Espacio" : x[0].toUpperCase() + x.slice(1)).join(" + ");
+      $("orden").placeholder = "Escribe una orden";
+      $("hablar").title = atajo;
+      if (m.posicion) { posicionActual = m.posicion; marcarPos(); }
+      break;
+    case "apariencia":
+      aplicarApariencia(m);
+      break;
+    case "tarjeta":
+      tarjeta(m);
+      break;
+    case "saludo":
+      animo("feliz"); sonar("listo"); ticker(esc(m.texto)); volverAReposo(4);
+      break;
+    case "cursor": {
+      // el cursor llega en pixeles de la ventana; se pasa a como mide esta PC los rectángulos (ver escalas())
+      const esc_ = escalas(), k = esc_.rect / esc_.z;
+      const mx = m.x * k, my = m.y * k;
+      if (!o.cursor || Math.hypot(o.cursor.x - mx, o.cursor.y - my) > 2) o.cursorT = performance.now();
+      o.cursor = { x: mx, y: my };            // hacia dónde mirar se calcula en cada cuadro (ver apuntar())
+      // hover por posición real del cursor: sigue funcionando aunque la ventana se mueva
+      // Abierta, el área que cuenta es la del panel YA abierto, no la que lleva la animación: antes, si bajabas el
+      // cursor mientras crecía, quedaba «afuera» del pedazo que ya había crecido, se cerraba, volvía a abrirse... (el bug)
+      const zona = abierta ? cajaFinal() : $("zona").getBoundingClientRect();
+      const dentro = mx >= zona.left - 6 && my >= zona.top - 6 && mx <= zona.right + 6 && my <= zona.bottom + 6;
+      // Escondido (al pasar el mouse u oculto): solo se asoma si dejas el cursor ahí un momento, no al cruzar por
+      // encima rumbo a las pestañas del navegador. Y el panel grande solo se abre si la isla ya se está viendo.
+      const ahoraC = performance.now();
+      if (dentro) { if (!dentroDesde) dentroDesde = ahoraC; } else dentroDesde = 0;
+      const quieto = dentro && ahoraC - dentroDesde > 280;
+      const visible = modoMostrar === "siempre" || abierta ||
+        (modoMostrar === "hover" ? document.body.classList.contains("cerca") : document.body.classList.contains("activa"));
+      if (modoMostrar === "hover") {
+        if (quieto) { document.body.classList.add("cerca"); clearTimeout(window.__cerca); }
+        else if (!dentro) { clearTimeout(window.__cerca); window.__cerca = setTimeout(() => document.body.classList.remove("cerca"), 300); }
+      }
+      if (modoMostrar === "oculto") {
+        // el puntito de arriba: solo justo encima de él (antes era una franja de 640 px por donde pasan las pestañas)
+        const n = $("notch").getBoundingClientRect();
+        const enNotch = my >= n.top - 6 && my <= n.bottom + 10 && Math.abs(mx - (n.left + n.width / 2)) < n.width / 2 + 24;
+        if (enNotch) { if (!notchDesde) notchDesde = ahoraC; if (ahoraC - notchDesde > 280) destello(); } else notchDesde = 0;
+      }
+      // el cursor quieto no manda más mensajes: se vuelve a revisar solo para saber si ya se quedó ahí
+      if (!m.re && modoMostrar !== "siempre") { clearTimeout(window.__reCursor); window.__reCursor = setTimeout(() => window.recibir({ tipo: "cursor", x: m.x, y: m.y, re: 1 }), 320); }
+      // abrir: con el cursor un momentito encima (120 ms), no al pasar de largo; cerrar: 220 ms después de salir
+      const encima = dentro && ahoraC - dentroDesde > 120;
+      if (dentro && (visible || quieto) && (modoMostrar === "siempre" || visible)) {
+        clearTimeout(salida);
+        if (!hover) {
+          if (encima) { hover = true; actualizarApertura(); }
+          else { clearTimeout(window.__entra); window.__entra = setTimeout(() => window.recibir({ tipo: "cursor", x: m.x, y: m.y, re: 1 }), 130); }
+        }
+      }
+      else if (hover && !dentro) {
+        clearTimeout(salida); clearTimeout(window.__entra);
+        // al salir se cierra casi al instante (90 ms: solo para que no parpadee si rozas la orilla)
+        salida = setTimeout(() => { hover = false; fijadaHasta = Math.min(fijadaHasta, performance.now()); actualizarApertura(); if (modoMostrar === "oculto") apagarDestello(); }, 90);
+      }
+      break;
+    }
+    case "nivel":
+      o.objNivel = m.valor;
+      break;
+    case "estado":
+      procesando = ["escuchando", "siguiendo", "oyendo", "pensando", "trabajando"].includes(m.valor);
+      if ((m.valor === "escuchando" || m.valor === "siguiendo") && o.animo !== m.valor) sonar("escucha");
+      if (m.valor === "triste") sonar("error");
+      if (m.valor === "pensando" && o.animo !== "pensando") sonar("oido");
+      animo(m.valor);
+      if (["escuchando", "siguiendo", "oyendo", "pensando"].includes(m.valor)) tarjeta(null);   // otra orden: la tarjeta de antes se va
+      {                                                          // micrófono o «detener» (un cuadrito), sin texto
+        const oye = ["escuchando", "siguiendo", "oyendo"].includes(m.valor);
+        $("hablar").innerHTML = oye ? ICO_DETENER : ICO_MIC; $("hablar").classList.toggle("oye", oye);
+        $("hablar").setAttribute("aria-label", oye ? "Detener" : "Hablar");
+      }
+      if (m.valor === "escuchando") ticker("Escuchando", true);
+      else if (m.valor === "siguiendo") ticker("Te escucho", true);
+      else if (m.valor === "oyendo") ticker("Dime");
+      else if (m.valor === "pensando") ticker(m.texto ? esc(m.texto) : "Procesando", !m.texto);
+      else if (m.valor === "trabajando") ticker(esc(m.texto || "Trabajando"), true);
+      else if (m.texto) { ticker(esc(m.texto)); respuesta(m.texto); }
+      else if (m.valor === "idle") { reposo(); apagarDestello(); }  /* solo la barra compacta; el panel abre al acercar el cursor */
+      if (!["escuchando", "siguiendo", "oyendo", "pensando", "trabajando", "dormido"].includes(m.valor))
+        volverAReposo(m.texto && m.texto.length > 110 ? Math.min(45, 7 + m.texto.length / 20) : 7);
+      if (m.valor !== "escuchando" && m.valor !== "siguiendo") o.objNivel = 0;
+      break;
+    case "grabando":
+      grabando = m.desde ? { desde: m.desde, nombre: m.nombre || "" } : null;
+      if (!procesando && !confirmando && !permisos.length) reposo();
+      break;
+    case "tareas": {
+      $("tareas").textContent = m.n ? (m.n === 1 ? "1 trabajo en curso" : `${m.n} trabajos en curso`) : "";
+      const antes = tareasActivas;
+      tareasActivas = m.n || 0;
+      const quieto = !procesando && !permisos.length && !confirmando;
+      if (quieto && (tareasActivas > 0 || antes > 0)) { if (o.animo === "trabajando") animo("idle"); reposo(); }
+      break;
+    }
+    case "vivo":
+      $("ticker").classList.remove("espera"); $("ticker").style.opacity = 1;
+      $("ticker").textContent = m.texto; respuesta(m.texto);
+      if (!["pensando", "trabajando"].includes(o.animo)) animo("pensando");
+      break;
+    case "oido":
+      $("escuche").textContent = `Escuché: ${m.texto}`;
+      $("secResp").classList.remove("quitada");
+      break;
+    case "aviso":
+      sonar(m.clase === "alerta" ? "aviso" : "listo");
+      isla.classList.add(m.clase === "alerta" ? "aviso" : "ok");
+      setTimeout(() => isla.classList.remove("ok", "aviso"), 4500);
+      break;
+    case "confirmar": {
+      confirmando = true; document.body.classList.add("confirmando"); animo("alerta");
+      let n = m.segundos;
+      const paso = () => { ticker(`Enviando en ${n} <span class="s">${esc(m.texto)}</span>`); n--; };
+      paso(); confirmarTimer = setInterval(() => n >= 0 && paso(), 1000);
+      break;
+    }
+    case "permiso":
+      permisoGuardado = false; permisos.push(m); pintarPermiso(); sonar("aviso"); animo("alerta");
+      break;
+    case "clic_fuera": {
+      // picaste en otra parte de la pantalla: el aviso de permiso se quita (los de Claude Code siguen esperando en la
+      // terminal; los de Ónix cuentan como «no») y lo que estaba fijo se cierra
+      // Antes contaba como «Negar» y el trabajo se cortaba. Ahora la tarjeta solo se guarda: sigue esperando tu
+      // respuesta (aquí al pasar el mouse, o en el cel) y la isla se cierra con «Falta tu permiso» a la vista.
+      if (permisos.length) {
+        permisoGuardado = true;
+        if (o.animo === "alerta") animo("idle");
+      }
+      fijadaHasta = 0; cerrarMenu(); actualizarApertura();
+      break;
+    }
+    case "movido":
+      if (m.pos && m.pos !== posicionActual) { posicionActual = m.pos; mudarse(null); setTimeout(llegar, 260); }
+      else llegar();
+      break;
+    case "permiso_fin":
+      permisos = permisos.filter((x) => x.id !== m.id); pintarPermiso();
+      break;
+    case "confirmar_fin":
+      clearInterval(confirmarTimer); confirmando = false; document.body.classList.remove("confirmando");
+      break;
+    case "notas":
+      pintarNotas(m);
+      break;
+    case "uso":
+      ultimoUso = m;
+      pintarUso("5", m.sesion); pintarUso("7", m.semana);
+      $("um").classList.toggle("oculto", !m.modelo);
+      if (m.modelo) { $("nm").textContent = `Semanal, ${m.modelo_nombre}`; pintarUso("m", m.modelo); }
+      {
+        const edad = m.t ? Date.now() / 1000 - m.t : 0;      // Anthropic limita la consulta: que se note si el dato es viejo
+        $("usoError").textContent = m.error || (edad > 480 ? `Dato de hace ${duracion(edad)}, Anthropic limita qué tan seguido se consulta` : "");
+        $("medidores").classList.toggle("viejo", edad > 900);
+      }
+      break;
+    case "actualizacion":
+      versionNueva = m.version || null;
+      document.body.classList.toggle("hayVersion", !!versionNueva);
+      $("txtActualizar").textContent = versionNueva ? `Actualizar a ${versionNueva}` : "Actualizar Ónix";
+      if (enReposo && !procesando) reposo();
+      break;
+    case "sesiones":
+      sesionesClaude = m.lista || [];
+      pintarClaude();
+      break;
+    case "recordatorios":
+      pendientes = m.lista || [];
+      pintarPendientes();
+      if (enReposo && !procesando && !confirmando && !permisos.length) reposo();
+      break;
+    case "sonando": {
+      clearInterval(timbre); sonando = m; destello(m.largo ? 200 : 10);
+      animo("alerta"); respuesta(m.texto); $("escuche").textContent = "";
+      ticker(`<span class="tl"><span class="tn">${esc(m.texto)}</span></span>`);
+      if (m.largo) {
+        document.body.classList.add("sonando"); $("cancelar").textContent = "Parar";
+        let k = 0; sonar(m.clase, k++);
+        timbre = setInterval(() => sonar(m.clase, k++), m.clase === "alarma" ? 1500 : 1300);
+        setTimeout(() => { if (sonando === m) recibir({ tipo: "alarma_fin" }); }, 180000);   // por si Python no avisa
+      } else {
+        sonar("recordatorio"); setTimeout(() => sonar("recordatorio"), 1300);
+        isla.classList.add("aviso"); setTimeout(() => isla.classList.remove("aviso"), 9000);
+        fijar(9); sonando = null; volverAReposo(12);
+      }
+      break;
+    }
+    case "walkie":
+      walkie(m);
+      break;
+    case "alarma_fin":
+      clearInterval(timbre); timbre = null;
+      if (sonando) { sonando = null; document.body.classList.remove("sonando"); $("cancelar").textContent = "Cancelar"; animo("idle"); reposo(); apagarDestello(); }
+      break;
+  }
+};
+
+// ---------------------------------------------------------------- Walkie: una nota de voz de un amigo
+// Python manda {tipo: "walkie", accion: nuevo|forma|sonando|oida|grabando|nivel|enviado|error|fin|silencio}
+const WK_PLAY = '<svg class="tri" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 1.6v8.8L10.4 6z"/></svg>';
+const WK_STOP = '<svg viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="2" width="8" height="8" rx="1.5"/></svg>';
+const WK_MIC = '<svg viewBox="0 0 12 12" fill="currentColor"><rect x="4" y="1" width="4" height="7" rx="2"/><path d="M2.5 6a3.5 3.5 0 0 0 7 0" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+let wkNiveles = [];                          // mientras grabas: los últimos niveles de tu voz (corren de derecha a izquierda)
+function wkForma(n) {
+  const f = Array.isArray(n.forma) && n.forma.length >= 8 ? n.forma : null;
+  if (!f) return Array.from({ length: 48 }, () => 8);           // todavía sin forma: línea bajita y pareja
+  return f.map((v) => Math.max(6, Math.min(100, Math.round(v))));
+}
+// la onda se dibuja en un SVG (dos capas: gris atrás, lila adelante recortada hasta donde va): barras de 2 px, puntas redondas
+function wkOndaSVG(altos, clase) {
+  const n = altos.length, paso = 4, W = n * paso, H = 26, w = 2;   // cada barra: 2 de ancho y 2 de aire (se estira al ancho real)
+  const barras = altos.map((h, i) => {
+    const alto = Math.max(2, (h / 100) * H), x = i * paso + (paso - w) / 2, y = (H - alto) / 2;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${alto.toFixed(1)}" rx="${(w / 2).toFixed(1)}"/>`;
+  }).join("");
+  return `<svg class="${clase}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" fill="currentColor">${barras}</svg>`;
+}
+function wkPintarOnda(altos, fuerza = false) {
+  const caja = $("wkOnda"), firma = altos.join(",");
+  if (!fuerza && caja.dataset.firma === firma) return;
+  caja.dataset.firma = firma;
+  caja.innerHTML = wkOndaSVG(altos, "fondo") + wkOndaSVG(altos, "frente");
+}
+function wkAvance(f) {                        // 0..1: hasta dónde va la nota (recorta la capa lila)
+  const fr = $("wkOnda").querySelector(".frente");
+  if (fr) fr.style.clipPath = `inset(0 ${Math.max(0, 100 - f * 100).toFixed(2)}% 0 0)`;
+}
+function wkHace(t) {
+  const s = Math.max(0, Date.now() / 1000 - t);
+  return s < 45 ? "ahorita" : s < 3600 ? `hace ${Math.max(1, Math.round(s / 60))} min` : `hace ${Math.round(s / 3600)} h`;
+}
+function mmss(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+const wkBoton = (texto, accion, clase = "") => `<button class="${clase}" data-wk="${accion}">${texto}</button>`;
+function pintarWalkie() {
+  const caja = $("walkie");
+  document.body.classList.toggle("walkie", !!wk);
+  if (!wk) { actualizarApertura(); return; }
+  const n = wk.nota, est = wk.estado;
+  caja.style.setProperty("--c", n.color || "#B8A1FF");
+  caja.className = est;
+  $("wkAv").innerHTML = `${esc((n.nombre || "?").trim().charAt(0).toUpperCase())}<span class="nuevo"></span>`;
+  $("wkN").textContent = est === "grabando" ? `Para ${n.nombre}` : n.nombre;
+  $("wkS").innerHTML = est === "grabando" ? `<span class="rec"></span>Grabando` : est === "sonando" ? "Sonando"
+    : est === "enviado" ? "Enviada" : est === "error" ? esc(wk.texto || "No se pudo") : est === "oida" ? "Ya la oíste"
+    : `Nota de voz · ${wkHace(n.t)}`;
+  $("wkPlay").innerHTML = est === "grabando" ? WK_MIC : est === "sonando" ? WK_STOP : WK_PLAY;
+  $("wkPlay").dataset.wk = est === "grabando" ? "mandar" : est === "sonando" ? "cancelar" : "oir";
+  $("wkPlay").setAttribute("aria-label", est === "grabando" ? "Mandar" : est === "sonando" ? "Parar" : "Oír");
+  if (est === "grabando") { wkPintarOnda(wkNiveles.length ? wkNiveles : Array.from({ length: 48 }, () => 6), true); wkAvance(1); }
+  else { wkPintarOnda(wkForma(n)); if (est === "nueva") wkAvance(0); else if (est === "oida" || est === "enviado") wkAvance(1); }
+  $("wkDur").textContent = mmss(est === "grabando" ? (wk.seg || 0) : (n.dur || 0));
+  let b = "";
+  if (est === "nueva") b = wkBoton("Responder", "contestar", "uno") + wkBoton("Luego", "luego", "tenue");
+  else if (est === "sonando") b = wkBoton("Responder", "contestar", "uno");
+  else if (est === "oida") b = wkBoton("Responder", "contestar", "uno") + (wk.cola ? wkBoton("Siguiente", "luego", "tenue") : wkBoton("Listo", "luego", "tenue"));
+  else if (est === "grabando") b = wkBoton("Mandar", "mandar", "uno") + wkBoton("Cancelar", "cancelar", "tenue");
+  else if (est === "error") b = wkBoton("Cerrar", "luego", "tenue");
+  $("wkBotones").innerHTML = b;
+  $("wkCola").textContent = wk.cola && est !== "grabando" ? `${wk.cola} ${wk.cola === 1 ? "nota más" : "notas más"} en espera` : "";
+  actualizarApertura();
+  if (abierta) mandar({ tipo: "expandir", valor: true, alto: medirAlto() });
+}
+function wkProgreso(dur) {                       // la capa lila avanza con el tiempo mientras suena
+  cancelAnimationFrame(wkProg);
+  const t0 = performance.now();
+  const paso = () => {
+    const f = Math.min(1, (performance.now() - t0) / 1000 / Math.max(1, dur));
+    wkAvance(f);
+    if (f < 1 && wk && wk.estado === "sonando") wkProg = requestAnimationFrame(paso);
+  };
+  wkProg = requestAnimationFrame(paso);
+}
+function walkie(m) {
+  clearTimeout(wkCerrar);
+  switch (m.accion) {
+    case "nuevo":
+      wk = { nota: m.nota, estado: "nueva", cola: m.cola || 0 };
+      destello(30);
+      if (m.sonido) { sonar("walkie"); animo("alerta"); }
+      ticker(`<span class="tl"><span class="tn">${esc(m.nota.nombre)} <span class="s">te mandó una nota de voz</span></span></span>`);
+      wkCerrar = setTimeout(() => { if (wk && wk.estado === "nueva") { wk = null; pintarWalkie(); reposo(); } }, 120000);
+      break;
+    case "forma":
+      if (!wk || wk.nota.id !== m.id) return;
+      wk.nota.forma = m.forma;
+      break;
+    case "sonando":
+      if (!wk) return;
+      wk.estado = "sonando"; wk.nota.dur = m.dur || wk.nota.dur; animo("oyendo");
+      pintarWalkie(); wkProgreso(wk.nota.dur);
+      return;
+    case "oida":
+      if (!wk) return;
+      cancelAnimationFrame(wkProg);
+      wk.estado = "oida"; wk.cola = m.cola || 0; animo("idle");
+      wkCerrar = setTimeout(() => { if (wk && wk.estado === "oida") mandar({ tipo: "walkie", accion: "luego", id: wk.nota.id }); }, 45000);
+      break;
+    case "grabando":
+      if (!wk) return;
+      wk.estado = "grabando"; wk.seg = 0; wkNiveles = Array.from({ length: 48 }, () => 6); animo("escuchando"); sonar("escucha");
+      ticker(`<span class="tl"><span class="tn">Grabando para ${esc(wk.nota.nombre)} <span class="s">· suelta con Mandar</span></span></span>`);
+      break;
+    case "nivel": {
+      if (!wk || wk.estado !== "grabando") return;
+      wk.seg = m.seg || 0;
+      wkNiveles.push(Math.max(6, Math.min(100, Math.round(m.v * 130)))); if (wkNiveles.length > 48) wkNiveles.shift();
+      wkPintarOnda(wkNiveles, true); wkAvance(1);
+      $("wkDur").textContent = mmss(wk.seg);
+      return;
+    }
+    case "enviado":
+      if (!wk) return;
+      wk.estado = "enviado"; animo("feliz"); sonar("enviado");
+      ticker(`Se la mandé a ${esc(m.nombre || wk.nota.nombre)}`);
+      break;
+    case "error":
+      if (!wk) wk = { nota: { id: "x", nombre: "Walkie", color: "#5C5E66", dur: 0, t: Date.now() / 1000 }, cola: 0 };
+      wk.estado = "error"; wk.texto = m.texto; animo("triste"); sonar("error");
+      wkCerrar = setTimeout(() => { if (wk && wk.estado === "error") { wk = null; pintarWalkie(); reposo(); } }, 8000);
+      break;
+    case "silencio":
+      if (m.valor) { ticker(`<span class="s">Walkie en silencio aquí · di «prende el walkie» para regresarlo</span>`); volverAReposo(6); }
+      return;
+    case "fin":
+      cancelAnimationFrame(wkProg);
+      wk = null; pintarWalkie();
+      if (!procesando) { animo("idle"); volverAReposo(2); }
+      apagarDestello();
+      return;
+  }
+  pintarWalkie();
+}
+$("walkie").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-wk]"); if (!b || !wk) return;
+  e.stopPropagation();
+  const accion = b.dataset.wk;
+  if (accion === "luego" && wk.estado === "error") { wk = null; pintarWalkie(); reposo(); return; }
+  mandar({ tipo: "walkie", accion, id: wk.nota.id });
+  if (accion === "cancelar" && wk.estado === "sonando") { cancelAnimationFrame(wkProg); wk.estado = "oida"; pintarWalkie(); }
+});
+$("wkMute").addEventListener("click", (e) => { e.stopPropagation(); mandar({ tipo: "walkie", accion: "silenciar", valor: true }); });
+
+// ---------------------------------------------------------------- recordatorios, timers y alarmas
+let pendientes = [], sonando = null, timbre = null;
+const NOMBRE_PEND = { timer: "Timer", alarma: "Alarma", recordatorio: "Recordatorio" };
+function reloj(seg) {
+  seg = Math.max(0, Math.ceil(seg - 0.02));      // cuenta regresiva: 0:01 hasta que de verdad se acaba
+  const h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), s = seg % 60, dd = (x) => String(x).padStart(2, "0");
+  return h ? `${h}:${dd(m)}:${dd(s)}` : `${m}:${dd(s)}`;
+}
+function horaDe(ts) {
+  const d = new Date(ts * 1000), hoy = new Date(), man = new Date(); man.setDate(hoy.getDate() + 1);
+  const h = d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === hoy.toDateString()) return h;
+  if (d.toDateString() === man.toDateString()) return `mañana ${h}`;
+  // solo el día de la semana si cae en los próximos 6 días; más lejos, con su fecha («vie 11 dic»), si no se lee
+  // como si fuera este viernes
+  const dias = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 86400000);
+  const sem = d.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "");
+  if (dias > 0 && dias < 7) return `${sem} ${h}`;
+  const fecha = d.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: d.getFullYear() !== hoy.getFullYear() ? "numeric" : undefined }).replace(".", "");
+  return `${sem} ${fecha}, ${h}`;
+}
+function timerCorriendo() {
+  const ahora = Date.now() / 1000;
+  return pendientes.filter((p) => p.tipo === "timer" && p.cuando > ahora).sort((a, b) => a.cuando - b.cuando)[0];
+}
+// Timers, alarmas y el apagado se ven como relojitos (un aro que se va vaciando o la carátula con las manecillas a la
+// hora de la alarma), en mosaicos de dos en dos que nunca se enciman. Lo demás (recordatorios) sigue en lista.
+const ES_RELOJ = (p) => ["timer", "alarma", "apagado"].includes(p.tipo);
+function dialReloj(p, ahora) {
+  const C = 2 * Math.PI * 15;
+  if (p.tipo === "alarma") {
+    const d = new Date(p.cuando * 1000), h = d.getHours() % 12, m = d.getMinutes();
+    const ah = (h + m / 60) * 30, am = m * 6;
+    const mano = (ang, largo, ancho) => {
+      const r = (ang - 90) * Math.PI / 180;
+      return `<line x1="20" y1="20" x2="${(20 + largo * Math.cos(r)).toFixed(2)}" y2="${(20 + largo * Math.sin(r)).toFixed(2)}" stroke-width="${ancho}"/>`;
+    };
+    const marcas = [0, 90, 180, 270].map((a) => { const r = (a - 90) * Math.PI / 180;
+      return `<line x1="${(20 + 12 * Math.cos(r)).toFixed(2)}" y1="${(20 + 12 * Math.sin(r)).toFixed(2)}" x2="${(20 + 14 * Math.cos(r)).toFixed(2)}" y2="${(20 + 14 * Math.sin(r)).toFixed(2)}" stroke-width="1.4"/>`; }).join("");
+    return `<svg class="dial alarma" viewBox="0 0 40 40" aria-hidden="true"><circle class="cara" cx="20" cy="20" r="17"/>` +
+           `<g class="marcas">${marcas}</g><g class="manos">${mano(ah, 8, 2.2)}${mano(am, 11.5, 1.6)}</g><circle cx="20" cy="20" r="1.8" class="eje"/></svg>`;
+  }
+  const total = Math.max(1, +p.duracion || Math.max(60, p.cuando - ahora));
+  const queda = Math.max(0, Math.min(1, (p.cuando - ahora) / total));
+  return `<svg class="dial ${p.tipo}" viewBox="0 0 40 40" aria-hidden="true"><circle class="pista" cx="20" cy="20" r="15"/>` +
+         `<circle class="aro" cx="20" cy="20" r="15" stroke-dasharray="${(queda * C).toFixed(2)} ${C.toFixed(2)}"/></svg>`;
+}
+function pintarPendientes() {
+  const ahora = Date.now() / 1000;
+  if (!pendientes.length) {               // vacío también se ve: así la isla abierta no se queda en blanco
+    $("pendientes").innerHTML = `<div class="vacio">Nada pendiente. Dile «recuérdame a las 6 llamar a mi mamá».</div>`;
+    return;
+  }
+  const relojes = pendientes.filter(ES_RELOJ).slice(0, 4), lista = pendientes.filter((p) => !ES_RELOJ(p));
+  const quitar = (p) => `<button class="x" data-id="${esc(p.id)}" title="${p.ajeno ? "Quitar (está en " + esc(p.de || "tu otra compu") + ")" : p.tipo === "apagado" ? "Cancelar el apagado" : "Quitar"}">×</button>`;
+  const mosaicos = relojes.length ? `<div class="relojes">` + relojes.map((p) => {
+    const grande = p.tipo === "alarma" ? horaDe(p.cuando) : reloj(p.cuando - ahora);
+    const chico = p.tipo === "timer" ? (p.texto || "Timer").replace(/^Timer de\s*/i, "Timer · ") : p.tipo === "alarma"
+      ? (/^Alarma/.test(p.texto) ? "Alarma" : p.texto) : p.texto;
+    const vivo = p.tipo !== "alarma" ? ` data-fin="${p.cuando}" data-total="${Math.max(1, +p.duracion || Math.max(60, p.cuando - ahora))}"` : "";
+    return `<div class="reloj ${p.tipo}"${vivo}>${dialReloj(p, ahora)}<div class="rj"><b>${esc(grande)}</b><span>${esc(chico)}</span></div>${quitar(p)}</div>`;
+  }).join("") + `</div>` : "";
+  $("pendientes").innerHTML = mosaicos + lista.slice(0, 4).map((p) => {
+    const texto = p.tipo === "timer" ? (p.texto || "Timer") : /^Alarma de las/.test(p.texto) ? "Alarma" : p.texto;
+    const cuando = p.tipo === "timer" ? reloj(p.cuando - ahora) : horaDe(p.cuando);
+    const k = p.enfoque ? "Enfoque" : (NOMBRE_PEND[p.tipo] || "");
+    return `<div class="pend ${p.tipo}"><span class="k">${k}</span><span class="n">${esc(p.enfoque ? p.texto.replace(/^Modo\s+/i, "") : texto)}</span>` +
+           `<span class="h">${esc(cuando)}</span><button class="x" data-id="${esc(p.id)}" title="${p.ajeno ? "Quitar (está en " + esc(p.de || "tu otra compu") + ")" : "Quitar"}">×</button></div>`;
+  }).join("") + (lista.length > 4 ? `<div class="vacio">y ${lista.length - 4} más</div>` : "");
+}
+$("pendientes").addEventListener("click", (e) => {
+  const b = e.target.closest(".x");
+  if (b) { e.stopPropagation(); mandar({ tipo: "rec_cancelar", id: b.dataset.id }); }
+});
+// Los números se cambian en su lugar (sin volver a armar nada) y cada 200 ms se revisa si ya cambió el segundo. Antes
+// el panel solo se repintaba estando abierto: al abrir la isla salía el número de la última vez y luego brincaba
+const C_ARO = 2 * Math.PI * 15;
+function contarTimers() {
+  const ahora = Date.now() / 1000;
+  document.querySelectorAll("#ticker .tm[data-fin]").forEach((x) => {
+    const t = reloj(+x.dataset.fin - ahora); if (x.textContent !== t) x.textContent = t;
+  });
+  document.querySelectorAll("#pendientes .reloj[data-fin]").forEach((r) => {
+    const fin = +r.dataset.fin, b = r.querySelector(".rj b"), aro = r.querySelector(".aro");
+    const t = reloj(fin - ahora); if (b && b.textContent !== t) b.textContent = t;
+    if (aro) aro.setAttribute("stroke-dasharray", `${(Math.max(0, Math.min(1, (fin - ahora) / +r.dataset.total)) * C_ARO).toFixed(2)} ${C_ARO.toFixed(2)}`);
+  });
+}
+setInterval(() => {     // el tiempo que lleva grabando
+  document.querySelectorAll("#ticker .grab[data-desde]").forEach((x) => { x.textContent = duracion(Date.now() / 1000 - +x.dataset.desde); });
+}, 15000);
+let quitadosHasta = 0;
+setInterval(() => { if (pendientes.length) contarTimers(); }, 200);
+setInterval(() => {
+  if (!pendientes.length) return;
+  // lo que ya pasó se quita de la lista (sin repintar cada segundo lo que no cambió)
+  const ahora = Date.now() / 1000, vencidos = pendientes.filter((p) => p.cuando < ahora - 60).length;
+  if (vencidos !== quitadosHasta) { quitadosHasta = vencidos; pintarPendientes(); }
+  const tm = timerCorriendo(), enTicker = document.querySelector("#ticker .tm[data-fin]");
+  if (enReposo && !procesando && !confirmando && !permisos.length && (!!tm !== !!enTicker)) reposo();
+}, 1000);
+
+// ---------------------------------------------------------------- Claude Code en la isla
+let sesionesClaude = [];
+const SIN_ACTIVIDAD = 12 * 60;   // si una sesión "trabajando" no da señales en 12 min, la cerraste o se colgó
+function estadoClaude(x, ahora) {
+  if (x.estado === "trabajando") return ahora - x.t < SIN_ACTIVIDAD ? "trabajando" : "pausa";
+  if (x.estado === "te necesita") return ahora - x.t < 1800 ? "necesita" : "pausa";
+  if (x.estado === "terminó") return ahora - x.t < 12 ? "recien" : "termino";
+  if (x.estado === "en segundo plano") return "fondo";    // contestó y dejó algo corriendo: todavía no termina
+  return "pausa";
+}
+function pintarClaude() {
+  const ahora = Date.now() / 1000, lista = sesionesClaude;
+  const nombres = { trabajando: "trabajando", necesita: "te necesita", recien: "terminó", termino: "terminó", pausa: "en pausa", fondo: "en segundo plano" };
+  $("sesiones").innerHTML = lista.length ? lista.map((x) => {
+    const e = estadoClaude(x, ahora), c = e === "recien" ? "termino" : e === "fondo" ? "trabajando" : e;
+    const cuando = e === "trabajando" ? duracion(ahora - (x.desde || x.t)) : hace(x.t);
+    // todas se pueden quitar menos la que está trabajando y la que dejó algo corriendo (un shell)
+    const x_ = e !== "trabajando" && e !== "fondo" && x.id ? `<button class="x" data-id="${esc(x.id)}" title="Quitar">×</button>` : "<span></span>";
+    return `<div class="sesion ${c}"><i class="p"></i><span class="n">${esc(x.proyecto)}</span><span class="e">${nombres[e]}</span><span class="h">${cuando}</span>${x_}</div>`;
+  }).join("") : `<div class="vacio">Sin sesiones recientes</div>`;
+  $("secClaude").classList.toggle("vacia", !lista.length);
+  // puntitos: las que trabajan, te necesitan o acaban de terminar (hasta 3)
+  const vivas = lista.map((x) => [x, estadoClaude(x, ahora)]).filter(([, e]) => ["trabajando", "necesita", "recien"].includes(e));
+  $("puntos").innerHTML = vivas.slice(0, 3).map(([x, e]) =>
+    `<i class="${e === "trabajando" ? "trabaja" : e === "necesita" ? "necesita" : "listo"}" title="${esc(x.proyecto)}"></i>`).join("");
+  document.body.classList.toggle("conPuntos", vivas.length > 0);
+  const antesTrabajando = claudeTrabajando.length, antesEspera = claudeEspera;
+  claudeTrabajando = vivas.filter(([, e]) => e === "trabajando").map(([x]) => x);
+  document.body.classList.toggle("claudeTrabaja", claudeTrabajando.length > 0);
+  // amarillo fijo mientras alguna sesión te necesite (se quita sola al atenderla)
+  const espera = vivas.find(([, e]) => e === "necesita");
+  claudeEspera = espera ? espera[0].proyecto : null;
+  document.body.classList.toggle("claudeEspera", !!claudeEspera);
+  const libre = !procesando && !permisos.length && !confirmando;
+  if (!libre) return;
+  if (antesEspera && !claudeEspera && o.animo === "alerta") animo("idle");
+  if (claudeEspera !== antesEspera || (claudeTrabajando.length > 0) !== (antesTrabajando > 0) || enReposo) reposo();
+}
+setInterval(() => sesionesClaude.length && pintarClaude(), 5000);
+$("sesiones").addEventListener("click", (e) => {
+  const b = e.target.closest(".x");
+  if (!b) return;
+  e.stopPropagation();
+  const fila = b.closest(".sesion"), id = b.dataset.id;
+  fila.classList.add("sale");
+  setTimeout(() => { sesionesClaude = sesionesClaude.filter((x) => x.id !== id); pintarClaude(); }, 180);
+  mandar({ tipo: "sesion_quitar", id });
+});   // tiempos, verde que se apaga, sesiones dormidas
+
+// ---------------------------------------------------------------- demo en navegador
+if (!window.qt) {
+  const ahora = Date.now() / 1000;
+  recibir({ tipo: "config", nombre: "Ónix", atajo: "ctrl+alt+space" });
+  recibir({ tipo: "uso", sesion: { usado: 14, reinicia: ahora + 7800 }, semana: { usado: 61, reinicia: ahora + 250000 }, modelo: { usado: 0, reinicia: ahora + 250000 }, modelo_nombre: "Fable" });
+  const qs = new URLSearchParams(location.search);
+  const demoClaude = {
+    trabaja: [{ proyecto: "mi-app", estado: "trabajando", t: ahora - 20, desde: ahora - 260 },
+              { id: "s2", proyecto: "mi-proyecto", estado: "terminó", t: ahora - 900 }],
+    dos: [{ proyecto: "mi-app", estado: "trabajando", t: ahora - 20, desde: ahora - 260 },
+          { proyecto: "onix", estado: "trabajando", t: ahora - 5, desde: ahora - 70 },
+          { proyecto: "mi-proyecto", estado: "terminó", t: ahora - 3 }],
+    espera: [{ proyecto: "mi-app", estado: "trabajando", t: ahora - 20, desde: ahora - 260 },
+             { proyecto: "onix", estado: "te necesita", t: ahora - 30 }],
+    nada: [{ id: "s2", proyecto: "mi-proyecto", estado: "terminó", t: ahora - 900 }],
+  };
+  recibir({ tipo: "sesiones", lista: demoClaude[qs.get("claude")] || demoClaude.nada });
+  recibir({ tipo: "oido", texto: "pon el último video de Luisito Comunica" });
+  recibir({ tipo: "estado", valor: "idle", texto: "Poniendo Luisito Comunica" });
+  const q = new URLSearchParams(location.search);
+  recibir({ tipo: "apariencia", tema: q.get("tema") || "oscuro", tamano: q.get("tamano") || "mediano", mostrar: q.get("mostrar") || "siempre", color: q.get("color") || "lila",
+    fondo: q.get("fondo") || "vidrio", vidrio: q.has("vidrio") });
+  if (q.get("tarjeta") === "agenda") setTimeout(() => { recibir({ tipo: "estado", valor: "feliz", texto: "Mañana tienes 3 cosas" });
+    recibir({ tipo: "tarjeta", tipo_tj: "lista", titulo: "Mañana", items: ["7:00  Cálculo", "13:00  Junta de equipo", "23:59  Entrega de Física"] }); }, 120);
+  if (q.get("tarjeta") === "musica") setTimeout(() => { recibir({ tipo: "estado", valor: "feliz", texto: "Ya suena Blinding Lights" });
+    recibir({ tipo: "tarjeta", tipo_tj: "musica", titulo: "Blinding Lights", texto: "The Weeknd" }); }, 120);
+  if (q.has("abierta")) hover = true;
+  if (q.get("version")) recibir({ tipo: "actualizacion", version: q.get("version") });
+  if (q.has("notas")) recibir({ tipo: "notas", total: 5, lista: [
+    { id: "n1", texto: "Comprar filamento PETG negro", sobre: "" },
+    { id: "n2", texto: "Preguntarle a Paula por el intake del robot", sobre: "VEX" },
+    { id: "n3", texto: "Revisar la cotización de las placas", sobre: "Pin" }] });
+  if (q.get("pend")) recibir({ tipo: "recordatorios", lista: [
+    { id: "a1", tipo: "timer", texto: "Timer de 10 minutos", cuando: ahora + 272 },
+    { id: "a2", tipo: "recordatorio", texto: "sacar la ropa de la lavadora", cuando: ahora + 1500 },
+    { id: "a3", tipo: "recordatorio", texto: "junta con Rodrigo", cuando: ahora + 80000 },
+    { id: "a4", tipo: "alarma", texto: "Alarma de las 7:00", cuando: ahora + 52000 }] });
+  if (q.get("sonando")) setTimeout(() => recibir({ tipo: "sonando", clase: q.get("sonando"), largo: q.get("sonando") !== "recordatorio",
+    texto: q.get("sonando") === "alarma" ? "Son las 7:00" : q.get("sonando") === "timer" ? "Se acabó el timer de 10 minutos" : "Oye, sacar la ropa de la lavadora" }), 500);
+  if (q.get("permiso")) setTimeout(() => recibir({ tipo: "permiso", id: 1, texto: q.get("permiso") }), 300);
+  if (q.get("animo")) setTimeout(() => recibir({ tipo: "estado", valor: q.get("animo"), texto: q.get("texto") }), 60);
+  if (q.get("nivel")) setInterval(() => recibir({ tipo: "nivel", valor: Math.random() * +q.get("nivel") }), 120);
+  recibir({ tipo: "cursor", x: 400, y: 120 });
+  if (!q.get("animo")) setTimeout(reposo, 300);
+}
+</script>
+</body>
+</html>

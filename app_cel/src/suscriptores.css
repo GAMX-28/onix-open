@@ -1,0 +1,65 @@
+/* Suscriptores: renglones con línea fina (sin tarjetas), las cifras en Condensed y las acciones debajo de cada quien */
+.sus-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 12px; padding: 18px 20px 0; }
+.sus-cifra { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sus-cifra b { font-size: 40px; line-height: 1; color: var(--tinta); }
+.sus-cifra span { color: var(--tinta-3); font-size: 15px; }
+.sus-nota { grid-column: 1 / -1; margin: 10px 0 0; color: var(--tinta-2); font-size: 15px; line-height: 1.4; }
+
+.sus-vacio { margin: 18px 16px 0; padding: 24px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.sus-vacio p { margin: 0; color: var(--tinta-2); font-size: 16px; line-height: 1.45; }
+.sus-vacio .btn { width: 100%; }
+
+.sus-persona { position: relative; padding: 12px 20px; }
+.sus-persona::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; height: 1px; background: var(--linea); }
+.sus-persona:last-child::after { display: none; }
+.sus-persona.cuenta { padding: 0; }
+.sus-linea { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; background: none; border: 0;
+  color: inherit; font: inherit; padding: 0; }
+.sus-persona.cuenta .sus-linea { padding: 12px 20px; min-height: 44px; }
+.sus-linea .cuerpo { flex: 1; min-width: 0; }
+.sus-linea .t { font-size: 17px; color: var(--tinta); overflow-wrap: anywhere; }
+.sus-linea .s { color: var(--tinta-3); font-size: 15px; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
+.sus-linea .valor { flex: none; color: var(--tinta-3); font-size: 14px; padding-top: 3px; }
+.sus-linea .chev { flex: none; color: var(--tinta-3); padding-top: 4px; transition: transform .2s var(--suave); }
+.sus-persona.abierta .chev { transform: rotate(90deg); }
+.sus-cita { margin-top: 6px; color: var(--tinta-2); font-size: 15px; line-height: 1.4; }
+.sus-estado { margin-top: 4px; color: var(--tinta-2); font-size: 15px; }
+.sus-estado.limitada, .sus-estado.suspendida, .sus-estado.gracia { color: var(--mal); }
+
+.sus-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sus-botones .btn { width: auto; flex: 1 1 140px; min-height: 44px; white-space: normal; }
+.sus-acciones { padding: 0 20px 14px; }
+.sus-acciones .sus-botones { margin-top: 8px; }
+.sus-info { color: var(--tinta-3); font-size: 14px; line-height: 1.45; margin-top: 6px; }
+.sus-nada .s { white-space: normal; }
+
+/* la hoja de confirmar (dos pasos) y la de añadir */
+.sus-hoja { padding: 4px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+.sus-hoja .btn { width: 100%; }
+.sus-txt { margin: 0; color: var(--tinta-2); font-size: 16px; line-height: 1.45; }
+.sus-txt.fuerte { color: var(--tinta); font-size: 17px; }
+.sus-tiempos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sus-tiempos button { min-height: 44px; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--linea); background: none;
+  color: var(--tinta-2); font: inherit; font-size: 15px; }
+.sus-tiempos button.si { background: var(--tinta); border-color: var(--tinta); color: var(--hoja); font-weight: 600; }
+.sus-tiempos button:focus-visible, .sus-linea:focus-visible { outline: 2px solid var(--tinta-2); outline-offset: 2px; }
+.sus-aviso { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; color: var(--tinta); font-size: 16px; }
+
+/* pagos por fuera y referidos */
+.sus-pagos { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.sus-pagos-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--tinta); font-size: 16px; font-weight: 600; }
+.sus-pagos-cab .sus-info { margin: 0; font-weight: 400; }
+.sus-pago { border-top: 1px solid var(--linea); padding-top: 8px; }
+.sus-pago-linea { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--tinta-2); font-size: 15px; }
+.sus-pago-linea b { font-size: 20px; color: var(--tinta); margin-right: 2px; }
+.sus-pago-linea .sus-info { margin: 0; flex: none; }
+.sus-comision { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; color: var(--tinta-2); font-size: 14px; }
+.sus-marca { flex: none; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linea); background: none;
+  color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; }
+.sus-marca.si { background: var(--campo); border-color: var(--campo); color: var(--tinta-2); font-weight: 400; }
+.sus-marca:focus-visible, .sus-mas:focus-visible { outline: 2px solid var(--tinta-2); outline-offset: 2px; }
+.sus-mas { align-self: flex-start; min-height: 44px; background: none; border: 0; padding: 0; color: var(--tinta); font: inherit; font-size: 15px; text-decoration: underline; }
+.sus-etq { color: var(--tinta-2); font-size: 14px; font-weight: 600; margin-bottom: -4px; }
+.sus-debe { color: var(--tinta); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { .sus-linea .chev { transition: none; } }
