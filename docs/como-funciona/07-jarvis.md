@@ -1,6 +1,8 @@
+*[English](../how-it-works/07-jarvis.md)*
+
 # Jarvis, el cerebro con Claude
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 `nucleo/jarvis.py` (3,988 líneas) es un solo Claude que se queda prendido. Usa el Claude Agent SDK (`ClaudeSDKClient`), recuerda la plática y contesta en streaming: la isla y la voz empiezan con la primera frase.
 
@@ -22,8 +24,8 @@
 
 ## Las herramientas, por grupo
 
-|: 115 360
 | Grupo | Herramientas |
+| --- | --- |
 | Apps y web | abrir_app, cerrar_app, abrir_url, navegar, pestana, ventana, teclas, buscar_vuelos |
 | Música y video | youtube_reproducir, youtube_buscar, spotify_reproducir, spotify_buscar, spotify_control, medios, medios_app, volumen, salida_audio |
 | Mensajes | whatsapp_mensaje, whatsapp_llamar, whatsapp_audio, whatsapp_leer, whatsapp_archivo, correo, correo_mandar, mensaje_al_celular, enviar_archivo |

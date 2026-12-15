@@ -1,3 +1,5 @@
+*[English](LICENSE.md)*
+
 # Licencia del hardware
 
 El diseño del Ónix Pin (placa base, esquemático, Gerbers, caja y piezas impresas en `pin/`) está bajo

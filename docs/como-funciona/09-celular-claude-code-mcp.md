@@ -1,3 +1,5 @@
+*[English](../how-it-works/09-celular-claude-code-mcp.md)*
+
 # El celular, Claude Code y MCP
 
 El control remoto de Ónix es la app del cel. Lo que escribes en su chat entra por `Cerebro.a_la_orden(texto, origen)`, la misma puerta que tu voz, y lo que Ónix te manda llega a la app por `nucleo/al_cel.py`. Antes ese papel lo hacía un bot de Telegram, que se quitó a principios de noviembre.
@@ -20,8 +22,8 @@ Desde la 5.21 hay alarmas insistentes. Si al ponerla dices «sí o sí», «a fu
 
 Tres scripts chiquitos conectan Claude Code con Ónix por 127.0.0.1:8765, en la PC y en la Mac. Los instala `instalar_hooks.py` en `~/.claude/settings.json` con respaldo y sin tocar tus otros hooks; si ya tenías una barra de estado, la guarda en `~/.onix/statusline_original.json` y la sigue mostrando.
 
-|: 22 36 42
 | Script | Hooks de Claude Code | Qué hace |
+| --- | --- | --- |
 | hook_onix.py | Stop, Notification, UserPromptSubmit, PostToolUse, SessionEnd | Le pasa el evento a Ónix: coral mientras trabaja, amarillo si te necesita, verde al terminar |
 | permiso_onix.py | PermissionRequest | Si estás en la compu no hace nada y Claude Code pregunta como siempre. Si no estás, Ónix manda la petición a la app con Permitir y Negar y aquí se espera tu respuesta |
 | statusline_onix.py | La barra de estado, en cada respuesta | Le pasa a Ónix tu uso del plan (`rate_limits` de 5 h y 7 días) |

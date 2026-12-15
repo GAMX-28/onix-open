@@ -1,13 +1,15 @@
+*[English](../how-it-works/29-pruebas.md)*
+
 # Pruebas para hacer
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Se quitaron las pruebas de lo que ya no existe; las del Pin se ajustaron a la 0.9.0.
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Se quitaron las pruebas de lo que ya no existe; las del Pin se ajustaron a la 0.9.0.*
 
 Hazlas en este orden antes de enseñar el prototipo o de darle Ónix a alguien. Cada una dice qué tiene que pasar; si no pasa, la última tabla dice dónde buscar.
 
 ## Antes de empezar
 
-|: 189 286
 | Prueba | Qué tiene que pasar |
+| --- | --- |
 | Reinicia Ónix con los cambios nuevos | La isla sale arriba con el color y tamaño que escogiste y onix.log no trae errores al arrancar |
 | Deja el firmware nuevo compilado y no toques el Pin un minuto | El Pin enseña «Actualizando» con las marcas de la orilla, se reinicia y /pin/estado trae el compilado nuevo |
 | Aprieta los cables del micrófono y deja el tornillo a tres cuartos | Al hablarle, el monitor serial sube el nivel bastante arriba del ruido |
@@ -20,8 +22,8 @@ Hazlas en este orden antes de enseñar el prototipo o de darle Ónix a alguien. 
 
 ## El Pin
 
-|: 189 286
 | Prueba | Qué tiene que pasar |
+| --- | --- |
 | Mantén la perilla y di «checa mis pendientes de la tarea» | Deja de escuchar como 1.2 s después de callarte; contesta la PC y sale el texto en el Pin |
 | Mira la pantalla de inicio | La hora arriba de los ojos y la temperatura con su dibujito abajo, con las letras suaves (en la redonda) |
 | Configuración › Centrar pantalla | Girando se corre la imagen; se queda igual después de reiniciar |
@@ -46,8 +48,8 @@ Hazlas en este orden antes de enseñar el prototipo o de darle Ónix a alguien. 
 
 ## La app, la nube y un cliente
 
-|: 189 286
 | Prueba | Qué tiene que pasar |
+| --- | --- |
 | Cierra sesión y entra con correo y contraseña desde la app del cliente | La pantalla de entrada manda al portal (`/api/entrar`) y regresas adentro sin pasar por el portal a mano |
 | Escribe mal la contraseña 8 veces | «Demasiados intentos, espera unos minutos» |
 | Ajustes › Agregar tu PC, baja el instalador en una PC limpia | El archivo se llama OnixSetup_<6 números>_<hex>.exe; al terminar, Ónix abre sola ya conectada, sin pedir dirección ni código |
@@ -56,8 +58,8 @@ Hazlas en este orden antes de enseñar el prototipo o de darle Ónix a alguien. 
 
 ## La app de iPhone y tu cuenta
 
-|: 189 286
 | Prueba | Qué tiene que pasar |
+| --- | --- |
 | Abre la app de Ónix en el iPhone | Sale la pantalla de arranque con los ojos y luego la de entrar o, si ya entraste, Face ID |
 | Entra con Google desde la app | Se abre Safari, eliges tu cuenta, regresa sola a la app (onix://) y quedas adentro |
 | Crea una cuenta con un correo nuevo | Llega un código de 6 números; con uno mal 5 veces ya no sirve y hay que pedir otro |
@@ -79,8 +81,8 @@ Hazlas en este orden antes de enseñar el prototipo o de darle Ónix a alguien. 
 
 Las de `curl` se corren desde cualquier compu con internet. Donde dice «la tabla», revísalo en el servidor con `sudo python3 /opt/onix/codigo/nube/clientes.py solicitudes` (o `comentarios`).
 
-|: 236 239
 | Prueba | Qué tiene que pasar |
+| --- | --- |
 | Abre onixpin.com en una ventana privada | Sale la página de Ónix, no la pantalla de entrar |
 | Ábrelo con tu sesión del portal abierta | Te manda directo a tu Ónix (303); `/inicio` enseña la página aunque tengas sesión |
 | Ábrelo desde la app de iPhone | Sale la pantalla de entrar (el User-Agent trae «OnixApp») |
@@ -89,7 +91,7 @@ Las de `curl` se corren desde cualquier compu con internet. Donde dice «la tabl
 | Pídela otra vez con el mismo correo y otra nota | Contesta ok, la fila se actualiza y NO llega un segundo aviso |
 | Pídela con `correo=hola` | 400 «Revisa tu correo.»; sin nombre: «Escribe tu nombre.» |
 | Seis invitaciones seguidas desde la misma red | La sexta: 429 «Ya enviaste varias solicitudes...». Ojo: el tope es por IP y se borra si reinicias el portal |
-| `curl -s -X POST -d "sitio=x&nombre=Robot&correo=r@ejemplo.com"https://onixpin.com/api/invitacion` | `{"ok": true}`, pero NO aparece en la tabla (el campo escondido lo delató) |
+| `curl -s -X POST -d "sitio=x&nombre=Robot&correo=r@ejemplo.com" https://onixpin.com/api/invitacion` | `{"ok": true}`, pero NO aparece en la tabla (el campo escondido lo delató) |
 | Un comentario de dos letras; luego uno normal sin correo | El primero: 400 «Escribe tu comentario.»; el segundo: ok, aparece en `comentarios` y llega el aviso |
 | Lo mismo con `Origin: https://onixpin.com` | 204 con `Access-Control-Allow-Origin: https://onixpin.com`, `Access-Control-Allow-Methods: POST` y `Vary: Origin` |
 | Regístrate con un correo que no está invitado | «Por ahora Ónix es solo con invitación...» y no se crea ninguna Ónix |
@@ -97,8 +99,8 @@ Las de `curl` se corren desde cualquier compu con internet. Donde dice «la tabl
 
 ## La isla: tarjetas y color
 
-|: 236 239
 | Prueba | Qué tiene que pasar |
+| --- | --- |
 | Toca anterior, pausa y siguiente en esa tarjeta | Spotify obedece; sin cuenta conectada, lo hacen las teclas de medios |
 | Di «Ónix» otra vez | En cuanto se pone azul (escuchando), la tarjeta de antes desaparece |
 | En el panel, toca el punto orquídea | La gomita cambia al instante, el punto queda marcado y config.json dice `"color_isla": "orquidea"` |
@@ -112,8 +114,8 @@ Las de `curl` se corren desde cualquier compu con internet. Donde dice «la tabl
 
 ## Spotify en la compu
 
-|: 236 239
 | Prueba | Qué tiene que pasar |
+| --- | --- |
 | Lo mismo con Spotify abierto y otra canción en pausa | Cambia a la que pediste y le da play |
 | En la Mac, la primera vez | macOS pide permiso para que Ónix controle Spotify (AppleScript); con permiso suena directo |
 | Con cuenta conectada (Premium): «pon ...» | «Poniendo...» y suena en esta compu, no en otro aparato |
@@ -123,8 +125,8 @@ Las de `curl` se corren desde cualquier compu con internet. Donde dice «la tabl
 
 ## La demo en la PC
 
-|: 189 286
 | Prueba | Qué tiene que pasar |
+| --- | --- |
 | Antes: en la Mac, Ajustes del Sistema › Privacidad y seguridad › Accesibilidad y Grabación de pantalla con Ónix prendido, y la API key en Ajustes | Usar la compu dice qué permiso falta antes de empezar; sin la API key contesta que la necesita |
 | «Ónix, hazme una PCB en KiCad de un parpadeador con un 555» | Abre KiCad si no está abierto y la isla va contando lo que hace: ve la pantalla donde está KiCad (también en el otro monitor), las teclas de una letra (A, W, M) funcionan y no se corta a la mitad (hasta 150 pasos) |
 | «Ónix, ¿qué tengo que entregar esta semana?» | Contesta en voz y en el Pin; luego entras a Entregas con la perilla |
@@ -133,8 +135,8 @@ Las de `curl` se corren desde cualquier compu con internet. Donde dice «la tabl
 
 ## Lo que no harías en vivo
 
-|: 189 286
 | Qué | Por qué |
+| --- | --- |
 | Comprar o reservar el vuelo | Ónix se queda en los resultados de Google Flights; dentro de la aerolínea sus calendarios fallan |
 | Mandarle WhatsApp a otra persona | Si lo enseñas, mándate uno a ti |
 | Cualquier cosa con pagos | Ónix se detiene antes de pagar, a propósito |
@@ -142,8 +144,8 @@ Las de `curl` se corren desde cualquier compu con internet. Donde dice «la tabl
 
 ## Si algo falla durante la demo
 
-|: 189 286
 | Si pasa esto | Revisa |
+| --- | --- |
 | El Pin no te entiende | Escucha sus grabaciones en audios_pin; si es puro zumbido, aprieta los cables del micro |
 | El Pin no se conecta | Misma red, Ónix abierto, puerto 8766 (y UDP 8769) permitidos en el firewall; en el serial, qué dice |
 | El Pin se fue a la nube aunque la PC está prendida | La PC cambió de IP o el puente no contesta en menos de un segundo; en un minuto regresa solo |

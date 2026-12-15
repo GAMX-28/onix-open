@@ -1,6 +1,8 @@
+*[English](../how-it-works/04-la-gomita.md)*
+
 # La gomita y las sesiones de Claude Code
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 La gomita enseña hasta 4 sesiones de Claude Code (las más recientes) con su proyecto, su estado y cuánto llevan. Los estados vienen de los hooks: `UserPromptSubmit` y `PostToolUse` = trabajando (coral), `Notification` de permiso o pregunta = te necesita (amarillo), `Stop` = terminó (verde), `SessionEnd` = se quita. Una sesión que lleva más de 3 horas sin señales se borra sola. Del lado de la página, `estadoClaude()` apaga a «en pausa» una «trabajando» sin señales en 12 min y una «te necesita» de más de 30 min.
 
@@ -42,8 +44,8 @@ Después de «pon X», la tarjeta de música sale por dos caminos. Si la respues
 
 El panel de la isla trae cuatro puntos de color (`#colores`, un `radiogroup`): lila, orquídea, chicle y perla. Al tocar uno, `ponerColor(c)` cambia `COLORES.idle` y la variable CSS `--acento` en ese momento (sin esperar a Python) y manda `{"tipo": "color", "color": c}`. `Cerebro.cambiar_color` lo acepta solo si está en `COLORES_GOMITA`, lo guarda como `color_isla` en config.json y llama a `aplicar_apariencia()`, que se lo vuelve a mandar a la página. El mismo ajuste está en la ventana de Ajustes (`nucleo/ajustes.py`) y en la app (`ajustes_cel.py` lo valida con `_uno_de(...)`; `app_cel/src/ajustes.jsx` lo enseña).
 
-|: 95 185 195
 | Color | Luz, medio y sombra | Nota |
+| --- | --- | --- |
 | lila (de fábrica) | `#efe9ff`, `#b39ffb`, `#6f56d9` | Igual a `COLORES.idle`, el reposo de siempre |
 | orquídea | `#f8e8ff`, `#d493f3`, `#9a4fc4` | Nuevo |
 | chicle | `#ffe8f5`, `#f491cc`, `#c9508f` | Reemplaza a «rosa» (`COLOR_VIEJO`) |

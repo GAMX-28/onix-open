@@ -1,3 +1,5 @@
+*[English](README.md)*
+
 # Colgar el Pin: collar o mosquetón (12 dic 2026)
 
 Idea: que el Pin (caja M6.9) se pueda traer colgado del cuello o enganchado a la mochila, sin dejar de ser un pin.

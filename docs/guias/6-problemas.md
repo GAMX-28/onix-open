@@ -1,3 +1,5 @@
+*[English](../guides/6-troubleshooting.md)*
+
 # 6. Problemas comunes
 
 Antes que nada, lee el log. Casi todo lo que falla deja una línea ahí.

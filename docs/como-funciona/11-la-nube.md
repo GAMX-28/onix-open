@@ -1,6 +1,8 @@
+*[English](../how-it-works/11-la-nube.md)*
+
 # Ónix en la nube
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Desde noviembre el portal corre sin root, los servidores del dueño escuchan solo en su red privada y la app tiene sesiones por dispositivo.
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Desde noviembre el portal corre sin root, los servidores del dueño escuchan solo en su red privada y la app tiene sesiones por dispositivo.*
 
 El servidor es una máquina virtual de Oracle Cloud con Ubuntu. Todo lo de Ónix corre ahí como servicios de systemd que arrancan solos con la máquina y se reinician si se caen (`Restart=always`, 3 a 5 s de espera). Las horas que cuentan «lo de hoy» se sacan con la zona `America/Mexico_City` (`_medianoche` en `nube/servidor.py`), no con la del servidor, para que «hoy» empiece a la misma hora que en tu cel.
 
@@ -14,8 +16,8 @@ Lo único que escucha directo hacia afuera es el UDP 51820 del WireGuard del Pin
 
 ## Los servicios
 
-|: 99 169 109 98
 | Servicio (systemd) | Qué corre | Usuario y carpeta | Escucha en |
+| --- | --- | --- | --- |
 | `onix-nube` | `servidor.py`: la app del cel, el panel, latidos, eventos, túnel, conector MCP, descargas | `onix` (de sistema, sin shell) en `/opt/onix-nube` | 8780 (http; el firewall solo deja Tailscale) |
 | `onix` | `nube_onix.py`: tu misma Ónix sin isla ni micrófono (`ONIX_NUBE=1`) | `ubuntu` en `~/onix` | puente 8766, biblioteca 8768 |
 | `onix-walkie` | `nube/walkie_hub.py`: el conmutador de notas de voz, uno por servidor | `ubuntu` | 127.0.0.1:8770 |
@@ -35,8 +37,8 @@ Ese «no puede» se cuida también al revés. `ubuntu` no es administrador: solo
 
 Tailscale Serve recibe https en un puerto del nombre `.ts.net` del servidor y lo pasa por http a un puerto local. El certificado lo saca Tailscale para el nombre de la máquina (en la consola de Tailscale hay que tener prendidos MagicDNS y «HTTPS Certificates»; `clientes.py preparar --tailscale` lo revisa con `tailscale status --self --json`). Como Tailscale da **un solo nombre por máquina** y no subdominios, cada servicio va en su propio puerto con una regla fija: **el puerto https es el interno + 443**. Cloudflare, en cambio, sí da un nombre por servicio, así que ahí todo va en el 443 y se distingue por el `Host`. `clientes.json` guarda en `modo` cuál de los dos usan los clientes; con `clientes.py mudar --dominio onixpin.com` pasaron de Tailscale a Cloudflare. La Ónix del dueño se queda en Tailscale.
 
-|: 105 115 255
 | Entrada | Va a | Qué es |
+| --- | --- | --- |
 | `.ts.net`:8443 | 8780 (`onix-nube`) | El panel y la app del dueño. `SUBIR_A_NUBE.command` lo publica con `tailscale serve --bg --https=8443`. |
 | `onixpin.com` (443) | 127.0.0.1:8700 (`onix-portal`) | La página pública y el portal de cuentas, por el túnel. |
 | `<slug>.onixpin.com`(443) | 127.0.0.1:9000, 9010... | La app de cada cliente, por el túnel. Una regla `ingress` por cliente; lo que no coincide con ningún nombre recibe `http_status:404`. |
@@ -53,8 +55,8 @@ El TLS lo termina Tailscale Serve (lo del dueño) o el borde de Cloudflare (lo p
 
 Cada cosa vive con el usuario que la necesita y con los permisos más cerrados que aguanta. Lo del dueño está en `/opt/onix-nube` y `~ubuntu`; lo compartido por los clientes en `/opt/onix`; lo de cada cliente en su casa.
 
-|: 145 257 73
 | Ruta | Qué tiene | Permisos |
+| --- | --- | --- |
 | `/opt/onix-nube/nube.json` | `token` (el de tus compus, va en `Authorization: Bearer`), `clave_panel`, `clave_widget`, `clave_mcp`, `puerto`; con portal también `portal_url`, `portal_secreto`, `slug`, `entrar_con_clave` y `dueno_correos`. Se crea solo con claves de `secrets.token_urlsafe(18)`. | 600, se vuelve a cerrar en cada arranque |
 | `/opt/onix-nube/nube.db` | SQLite con tres tablas: `eventos` (16 columnas, índice por hora), `latidos` (una fila por aparato: `dispositivo`, `t`, el JSON) y `compartido` (clave/valor que leen PC y nube: avisos ya mandados, `mcp_pc`, el avance de cada grabación como `trabajo:<id>`). | del usuario onix |
 | `/opt/onix-nube/subidas/` | El audio que subes desde la app, con su `<id>.json` (nombre y tipo). Se borra a los 2 días: es lo que permite «Reintentar» sin volver a subir. | onix |

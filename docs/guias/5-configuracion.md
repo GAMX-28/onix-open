@@ -1,3 +1,5 @@
+*[English](../guides/5-settings.md)*
+
 # 5. Configuración
 
 Ónix lee dos archivos y junta lo que traen:

@@ -1,3 +1,5 @@
+*[English](WIRING.md)*
+
 # Conexiones del Pin armado a mano (ESP32-S3-Zero)
 
 El Pin chico: una Waveshare ESP32-S3-Zero, la pantalla redonda GC9A01, el micrófono INMP441, un encoder EC11

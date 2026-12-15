@@ -1,12 +1,21 @@
+*[English](../how-it-works/06-el-camino-de-una-orden.md)*
+
 # El camino de una orden
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 Una orden pasa primero por reglas locales que no gastan nada, y solo si ninguna la entiende llega a Claude. Este es el recorrido de «Ónix, pon un timer de 5 minutos» dicho al micro de la PC:
 
-[[pasos Del micrófono a la acción | Vosk oye: Whisper confirma en paralelo | Corta: VAD y piso de ruido | Whisper: large-v3-turbo en la tarjeta de video | Cerebro rápido: `cerebro.py` y frases aprendidas | Jarvis: solo si no lo entendió | Acción: y contesta]]
+**Del micrófono a la acción**
 
-^ Las órdenes del Pin, de la app y las escritas en la isla entran en el paso 4 por la misma puerta: `Cerebro.a_la_orden(texto, origen)`.
+1. Vosk oye: Whisper confirma en paralelo
+2. Corta: VAD y piso de ruido
+3. Whisper: large-v3-turbo en la tarjeta de video
+4. Cerebro rápido: `cerebro.py` y frases aprendidas
+5. Jarvis: solo si no lo entendió
+6. Acción: y contesta
+
+*Las órdenes del Pin, de la app y las escritas en la isla entran en el paso 4 por la misma puerta: `Cerebro.a_la_orden(texto, origen)`.*
 
 1. **Oye su nombre** (`nucleo/voz.py`, 1,115 líneas). `sounddevice.RawInputStream` entrega bloques de 480 muestras (30 ms a 16 kHz, PCM de 16 bits, mono) a una `queue.Queue`. Vosk escucha todo el tiempo, sin internet, buscando «Ónix», y en cuanto lo oye empieza a grabar sin esperar a que acabes. Como Vosk cree oír «Ónix» a cada rato (la tele, gente platicando), `_confirmar_en_paralelo()` le pasa ese pedazo a Whisper en otro hilo mientras la grabación sigue: si Whisper no escribió el nombre, Ónix no se prende ni cambia la isla. Si Whisper no alcanza a contestar en 6 s, tampoco se prende (`_Confirmacion.esperar`). Se apaga con `confirmar_nombre: false`.
 

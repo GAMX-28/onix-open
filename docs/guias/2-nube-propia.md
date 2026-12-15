@@ -1,3 +1,5 @@
+*[English](../guides/2-own-cloud.md)*
+
 # 2. Tu nube propia
 
 La nube es un servidor Ubuntu que es tuyo. No es obligatoria, pero sin ella no hay app del cel ni respuestas con la compu apagada. Lo que hace:

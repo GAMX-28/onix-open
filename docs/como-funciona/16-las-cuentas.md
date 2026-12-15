@@ -1,6 +1,8 @@
+*[English](../how-it-works/16-las-cuentas.md)*
+
 # Las cuentas (portal)
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Desde noviembre el portal tiene además llaves de acceso, planes y cobros, y la página «Tu cuenta».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Desde noviembre el portal tiene además llaves de acceso, planes y cobros, y la página «Tu cuenta».*
 
 `nube/portal.py` (3,294 líneas, solo librería estándar más PyJWT para Apple) es la puerta de entrada de los clientes y también la del dueño. Uno por servidor: servicio `onix-portal`, con el usuario `onix-portal`, sin privilegios (las altas y bajas de Ónix se las pide a `nube/portal_ayudante.py`, que corre como root y escucha en un socket UNIX), escuchando en 127.0.0.1:8700. `url_portal()` arma su dirección: en modo Cloudflare `https://onixpin.com` (el de hoy), en modo Tailscale el mismo nombre `.ts.net` en el 9143.
 
@@ -8,8 +10,8 @@ Todas las páginas comparten el mismo HTML (`ESTILO` y `FIN`): los dos ojos que 
 
 ## cuentas.db
 
-|: 70 229 176
 | Tabla | Columnas | Para qué |
+| --- | --- | --- |
 | `cuentas` | `id` (16 hex), `correo` único, `nombre`, `hash`, `slug`, `google_sub`, `apple_sub`, `google_refresh`, `creada`, `verificada`, `totp`, `respaldo`, `totp_desde`, `totp_ultimo` | Una por persona. `slug` dice a qué Ónix entra. Las columnas de 2FA se agregan solas con `ALTER TABLE` si la base es vieja. |
 | `sesiones` | `token`, `cuenta`, `expira`, `creada` (esta última con `ALTER TABLE` en bases viejas) | Las sesiones del portal (galleta `onix_portal`). |
 | `codigos` | `cuenta`, `tipo`, `hash`, `expira`, `intentos`, `mandado` | Los códigos de 6 números por correo, solo su huella. |
@@ -67,8 +69,8 @@ Los hashes de antes eran N = 2^14 en formato `sal$hash`. `clave_ok` acepta los d
 
 Son cinco, y todos viven en memoria (`_fallos`, `_por_cuenta`, `_mandados`): si el portal se reinicia, se olvidan. Lo que sí queda en la base son los intentos de cada código y de cada paso a medias.
 
-|: 70 285 120
 | Freno | Regla | Dónde |
+| --- | --- | --- |
 | Por IP | 8 fallos en 15 minutos frenan a esa IP: 429 y 2 s de espera. Cuentan contraseñas malas, códigos de 2FA malos, registros con correo repetido o no invitado y reautenticaciones fallidas. | `_frenado`, lista `_fallos` (máximo 5,000) |
 | Por cuenta | Errores seguidos en un correo: 5 → 1 minuto, 8 → 5 minutos, 10 o más → 15 minutos. Un acierto lo borra. | `fallo_cuenta`, `cuenta_frenada` |
 | Segundo paso | El mismo freno por cuenta con la llave `2p-<id>`, más 0.6 s por error. | `POST /dos-pasos` |
@@ -189,8 +191,8 @@ Con `entrar_con_clave`, `pagina_entrar()` enseña la contraseña de siempre del 
 
 `mandar_correo` usa `smtplib.SMTP_SSL` (TLS desde el primer byte, timeout 20 s) contra el servidor y puerto de `correo.json`, por defecto Gmail en `smtp.gmail.com:465`, con una contraseña de aplicación de Google guardada en la carpeta de secretos del servidor (solo root). Contraseña de aplicación y no la de la cuenta: se puede revocar sola y no da acceso a nada más. Si no hay correo configurado, el registro deja entrar sin verificar (no se queda nadie atorado) y lo anota en el log. Los correos son texto plano:
 
-|: 173 302
 | Cuándo | Asunto |
+| --- | --- |
 | Registro y «Mandarme otro código» | «<código> es tu código de Ónix» (el código en el asunto: se ve en la notificación) |
 | Correo ya verificado | Bienvenido a Ónix |
 | Registro con un correo que ya tenía cuenta | Ya tienes cuenta de Ónix (con los links de entrar y olvidé) |

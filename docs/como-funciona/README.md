@@ -1,3 +1,5 @@
+*[English](../how-it-works/README.md)*
+
 # Cómo funciona Ónix por dentro
 
 La explicación completa del código, capítulo por capítulo: desde cómo arranca en la compu hasta el firmware del Pin.

@@ -1,3 +1,5 @@
+*[English](README.md)*
+
 # Placa base v1 del Ónix Pin
 
 Junta en una sola PCB de 2 capas (54 × 38 mm) todo lo que el Pin armado a mano lleva soldado con cables: la

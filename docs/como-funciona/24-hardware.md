@@ -1,3 +1,5 @@
+*[English](../how-it-works/24-hardware.md)*
+
 # El hardware
 
 Hay tres Pin. El prototipo en protoboard, que es donde se prueba todo. El Pin armado a mano con una placa chiquita (la ESP32-S3-Zero), que es nuevo en la 0.9.0. Y la placa M6.9L del Pin final, que está ruteada pero todavía no se puede mandar a hacer. Los GPIO de la Fase 1 son los mismos de la M6.9 donde se puede, para que el firmware cambie lo mínimo.
@@ -6,8 +8,8 @@ Hay tres Pin. El prototipo en protoboard, que es donde se prueba todo. El Pin ar
 
 Todo va a 3.3 V. El riel + es el 3V3 de la placa y el riel − es GND; solo el amplificador va a 5 V. Las piezas nuevas (pantalla redonda, INMP441 y amplificador) usan pines que no chocan con la OLED ni con el MAX4466, así que se prueban de una en una con el entorno `onix-proto-nuevo` o con los interruptores de `pines.h` (`PROTO_REDONDA`, `PROTO_INMP441`, `PROTO_BOCINA`). Está en `CONEXIONES-PROTO.md`.
 
-|: 28 28 44
 | Pieza | Pin de la pieza | Va a |
+| --- | --- | --- |
 | OLED 1.3" SH1106 (I2C 0x3C o 0x3D) | SDA / SCK / GND / VDD | GPIO 8 / GPIO 9 / riel − / riel + |
 | Perilla KY-040 | CLK / DT / SW / + / GND | GPIO 4 / GPIO 5 / GPIO 6 / riel + / riel − |
 | Micrófono MAX4466 | OUT / VCC / GND | GPIO 1 (ADC1 canal 0) / riel + / riel − |
@@ -25,8 +27,8 @@ Si la OLED se ve corrida 2 pixeles o con basura a un lado es una SSD1306: `OLED_
 
 Es el Pin chico: una Waveshare ESP32-S3-Zero (ESP32-S3FH4R2, con 4 MB de flash y 2 MB de PSRAM), la pantalla redonda GC9A01, el micrófono INMP441, un encoder EC11 suelto como corona, un botón para grabar y la batería con su TP4056. Sin bocina. Se compila con el entorno `onix-zero`; los pines están en el bloque `PROTO_ZERO` de `include/pines.h` y el diagrama en `CONEXIONES-ZERO.md`. Todo se suelda a las dos orillas de la placa, a los pines marcados GP1 a GP13, TX y RX; los pads de abajo no se usan.
 
-|: 16 42 42
 | En la Zero | Va a | Notas |
+| --- | --- | --- |
 | 3V3 | VCC de la pantalla y VDD del micrófono | Los dos se alimentan de aquí |
 | GND | GND de todo | Pantalla, micrófono, encoder, botón, divisor y TP4056 |
 | 5V | La pata de en medio del switch deslizable | Ese switch prende y apaga el Pin |
@@ -46,8 +48,8 @@ Es el Pin chico: una Waveshare ESP32-S3-Zero (ESP32-S3FH4R2, con 4 MB de flash y
 - **Lo que cambia en el firmware por tener 2 MB de PSRAM**: hasta 15 s de voz por vez (`VOZ_MAX_SEG`) y la grabación larga en pedazos de 5 s (`TROZO_SEG`). El LED de la placa (`PIN_LED_RGB`, GPIO 21) prende mientras graba.
 - **Se actualiza por cable.** Con 4 MB el firmware no cabe dos veces, así que `particiones_zero.csv` trae una sola partición de app y no hay actualización por Wi-Fi. Con el switch apagado se conecta el USB de la Zero y se corre `bash SUBIR_AL_PIN.command`, que reconoce la placa por el tamaño de su flash. Si la compu no la ve: mantener BOOT, conectar el cable y soltar.
 
-|: 34 66
 | Pieza | Medidas para la caja |
+| --- | --- |
 | ESP32-S3-Zero | 23.5 × 18 mm, más lo que sobresale el USB-C |
 | Pantalla GC9A01 de 1.28" | El vidrio redondo mide unos 32.4 mm y la parte que se ve, 30 mm |
 | Batería 752035 | 35 × 20 × 7.5 mm |
@@ -60,8 +62,8 @@ Es el Pin chico: una Waveshare ESP32-S3-Zero (ESP32-S3FH4R2, con 4 MB de flash y
 
 6 capas, 165 piezas, 3,933 pistas y 340 vías; el DRC sale en 0 errores. Las piezas principales:
 
-|: 22 78
 | Función | Pieza |
+| --- | --- |
 | Procesador | ESP32-S3R8 (8 MB de PSRAM) + flash Macronix MX25L6433F (8 MB) + cristal de 40 MHz |
 | Memoria para grabaciones | eMMC SanDisk SDINBDG4 de 16 GB, por SDMMC de 4 bits |
 | Pantalla | AMOLED redonda 1.2" 390 × 390 (DisplayModule DM-OLED12-667, panel AUO X120BLN02, driver W022), conector Hirose BM28B0.6-24DS |
@@ -72,8 +74,8 @@ Es el Pin chico: una Waveshare ESP32-S3-Zero (ESP32-S3FH4R2, con 4 MB de flash y
 | USB | USB-C GCT USB4500 con protecciones TI TPD4EUSB30 y TPD1S514 |
 | Antena | Johanson 2450AT18B0100001E |
 
-|: 32 18 32 18
 | Señal | GPIO | Señal | GPIO |
+| --- | --- | --- | --- |
 | Bocina BCLK / LRC / DOUT / SD | 9 / 10 / 11 / 12 | AMOLED CS / MOSI / SCK / DC | 13 / 14 / 15 / 16 |
 | PDM CLK / DATA A (MK1+MK2) | 6 / 7 (bus B en 8) | AMOLED RST / TE / SWIRE / EN | 17 / 18 / 21 / 48 |
 | Corona MT6701 SDA / SCL | 43 / 44 | AXP2101 SDA / SCL / IRQ | 4 / 5 / 1 |
@@ -85,7 +87,7 @@ SWIRE solo llega al panel si se monta R30 (pasa por el buffer U16 a 1.8 V). Los 
 
 **Son renders, no fotos: la M6.9 no se ha fabricado.** Salen de los STL del diseño M6.9 (casco, tapa, botón de silencio y deslizador de mute; `Onix-M6.9-caja-STL.zip`). Medido en el STL, el casco ocupa 41.3 × 36.0 × 13.8 mm. Lo que se ve en la pantalla son unos ojos pintados para ilustrar, no una captura del firmware.
 
-[[imagenes imagenes/cad/m69_tres_cuartos.png, imagenes/cad/m69_frente.png, imagenes/cad/m69_lado.png | 132 | Render del CAD M6.9, vista 3/4 ; De frente: 41 × 36 mm ; De lado: el grosor del casco]]
+*Render del CAD M6.9, vista 3/4 · De frente: 41 × 36 mm · De lado: el grosor del casco*
 
 ## Lo que falta para mandarla a hacer
 
@@ -97,4 +99,4 @@ Esta lista es la del 25 de octubre. En el repo no hay nada posterior que la camb
 4. Con 1, 2 y 3: rutear las 2 conexiones que faltan en J2 (PANEL_SWIRE y LCD_CS_1V8), DRC en 0 y revisar la vista 3D.
 5. Ya con la placa en la mano: confirmar con `axp::volcar()` el OTP real del AXP2101 y qué bits son apretar y soltar (el firmware lo tiene aislado en `axp2101.h`), y el voltaje final de carga cuando Grepow confirme la celda.
 
->! Mientras falten esos datos: no fabricar.
+> **Mientras falten esos datos: no fabricar.**

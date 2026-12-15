@@ -1,6 +1,8 @@
+*[English](../how-it-works/13-la-app-de-iphone.md)*
+
 # La app de iPhone
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Desde el 5 de noviembre la app de iPhone entra por onixpin.com y no por Tailscale.
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Desde el 5 de noviembre la app de iPhone entra por onixpin.com y no por Tailscale.*
 
 `app_ios/` es una app nativa hecha con Capacitor 8. No trae la app adentro: es un `WKWebView` que abre el portal de cuentas (`server.url`) y de ahí cada quien pasa a SU Ónix, que vive en el mismo servidor. La app web sigue siendo la misma `app.html`: un cambio se sube con `SUBIR_A_NUBE` y le llega al iPhone sin recompilar ni pasar por Xcode. Lo nativo es solo lo que una página no puede hacer: Face ID, la cortina del selector de apps, el ícono que cambia con el modo, vibraciones de verdad, el teclado sin barra de accesorios y el regreso de Google con `onix://`.
 
@@ -8,8 +10,8 @@ El proyecto de Xcode (`ios/`), `node_modules/`, `capacitor.config.json` y `direc
 
 ## Los plugins y para qué cada uno
 
-|: 165 310
 | Paquete (versión fija) | Para qué |
+| --- | --- |
 | `@capacitor/core`, `@capacitor/ios`, `@capacitor/cli` 8.5.3 | El puente JS-nativo, la plantilla del proyecto y `npx cap`. Capacitor 8 instala las dependencias de iOS con Swift Package Manager (`--packagemanager SPM`), sin CocoaPods ni Ruby. |
 | `@capacitor/app` 8.1.2 | `pause` y `resume` para Face ID, y `appUrlOpen` para recibir `onix://entrar`. |
 | `@capacitor/browser` 8.0.5 | Abre Google en `SFSafariViewController` (`presentationStyle: "popover"`) y lo cierra al regresar. |
@@ -26,8 +28,8 @@ Las versiones van fijas (sin `^`): un `npm install` en otra Mac trae exactamente
 
 Lo escribe `PREPARAR.command` con un Python corto a partir de `direccion.txt`, la dirección del portal (el mensaje del script todavía pide la de Tailscale, `https://...:9143`; con Cloudflare sería `https://onixpin.com`):
 
-|: 109 119 247
 | Campo | Valor | Por qué |
+| --- | --- | --- |
 | `appId` / `appName` | `mx.gamz.onix` / Ónix | El mismo identificador que el LaunchAgent de la Mac: un solo dominio de GAMZ. |
 | `server.url` | la dirección del portal | La app abre en las cuentas; el contenido es remoto. |
 | `server.allowNavigation` | una lista con solo el `hostname` del portal | Pensado para el modo Tailscale: el portal (9143) y cada Ónix (8443, 9443...) comparten el nombre `.ts.net` y solo cambian de puerto, así que se pasa de uno a otro sin salir de la app. Cualquier otro host Capacitor lo abre fuera, en Safari. **Pendiente:** con el portal en `onixpin.com` la app de un cliente vive en `<slug>.onixpin.com` y la del dueño en su `.ts.net`; ninguno de los dos está en esta lista tal como la escribe hoy `PREPARAR.command`. |
@@ -64,8 +66,8 @@ Se corre en la Mac (`cd ~/dev/onix/app_ios && ./PREPARAR.command`) las veces que
 
 10. `npx cap sync ios` y `npx cap open ios`: en Xcode escoges tu iPhone conectado por cable y le das al botón de Play.
 
-|: 149 150 176
 | Llave de Info.plist | Valor | Para qué |
+| --- | --- | --- |
 | `CFBundleDisplayName` | Ónix | El nombre bajo el ícono, con acento. |
 | `NSMicrophoneUsageDescription` | grabar clases y juntas, walkie, hablarle | Sin este texto iOS mata la app al pedir el micrófono. |
 | `NSCameraUsageDescription` | foto al pizarrón, QR del Pin | Igual para la cámara. |

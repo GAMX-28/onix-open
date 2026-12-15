@@ -1,3 +1,5 @@
+*[English](../guides/3-phone-app.md)*
+
 # 3. La app del cel
 
 La app del cel es una página web instalable (PWA) que sirve tu propia nube. No se baja de ninguna tienda y no hay que instalar nada más en el cel: la abres en el navegador, la agregas a tu pantalla de inicio y desde ahí se abre como cualquier app. El código está en `app_cel/` y ya compilado en `nube/app.html`.

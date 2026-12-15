@@ -1,9 +1,11 @@
+*[English](../how-it-works/23-caratulas-propias.md)*
+
 # Las carátulas propias del Pin
 
 La pantalla de inicio son los ojos, de fábrica con la hora arriba y el clima abajo (con Tu carátula, lo que escojas y un aro opcional). Girando la perilla pasas por el carrusel: primero las carátulas que manda Ónix, en el orden de la app, y al final las cuatro propias del Pin (`NATIVAS = 4`). Un clic entra; mantener sale y te regresa a la carátula de donde entraste (`app_origen`), no a los ojos. En la 0.9.0 se quitaron los juegos: ya no existe `include/juegos.h`.
 
-|: 27 23 50
 | Carátula | De dónde sale | Al darle clic |
+| --- | --- | --- |
 | Timer (si corre uno), Grabación, Música | Ónix, solo mientras aplican | Música: siguiente, anterior, pausa y volumen de la PC (cada paso es 2%; girando rápido, de 3 en 3) |
 | Hora, Clima, Agenda, Entregas, Notificaciones | Ónix, las que escogiste en la app | La lista completa; clic en un renglón enseña su detalle y al cerrarlo regresas a la lista, en el mismo renglón |
 | Walkie | Ónix (el conmutador de la nube) | Las notas de voz que no has oído y a quién hablarle |
@@ -14,9 +16,9 @@ La pantalla de inicio son los ojos, de fábrica con la hora arriba y el clima ab
 | Timers y alarmas | Pin y Ónix (`avisos`) | Los que tienes puestos; un clic pide otro para cancelar («Clic otra vez para cancelar») |
 | Configuración | Pin (`app_config`) | Las 22 filas de abajo |
 
-[[esferas imagenes/pin | 5 | nativa_timer_corre: Timer, con uno corriendo ; nativa_alarma_puesta: Alarma, con una puesta ; nativa_avisos_dos: Timers y alarmas ; nativa_config: Configuración ; app_timer: Poner un timer ; app_alarma: Poner una alarma ; app_cancelar: Cancelar pide otro clic ; config_valor: El valor abajo del nombre ; config_ojos: Escoger los ojos ; reinicio: Reiniciar]]
+*Timer, con uno corriendo · Alarma, con una puesta · Timers y alarmas · Configuración · Poner un timer · Poner una alarma · Cancelar pide otro clic · El valor abajo del nombre · Escoger los ojos · Reiniciar*
 
-^ Renders del firmware 0.9.0 en un simulador de la pantalla de 240 × 240.
+*Renders del firmware 0.9.0 en un simulador de la pantalla de 240 × 240.*
 
 ## Cómo está hecho
 
@@ -33,8 +35,8 @@ La pantalla de inicio son los ojos, de fábrica con la hora arriba y el clima ab
 
 Es una lista de filas (`FilaConfig` en `include/configuracion.h`). Lo que cambias aquí se guarda en el Pin y le gana a lo que diga Ónix en Ajustes. Girar recorre la lista o cambia el valor que estás editando; un clic prende, apaga o entra a editar, y otro clic guarda.
 
-|: 30 70
 | Fila | Qué hace |
+| --- | --- |
 | Salir | Regresa al carrusel |
 | Ojos, Color de los ojos | Cinco formas y seis colores; girando ves cómo quedan, en grande |
 | Brillo | De 1 a 10; se ve al instante |

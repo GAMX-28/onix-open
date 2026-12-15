@@ -1,13 +1,15 @@
+*[English](../how-it-works/15-la-pagina-publica.md)*
+
 # La página pública (onixpin.com)
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 `onixpin.com` es la cara pública de Ónix: qué es, el Pin, una demo de la isla, «Solicita tu invitación» y una caja de comentarios. No es un servicio aparte: la sirve el mismo `nube/portal.py` desde `nube/web/index.html` (113,214 bytes, 1,541 líneas). Es HTML y CSS con **un solo** `<script>` en línea, sin librerías ni nada de otros dominios: la letra (`.woff2`), los íconos y las imágenes del Pin (`.webp`, renders) salen de `/web/` del mismo servidor. Por eso la política de seguridad de contenido puede ser `default-src 'self'`.
 
 ## Qué ruta contesta qué
 
-|: 86 229 160
 | Ruta (GET) | Qué contesta | Por qué así |
+| --- | --- | --- |
 | `/` | Sin sesión, sin query y con un `User-Agent` que no trae `OnixApp`: la página. Con sesión del portal: a tu Ónix (`_a_su_app`). Desde la app de iPhone o con `?para=`: la pantalla de entrar. | Una sola dirección para todo: la gente ve la página, la app abre directo en entrar. |
 | `/inicio`, `/web` | La página aunque tengas sesión. | Para volver a verla ya con cuenta. |
 | `/web/<archivo>` | Un archivo de `nube/web/`, si su nombre cumple `[a-z0-9][a-z0-9._-]{0,80}`, no trae `..` y su extensión está en `WEB_TIPOS` (html, ttf, woff2, svg, png, webp, jpg, ico, webmanifest). Si no, 404. | Lista blanca: no hay `/` posible en el nombre, así que no se sale de la carpeta ni se sirve un `.py` o un `.db`. |
@@ -46,8 +48,8 @@ Encabezados de `/web/*`: `X-Content-Type-Options: nosniff` y `Referrer-Policy: n
 
 La caja de comentarios (`POST /api/comentario`) sigue el mismo camino con tres diferencias: el texto viene en `texto` o `comentario` (mínimo 3 caracteres, cortado a 2,000), nombre y correo son opcionales (si viene correo se valida igual), y **cada** comentario genera un aviso. Se guarda en la tabla `comentarios` (id autoincremental, texto, nombre, correo, IP, hora) y se lee con `clientes.py comentarios` (los últimos 100).
 
-|: 117 206 152
 | Límite | Valor | Dónde |
+| --- | --- | --- |
 | Cuerpo leído | 20,000 bytes | `_formulario` |
 | Solicitudes por IP | se rechaza la sexta en una hora (429) | `/api/invitacion`: 5 o más en la lista |
 | Comentarios por IP | se rechaza el noveno en una hora (429) | `/api/comentario`: 8 o más en la lista |
@@ -58,8 +60,8 @@ Cada formulario tiene su propia lista: hasta el 25 de octubre era una sola y 5 c
 
 ## Modelo de amenazas
 
-|: 98 201 176
 | Amenaza | Qué la frena en el código | Qué no cubre |
+| --- | --- | --- |
 | Robots que llenan formularios | La trampa: un campo `sitio` fuera de la pantalla (`left: -9999px`), con `aria-hidden`, `tabindex=-1` y `autocomplete=off`. Una persona no lo ve ni lo llena; si llega con algo, el servidor contesta «ok» sin guardar, así el robot no aprende que lo detectaron. | Un robot que ignore campos ocultos o que maneje la página como un navegador. No hay CAPTCHA ni reglas de Cloudflare configuradas desde el código. |
 | Muchos envíos desde una IP | 5 solicitudes u 8 comentarios por hora por IP (429). La IP sale del último `X-Forwarded-For`, el que agrega el proxy; los valores anteriores los puede escribir quien manda la petición. | Muchas IPs distintas. El contador se pierde al reiniciar el servicio. |
 | Llenar el correo de avisos | Solo avisa una solicitud con correo nuevo, y el límite por IP acota cuántos avisos puede provocar una IP por hora. | Lo mismo que arriba: muchas IPs, muchos avisos. |

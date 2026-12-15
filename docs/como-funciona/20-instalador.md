@@ -1,6 +1,8 @@
+*[English](../how-it-works/20-instalador.md)*
+
 # El instalador personalizado
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 `instalador/onix.iss` (Inno Setup) arma `OnixSetup.exe` desde una copia limpia del código: se instala en `%LOCALAPPDATA%\Onix` con `PrivilegesRequired=lowest` (sin pedir administrador), corre `instalar.ps1` (Python 3.12 con winget si falta, el entorno, las librerías, el modelo de Vosk, Whisper, los hooks de Claude Code y el conector MCP), pide una sola vez abrir en el firewall el TCP 8766 (el puente, para el Pin) y el UDP 8769 («¿dónde está Ónix?») solo en perfiles privado y de dominio, y deja a Ónix arrancando con Windows. Si dices que no al firewall, el Pin igual la encuentra, pero tarda más.
 

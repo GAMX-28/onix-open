@@ -1,6 +1,8 @@
+*[English](../how-it-works/18-tunel-pc-nube.md)*
+
 # El túnel PC-nube de los clientes
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 En la instalación del dueño la nube le habla directo a su PC por Tailscale (su IP viaja en el latido, `ts_ip`). La PC de un cliente no se puede alcanzar así: el servidor es de GAMZ, con Tailscale compartido solo funciona de la PC hacia el servidor y no al revés, y con Cloudflare ni siquiera hay Tailscale. `nucleo/tunel_pc.py` (336 líneas) le da la vuelta: **la PC pregunta, la nube contesta**.
 

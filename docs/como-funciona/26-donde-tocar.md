@@ -1,11 +1,13 @@
+*[English](../how-it-works/26-donde-tocar.md)*
+
 # Dónde tocar para cambiar algo
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 Cambios en la PC se aplican reiniciando Ónix (REINICIAR.bat, o «reiníciate» desde el chat de la app); cambios en el firmware se compilan en la PC y el Pin los toma solo por Wi-Fi al dejarlo un minuto sin usar (o con la flecha de PlatformIO por cable); cambios en la nube se suben con SUBIR_A_NUBE y, para los clientes, con SUBIR_A_CLIENTES.
 
-|: 153 186 136
 | Quieres... | Dónde | Archivo |
+| --- | --- | --- |
 | Que Ónix entienda una frase nueva sin Claude | Un patrón en `rapido()` | nucleo/cerebro.py |
 | Una herramienta nueva para Jarvis | Una función con `@tool` en `_herramientas()` | nucleo/jarvis.py |
 | Que algo pida o no permiso | Las listas de lo permitido | nucleo/permisos.py |

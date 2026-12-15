@@ -1,13 +1,15 @@
+*[English](../how-it-works/14-face-id.md)*
+
 # Face ID como en el banco
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Desde el 4 de noviembre hay además llaves de acceso (passkeys) en el portal.
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Desde el 4 de noviembre hay además llaves de acceso (passkeys) en el portal.*
 
 «Mantener sesión con Face ID»: tu sesión se queda abierta y la app pide Face ID al abrirla. Es el mismo archivo en dos lugares: `app_cel/src/bloqueo.js` (lo importa `main.jsx`) y `nube/bloqueo.js`, que `portal.py` mete en cada página del portal. `servidor.py` no lo necesita en su pantalla de entrada porque ahí aún no hay nada que tapar. Fuera de la app nativa (Safari, la app de la pantalla de inicio) no hace nada: la primera línea revisa `Capacitor.isNativePlatform()` y que exista `Preferences`.
 
 **Por qué Preferences y no localStorage.** El portal y tu Ónix son orígenes distintos (otro puerto del mismo nombre en Tailscale, otro nombre con Cloudflare): cada uno tiene su propio `localStorage`. `Preferences` guarda en `UserDefaults` de la app, que es uno solo para todas las páginas. Así lo que activas en el portal vale en tu Ónix, y `SceneDelegate` puede escribir la misma llave desde Swift.
 
-|: 117 190 168
 | Llave (`CapacitorStorage.*`) | Valores | Quién la escribe |
+| --- | --- | --- |
 | `onix_bloqueo` | `"1"` prendido, `"0"` apagado, vacío = nunca tocado | `activar()`, `apagar()` y `encendido()` la primera vez |
 | `onix_salio` | `"1"` la app se fue al fondo, `"0"` ya desbloqueaste | `pause` en JS y `sceneDidEnterBackground` en Swift; `quitar()` la regresa a 0 |
 | `onix_visto` | milisegundos de la última vez que la app estuvo a la vista y desbloqueada | `marcar()` cada 10 s con la app visible y sin cortina; `quitar()` |

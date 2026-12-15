@@ -1,13 +1,27 @@
+*[English](../how-it-works/17-muchos-clientes.md)*
+
 # Muchos clientes en un servidor
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 `nube/clientes.py` (1,192 líneas) convierte un servidor en la nube de GAMZ: una Ónix completa por cliente, cada una aislada de las demás. Se corre con sudo:
 
-> `sudo python3 clientes.py preparar --tailscale sin abrir nada a internet sudo python3 clientes.py preparar --cloudflare --dominio ... público sin abrir puertos (Cloudflare Tunnel) sudo python3 clientes.py preparar --dominio ... con Caddy y los puertos 80 y 443 abiertos sudo python3 clientes.py mudar --dominio onixpin.com de Tailscale a Cloudflare, con los que ya hay sudo python3 clientes.py portal el portal y el secreto de cada cliente sudo python3 clientes.py alta ana [--con-mi-llave] un cliente nuevo sudo python3 clientes.py lista | actualizar | servir sudo python3 clientes.py llave ana --prestar | --quitar sudo python3 clientes.py baja ana [--borrar-datos] sudo python3 clientes.py solicitudes | comentarios lo que llegó de onixpin.com sudo python3 clientes.py invitar <correo> [--sin-correo]`
+```bash
+sudo python3 clientes.py preparar --tailscale                 # sin abrir nada a internet
+sudo python3 clientes.py preparar --cloudflare --dominio ...  # público sin abrir puertos (Cloudflare Tunnel)
+sudo python3 clientes.py preparar --dominio ...               # con Caddy y los puertos 80 y 443 abiertos
+sudo python3 clientes.py mudar --dominio onixpin.com          # de Tailscale a Cloudflare, con los que ya hay
+sudo python3 clientes.py portal                               # el portal y el secreto de cada cliente
+sudo python3 clientes.py alta ana [--con-mi-llave]            # un cliente nuevo
+sudo python3 clientes.py lista | actualizar | servir
+sudo python3 clientes.py llave ana --prestar | --quitar
+sudo python3 clientes.py baja ana [--borrar-datos]
+sudo python3 clientes.py solicitudes | comentarios            # lo que llegó de onixpin.com
+sudo python3 clientes.py invitar <correo> [--sin-correo]
+```
 
-|: 90 198 187
 | Modo | Cómo entra el cliente | Qué hace «alta» |
+| --- | --- | --- |
 | Cloudflare (hoy, `onixpin.com`) | `https://ana.onixpin.com`; el portal en `https://onixpin.com`. El túnel sale del servidor, no abre puertos y el cliente no instala nada. | Agrega su regla a `/etc/cloudflared/config.yml` (`escribir_tunel`), reinicia `cloudflared` y corre `cloudflared tunnel route dns onix ana.onixpin.com` |
 | Tailscale (antes) | Compartes el servidor con su cuenta de Tailscale; su app abre en `https://<servidor>.ts.net:9443`. | `tailscale serve --bg --https=<puerto+443> http://127.0.0.1:<puerto>` |
 | Caddy | `https://ana.<dominio>` con certificado automático; hay que abrir 80 y 443. | Un archivo en `/etc/caddy/clientes/<slug>.caddy` con `reverse_proxy` y `systemctl reload caddy` |

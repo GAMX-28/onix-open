@@ -1,6 +1,8 @@
+*[English](../how-it-works/03-onix-en-la-pc.md)*
+
 # Ónix en la PC: el arranque
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 Todo arranca en `app.py` (7,103 líneas, `VERSION = "5.77"`). Es una app de escritorio hecha con PySide6 (Qt para Python): una ventana sin bordes que flota arriba de todo, la «isla» o «gomita», y adentro una página web (`ui/index.html`, 2,446 líneas) que dibuja el slime, los textos, las tarjetas y los botones.
 
@@ -56,8 +58,8 @@ Por eso hoy `allow_reuse_address = sys.platform != "win32"`: la opción se prend
 
 Ónix es un solo proceso con muchos hilos `daemon` (mueren con él) y una regla: lo que toca la ventana va en el hilo de Qt, y desde otros hilos se pide con señales (`Signal`) que Qt entrega en su propio hilo. Por eso cerrar Ónix desde otro hilo usa `puente.pedir_salir`: `QApplication.quit()` llamado desde fuera se quedaba atorado (el 16 de octubre, 3 minutos trabado), y si en 4 s no cerró, `os._exit`.
 
-|: 138 109 228
 | Hilo o temporizador | Cada cuánto | Qué hace |
+| --- | --- | --- |
 | `Isla._cursor` (QTimer) | 30 ms | Le pasa a la página dónde está el mouse (solo si se movió), para que la mirada de la gomita lo siga |
 | `Isla._mantener_arriba` (QTimer) | 1.5 s, solo Windows | `SetWindowPos(HWND_TOPMOST)` sin activar la isla; no lo hace si al frente hay un video o juego en pantalla completa |
 | `Isla._revisar_latido` (QTimer) y el hilo `vigia-isla` | 100 ms y 50 ms | Si el hilo de Qt se atrasa más de 120 ms lo anota; si pasa de 220 ms, el vigía apunta la pila de ese hilo y qué hacían los demás (máximo 15 veces por arranque) |
@@ -75,8 +77,8 @@ Por eso hoy `allow_reuse_address = sys.platform != "win32"`: la opción se prend
 
 ## Las clases de app.py
 
-|: 107 368
 | Clase | Qué hace |
+| --- | --- |
 | Isla | La ventana flotante (`FramelessWindowHint \| WindowStaysOnTopHint \| Tool \| NoDropShadowWindowHint`, fondo transparente, se muestra sin robar el foco; sin sombra porque en la Mac la sombra seguía a los anillos y dibujaba líneas negras). Adentro, un `QWebEngineView` con `ui/index.html`. Se acomoda en una de 8 posiciones (`colocar`) y se recorta a la forma del panel con `setMask` (`_enmascarar`) para que los clics pasen a lo que está abajo. Al cerrar, primero se encoge el panel (0.34 s) y a los 400 ms la máscara. |
 | Puente | Une la página con Python por QWebChannel (el objeto se registra como `puente`). `enviar(**datos)` emite la señal `a_js` con un JSON; `desde_js(mensaje)` recibe lo que tocas, con un `tipo`: `orden`, `permiso`, `cancelar`, `alarma`, `sesion_quitar`, `color`, `medios`, `mover`, `link`, `walkie`, `actualizar`, `listo` y otros |
 | _IslaPantalla | Hace las veces del Pin para la isla: tiene el mismo método `mostrar(tipo, **datos)` que el puente del Pin, pero solo deja pasar `lista`, `musica`, `dato` y `clima` y los manda a la página como `{"tipo": "tarjeta", "tipo_tj": ...}`. Los textos sueltos no, porque la respuesta ya los dice. |

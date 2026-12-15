@@ -1,17 +1,17 @@
+*[English](../how-it-works/21-el-puente-del-pin.md)*
+
 # El puente del Pin
 
 El Pin no piensa: graba, dibuja y manda clics. Todo lo demás lo hace Ónix en la PC (o en la nube) dentro de `nucleo/pin.py` (4,694 líneas en la 5.77), en la clase `PuentePin`: un `ThreadingHTTPServer` en el puerto **8766** (`pin.puerto` en config.json o `ONIX_PUENTE_PUERTO`). El mismo servidor atiende las rutas `/pin/*` del Pin y las `/cel/*` de la app y del Atajo, así el mismo cerebro, las mismas herramientas y el mismo Whisper sirven para la PC, el Pin y el cel. Ónix lo prefiere así porque el ESP32-S3 tiene dos núcleos y entre 2 y 8 MB de PSRAM según la placa: le alcanza para audio, red y pantalla, no para un modelo de voz ni para dibujar texto con fuentes de verdad.
 
-[[figura pin_camino]]
-
-^ El Pin solo abre un servidor propio (puerto 80 y DNS 53) mientras está en modo «Conectar», en su red Onix-XXXX con la IP 192.168.4.1. El resto del tiempo siempre es él quien pregunta: así no hay que abrir nada en el Pin ni en el router, y funciona igual detrás de cualquier Wi-Fi.
+*El Pin solo abre un servidor propio (puerto 80 y DNS 53) mientras está en modo «Conectar», en su red Onix-XXXX con la IP 192.168.4.1. El resto del tiempo siempre es él quien pregunta: así no hay que abrir nada en el Pin ni en el router, y funciona igual detrás de cualquier Wi-Fi.*
 
 ## Cómo el Pin encuentra a Ónix
 
 El Pin guarda en NVS la IP y el puerto de la PC (`guardar_pc()` en main.cpp). Si esa IP deja de contestar (el router le dio otra a la PC, o cambiaste de red), `descubrir_pc()` de `conectar.h` la busca en este orden, del más barato al más caro:
 
-|: 71 185 89 130
 | Paso | Qué hace | Cuánto espera | Por qué |
+| --- | --- | --- | --- |
 | 1. UDP broadcast | `descubrir_udp()`: abre el puerto local 48769, manda el texto `ONIX?` (5 bytes, sin JSON) a la dirección de broadcast de la red, puerto **8769**. Lo hace dos veces | 1.5 s por intento (3 s en total) | Un solo paquete le pregunta a toda la red y contesta la PC que sea, sin saber su IP |
 | 2. Puerta de enlace | `hola()` a la IP del router: `GET /pin/hola` en el puerto del puente | 800 ms para conectar + 400 ms | Con el hotspot de la laptop, Ónix vive justo en la puerta de enlace |
 | 3. Barrido de la red | `descubrir_barrido()`: la /24 completa de 8 en 8, con sockets no bloqueantes de lwIP y `select()`; a las que abren el puerto 8766 les pregunta `/pin/hola` | 300 ms por grupo de 8 (32 grupos) | Por si Windows tapa el UDP. Ocho conexiones a la vez hacen que barrer 254 IPs tome segundos y no minutos |
@@ -24,8 +24,8 @@ En la nube `_bucle_descubrir()` ni arranca (`ONIX_NUBE`): ahí no hay red de cas
 
 La decisión vive en `tarea_red()` (main.cpp) y en `base()`, que arma la dirección de cada petición. Hay dos destinos y una regla: **tu PC primero**, porque está en tu Wi-Fi (milisegundos de latencia), tiene tu tarjeta de video para Whisper y tus archivos. La nube es el respaldo cuando la PC no contesta o cuando andas fuera de casa.
 
-|: 122 211 142
 | Situación | base() regresa | Token que manda (tok()) |
+| --- | --- | --- |
 | Con tu PC | `http://<IP de tu PC>:8766`: desde la 0.9.8, siempre la dirección que encontró (`host_onix()`), también en el hotspot de respaldo. Antes, en una red con ese nombre se quedaba hablándole al router aunque Ónix estuviera en otra IP | Nada en claro desde la 0.7.7: cada petición va firmada con la llave del Pin (abajo, «Peticiones firmadas») |
 | En la nube con el túnel arriba | `http://10.77.0.1:8766` | La llave del túnel de ese Pin (`tunel.token`) |
 | En la nube con el túnel caído | Cadena vacía: no sale nada | - |
@@ -65,8 +65,8 @@ Un Pin que conectaste con la PC apagada no tiene token de la casa (`con_pc = fal
 
 Todo es HTTP/1.1 del lado del Pin (`HTTPClient` de Arduino) contra un `BaseHTTPRequestHandler` de Python, que contesta en HTTP/1.0 y cierra cada conexión: **no hay keep-alive**. El Pin también abre una conexión nueva en cada llamada (`h.end()` al terminar). Se queda así porque las peticiones son pocas (una larga cada 20 s) y una conexión que se reabre siempre llega a la IP correcta después de un cambio de PC a nube.
 
-|: 125 144 143 63
 | Ruta | Cuerpo / parámetros | Respuesta | Tope del Pin |
+| --- | --- | --- | --- |
 | GET /pin/hola | Nada. Sin token | `{"onix": 1}` | 800 ms + 400 |
 | GET /pin/estado?v=N | N = la última versión que vio (-1 al arrancar) | JSON con todo el estado (tabla de abajo) | 25 s |
 | POST /pin/voz | PCM crudo, `application/octet-stream`. Hasta 30 s (960,000 bytes); 15 s en la Zero | `{"texto": lo que oyó Whisper}` | 30 s |
@@ -84,8 +84,8 @@ Todo es HTTP/1.1 del lado del Pin (`HTTPClient` de Arduino) contra un `BaseHTTPR
 
 ### Encabezados
 
-|: 109 111 255
 | Encabezado | Lo manda en | Para qué |
+| --- | --- | --- |
 | `X-Onix-Pin`, `X-Onix-Ts`, `X-Onix-Nonce`, `X-Onix-Firma` | Todas las de tu Wi-Fi menos hola y vincular | La petición firmada con la llave del Pin (abajo). La respuesta de la PC trae `X-Onix-Firma-R` |
 | `X-Onix-Token` | Por el túnel, y con una PC que todavía no firma | La llave del túnel o, por 10 min, el token de la casa. En el encabezado y no en la URL, para que no quede en logs |
 | `X-Onix-Bat`, `X-Onix-Carga` | estado | El porcentaje de batería y si está cargando, cuando la placa lo mide |
@@ -102,8 +102,8 @@ Todo es HTTP/1.1 del lado del Pin (`HTTPClient` de Arduino) contra un `BaseHTTPR
 
 `_ok_token()` compara el token con `hmac.compare_digest` (tiempo constante). Cada token malo cuesta 1 s de espera (`time.sleep(1)`) y **5 malos en 10 minutos bloquean esa IP 30 minutos** (`_bloqueados`, 429 con `Retry-After`). Del otro lado, el Pin no insiste a ciegas: con 401 o 429 entra en pausa y espera 20 s, 40 s, 80 s... hasta 15 min (`pausa_hasta`), porque cinco intentos seguidos con una llave vieja lo dejarían bloqueado media hora y lejos de casa no se arreglaría solo.
 
-|: 64 213 198
 | Código | Quién lo da | Qué hace el Pin |
+| --- | --- | --- |
 | 200 | Todo bien | Pone fallos, rechazos y pausas en cero |
 | 401 | Token o llave del túnel equivocados, código de vincular malo | Pausa creciente. Con la PC cuenta un rechazo; en la nube marca el túnel como malo para pedirlo otra vez al volver a casa |
 | 403 | Por el túnel: la nube del Pin está apagada en Ajustes, o pidió algo que no es `/pin/*`. En la PC: `/cel/*` desde fuera de Tailscale | En la nube guarda `nube = false` y cierra el túnel |
@@ -144,8 +144,8 @@ El Pin no recibe empujones: pregunta y Ónix le detiene la respuesta hasta que a
 
 Se escogió long polling y no WebSocket ni MQTT porque es HTTP normal: pasa por el mismo puerto, el mismo token y la misma revisión del túnel que todo lo demás, el `ThreadingHTTPServer` ya lo atiende con un hilo por petición, y si la conexión se cae no hay sesión que reconstruir.
 
-|: 121 354
 | Campo | Qué trae |
+| --- | --- |
 | `v` | La versión del estado |
 | `ojos`, `texto` | La cara (reposo, escuchando, pensando, hablando, feliz, triste, alerta, dormido) y una línea de texto |
 | `audio` | Ruta de un MP3 que el Pin tiene que tocar (`/pin/audio/ID.mp3` o una nota del Walkie) |
@@ -223,9 +223,9 @@ Desde noviembre las carátulas que dibuja Ónix y lo que dibuja el Pin son la mi
 
 - **Nada encimado ni cortado** (27 de noviembre, rama `pin-joya`). En las listas (entregas, agenda, notificaciones, Walkie) el primero va al frente: grande, en Sans 600, con su detalle corto en Mono abajo, y los demás más chicos en renglones compactos. `lista()` revisa que cada renglón quepa completo (`entero()`) y lo que no cabe se va a la siguiente página, de a lo más 3 por página; si un solo renglón es muy largo, baja de tamaño en vez de cortarse. Los párrafos se parten en renglones parejos, sin una palabra sola al final (`_equilibrar()`, de 2 a 6 renglones, en `_ajustar_parrafo()`). En `tabla()` la letra se achica hasta que el nombre y el número ya no se tocan («Bitcoin1,712,300») y, si aun así no caben, se quita la columna del cambio. El clima usa el nombre corto de la ciudad si no cabe y lo de abajo ya no choca con la mínima y la máxima. En `musica()` la portada llena la carátula, con un velo que oscurece hacia abajo y el nombre y quién canta encima; sin portada, solo el texto. En un mensaje (`notificacion()`), quién te escribe va más grande.
 
-[[esferas imagenes/onix | 5 | hora: Hora ; clima_noche: Clima ; uso_claude: Uso de Claude, dos vueltas ; uso_claude_tres: Uso de Claude, tres vueltas ; timer: Timer ; grabando: Grabación ; lista: Lista ; musica: Música ; tabla: Tabla ; texto: Lo que contesta Ónix]]
+*Hora · Clima · Uso de Claude, dos vueltas · Uso de Claude, tres vueltas · Timer · Grabación · Lista · Música · Tabla · Lo que contesta Ónix*
 
-^ Renders de `nucleo/pin_pantallas.py` en un simulador de la pantalla de 240 × 240. Lista, Música, Tabla, Clima y Lo que contesta Ónix son del código del 27 de noviembre (rama `pin-joya`). Los números de la hora, del timer y de la grabación los pone el Pin encima.
+*Renders de `nucleo/pin_pantallas.py` en un simulador de la pantalla de 240 × 240. Lista, Música, Tabla, Clima y Lo que contesta Ónix son del código del 27 de noviembre (rama `pin-joya`). Los números de la hora, del timer y de la grabación los pone el Pin encima.*
 
 ## Las carátulas y su orden
 
@@ -237,8 +237,8 @@ Desde noviembre las carátulas que dibuja Ónix y lo que dibuja el Pin son la mi
 
 En la app (Pin › Tu carátula) se escoge qué rodea a los ojos. Se guarda en config como `cara_arriba`, `cara_abajo`, `cara_aro`, `cara_ojos` y `cara_color`, y `_cara()` lo agrega a `esfera` en cada estado. El Pin no sabe de agenda ni de Claude, así que lo que es texto le llega ya escrito.
 
-|: 72 189 214
 | Lugar | Opciones (`CARA_*` en pin.py) | Qué recibe el Pin |
+| --- | --- | --- |
 | Arriba | hora, fecha, lo que sigue, nada | `{k: "hora"}` o `{k: "texto", s: "Sáb 25"}` |
 | Abajo | clima, lo que sigue, fecha, uso de Claude, hora, nada | Igual; «hora» abajo se dibuja con `DIG_CHICO` |
 | Aro | sin aro, uso de Claude (sesión), cuánto va del día | `{k: "claude", f: 0.37}` o `{k: "dia"}`: el Pin calcula la fracción del día con su hora local |

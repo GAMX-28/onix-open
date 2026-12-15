@@ -1,122 +1,118 @@
+*[Español](README.es.md)*
+
 # Ónix
 
 <p>
-  <img src="docs/img/onix-pin-portada.jpg" width="24%" alt="El Ónix Pin con sus dos ojos en la pantalla redonda">
-  <img src="docs/img/onix-pin-arriba.jpg" width="24%" alt="El Ónix Pin visto desde arriba, con la corona y el botón de grabar">
-  <img src="docs/img/onix-pin-circuito.jpg" width="24%" alt="El circuito del Pin armado a mano">
-  <img src="docs/img/placa-base-v1.png" width="24%" alt="La placa base v1 del Pin en KiCad">
+  <img src="docs/img/onix-pin-portada.jpg" width="24%" alt="The Ónix Pin with its two eyes on the round screen">
+  <img src="docs/img/onix-pin-arriba.jpg" width="24%" alt="The Ónix Pin seen from above, with the crown and the record button">
+  <img src="docs/img/onix-pin-circuito.jpg" width="24%" alt="The Pin circuit, wired by hand">
+  <img src="docs/img/placa-base-v1.png" width="24%" alt="The Pin base board v1 in KiCad">
 </p>
 
-Ónix es un asistente de voz personal que vive arriba de tu pantalla, en una isla con una gomita que te escucha. Le dices «Ónix» y tu orden, y lo común (abrir apps, música, volumen, recordatorios, WhatsApp) lo hace al instante en tu compu, sin gastar nada; lo que hay que pensar se lo pasa a Claude con acceso a tu compu, y lo sensible te lo pregunta antes. Además tiene una nube propia que te contesta cuando tu compu está apagada, una app para el cel y un wearable, el Ónix Pin, que graba tus clases y te deja hablarle sin sacar el teléfono. Es un proyecto abierto para que cualquier estudiante arme el suyo gratis.
+Ónix is a personal voice assistant that lives at the top of your screen, in an island with a little jelly blob (the gomita) that listens to you. You say «Ónix» and what you want, and the everyday stuff (opening apps, music, volume, reminders, WhatsApp) runs right away on your computer without spending anything. Whatever needs thinking goes to Claude with access to your computer, and anything sensitive asks you first. It also has its own cloud server that answers when your computer is off, a phone app, and a wearable, the Ónix Pin, that records your classes and lets you talk to it without taking out your phone. It's an open project so any student can build their own for free.
 
-## Qué hace
+> **Ónix speaks Spanish.** Voice commands, the island and the phone app are in Spanish. Recordings can be transcribed in other languages (`idioma_grabaciones` in [settings](docs/guides/5-settings.md)).
 
-- **Le hablas o le escribes.** Dices «Ónix» y tu orden, usas un atajo de teclado o le escribes en la isla. La palabra de activación y la transcripción (Vosk y Whisper) corren en tu compu, el audio no sale de ahí.
-- **Lo de todos los días sin gastar Claude.** Abrir apps y páginas, YouTube y Spotify, volumen, brillo, ventanas, No molestar, timers, alarmas, recordatorios, el clima y el tipo de cambio.
-- **Lo demás con Claude.** Un agente con acceso a tu compu que busca en internet, usa tus archivos y la terminal, arma documentos en Word y recuerda la plática. Lo inofensivo lo hace directo; instalar, borrar, tocar llaves o dinero te sale con **Permitir / Negar**.
-- **Clases y juntas.** «Graba la clase» graba tu micro y lo que suena en la compu, lo transcribe en tu compu y te deja el resumen, los pendientes y las fechas en un Word.
-- **Escuela y correo.** Tus entregas de Canvas (con el enlace del calendario), Gmail y Google Calendar, y mandar correos desde tu Gmail.
-- **WhatsApp.** Mandar mensajes y audios; en Windows, además, leer lo que te llegó sin abrir la app y decirte qué chats no has contestado.
-- **Tu navegador.** Con la extensión, abre páginas, busca, llena formularios y compara precios en tu ventana mientras lo ves.
-- **Claude Code en la isla.** Te avisa cuando una sesión termina o te necesita, te deja aprobar permisos desde el cel y enseña cuánto uso de tu plan te queda.
-- **Tu día.** Gastos y horas por proyecto en Excel, modo enfoque, rutinas, memoria («acuérdate de que...»), dictado y un corrector que respeta cómo escribes.
-- **App del cel.** Chat con tu Ónix, avisos con sus botones, alarmas que suenan de verdad (Pushover o ntfy), tus grabaciones con sus notas y los archivos que le pides «al cel».
-- **Ónix Pin.** Un pin con pantalla redonda, corona y botón de grabar: graba clases, mantienes la corona para hablarle y enseña carátulas con la hora, el clima o tu siguiente entrega.
+## What it does
 
-La lista completa de órdenes está en [LEEME.md](LEEME.md).
+- **You talk or type to it.** Say «Ónix» and your command, use a keyboard shortcut, or type in the island. The wake word and the transcription (Vosk and Whisper) run on your computer, the audio never leaves it.
+- **The everyday stuff without using Claude.** Opening apps and websites, YouTube and Spotify, volume, brightness, windows, Do Not Disturb, timers, alarms, reminders, the weather and the exchange rate.
+- **Everything else with Claude.** An agent with access to your computer that searches the web, uses your files and the terminal, makes Word documents and remembers the conversation. Harmless things it just does; installing, deleting, touching keys or money shows you **Permitir / Negar** (Allow / Deny).
+- **Classes and meetings.** «Graba la clase» ("record the class") records your mic and whatever plays on the computer, transcribes it on your computer and leaves you the summary, the to-dos and the dates in a Word file.
+- **School and email.** Your Canvas assignments (with the calendar link), Gmail and Google Calendar, and sending emails from your Gmail.
+- **WhatsApp.** Sending messages and voice notes; on Windows it can also read what you got without opening the app and tell you which chats you haven't answered.
+- **Your browser.** With the extension, it opens pages, searches, fills in forms and compares prices in your window while you watch.
+- **Claude Code in the island.** It tells you when a session finishes or needs you, lets you approve permissions from your phone and shows how much of your plan you have left.
+- **Your day.** Expenses and hours per project in Excel, focus mode, routines, memory («acuérdate de que...», "remember that..."), dictation and a spell checker that respects how you write.
+- **Phone app.** Chat with your Ónix, notifications with buttons, alarms that actually ring (Pushover or ntfy), your recordings with their notes, and the files you ask it to send «al cel» (to your phone).
+- **Ónix Pin.** A pin with a round screen, a crown and a record button: it records classes, you hold the crown to talk to it, and it shows watch faces with the time, the weather or your next assignment.
 
-## Cómo está armado
+The full list of commands is in [COMMANDS.md](COMMANDS.md). The write-up of the Pin with photos, measurements and known limitations is in [docs/project-report.md](docs/project-report.md).
 
-Son cuatro partes. Solo la primera es obligatoria.
+## How it's built
 
-1. **Tu compu** (Windows o Mac). Corre `app.py`: la isla, el oído, Whisper, las herramientas y el cerebro.
-2. **Tu nube** (un servidor Ubuntu tuyo, puede ser gratis en Oracle Cloud). Sirve la app del cel, guarda tus avisos y contesta cuando ninguna compu está prendida. Sale a internet con tu propio dominio por un túnel de Cloudflare, sin abrir puertos, y para entrar desde fuera pide tu contraseña y el código de tu app autenticadora.
-3. **La app del cel.** Una página web instalable (PWA) que sirve tu propia nube en `https://onix.tu-dominio.com`. No pasa por ninguna tienda de apps ni hay que instalar nada más en el cel.
-4. **El Ónix Pin.** Un ESP32-S3 con pantalla, micrófono y corona. Le habla a tu compu por el Wi-Fi de tu casa y, si está apagada, a tu nube por un túnel WireGuard.
+There are four parts. Only the first one is required.
+
+1. **Your computer** (Windows or Mac). It runs `app.py`: the island, the listening, Whisper, the tools and the brain.
+2. **Your cloud** (an Ubuntu server of your own, it can be free on Oracle Cloud). It serves the phone app, keeps your notifications and answers when no computer is on. It goes out to the internet on your own domain through a Cloudflare tunnel, with no open ports, and to log in from outside it asks for your password and the code from your authenticator app.
+3. **The phone app.** An installable web page (PWA) served by your own cloud at `https://onix.tu-dominio.com`. It doesn't go through any app store and you don't install anything else on your phone.
+4. **The Ónix Pin.** An ESP32-S3 with a screen, a microphone and a crown. It talks to your computer over your home Wi-Fi and, if the computer is off, to your cloud through a WireGuard tunnel.
 
 ```mermaid
 flowchart LR
-  Cel["App del cel (PWA)"] -- "HTTPS (túnel de Cloudflare)" --> Nube["Tu nube (Ubuntu)"]
-  Compu["Tu compu (Windows o Mac)"] -- "HTTPS (túnel de Cloudflare)" --> Nube
-  Pin["Ónix Pin (ESP32-S3)"] -- "Wi-Fi de tu casa" --> Compu
-  Pin -. "WireGuard, con la compu apagada" .-> Nube
+  Cel["Phone app (PWA)"] -- "HTTPS (Cloudflare tunnel)" --> Nube["Your cloud (Ubuntu)"]
+  Compu["Your computer (Windows or Mac)"] -- "HTTPS (Cloudflare tunnel)" --> Nube
+  Pin["Ónix Pin (ESP32-S3)"] -- "Home Wi-Fi" --> Compu
+  Pin -. "WireGuard, with the computer off" .-> Nube
   Compu -- "Claude Agent SDK" --> Claude["Claude"]
   Nube -- "Claude Agent SDK" --> Claude
 ```
 
-## Lo que necesitas
+## What you need
 
-- **Una compu con Windows 10/11 o macOS.** En Linux no hay instalador de escritorio; Linux es para la nube.
-- **Claude.** El cerebro de Ónix corre sobre Claude con el Claude Agent SDK, y hay dos formas de conectarlo:
-  - **Tu cuenta de Claude.** Instalas Claude Code, corres `claude` una vez e inicias sesión. Ónix piensa con tu plan (Pro o Max; el plan gratis no incluye Claude Code) y no te cobra nada aparte.
-  - **Tu propia API key.** La creas en https://console.anthropic.com/settings/keys y la pegas en Ajustes. Se cobra por uso.
-- **Internet** para las voces de Microsoft y para Claude. Lo directo (abrir apps, volumen, música) no gasta nada de tu plan.
-- **Para la nube (opcional):**
-  - Un servidor Ubuntu. En Oracle Cloud puede ser gratis.
-  - Un dominio tuyo, unos 10 USD al año (unos 200 MXN). Puedes comprarlo en Cloudflare o en cualquier otro lado.
-  - Una cuenta gratis de Cloudflare, donde vive tu dominio y el túnel.
-  - Una app autenticadora en tu cel (Google Authenticator, 1Password, Authy o la que uses) para el segundo paso al entrar.
-  - No necesitas Tailscale ni instalar nada extra en tu cel o tu compu.
-- **Para el Pin (opcional):** sus piezas, unos cuantos módulos que se consiguen en cualquier tienda de electrónica.
+- **A computer with Windows 10/11 or macOS.** There's no desktop installer for Linux; Linux is for the cloud.
+- **Claude.** Ónix's brain runs on Claude with the Claude Agent SDK, and there are two ways to connect it:
+  - **Your Claude account.** You install Claude Code, run `claude` once and sign in. Ónix thinks with your plan (Pro or Max; the free plan doesn't include Claude Code) and doesn't charge you anything extra.
+  - **Your own API key.** You create it at https://console.anthropic.com/settings/keys and paste it in **Ajustes** (Settings). It's billed by usage.
+- **Internet** for the Microsoft voices and for Claude. The direct stuff (opening apps, volume, music) doesn't use your plan.
+- **For the cloud (optional):**
+  - An Ubuntu server. On Oracle Cloud it can be free.
+  - A domain of your own, about 10 USD a year. You can buy it on Cloudflare or anywhere else.
+  - A free Cloudflare account, where your domain and the tunnel live.
+  - An authenticator app on your phone (Google Authenticator, 1Password, Authy or whichever you use) for the second step when you log in.
+  - You don't need Tailscale or to install anything extra on your phone or computer.
+- **For the Pin (optional):** its parts, a few modules you can find in any electronics store.
 
-## Arranque rápido
+## Quick start
 
-1. Instala Claude Code e inicia sesión con `claude` ([guía 1](docs/guias/1-compu.md#1-conecta-tu-claude)).
-2. Baja el repo en `C:\dev\onix` (Windows) o `~/dev/onix` (Mac) y corre `INSTALAR.bat` o `INSTALAR_MAC.command` ([guía 1](docs/guias/1-compu.md)).
-3. Si quieres la app del cel y que te conteste con la compu apagada, monta tu nube con tu dominio ([guía 2](docs/guias/2-nube-propia.md)).
-4. Abre `https://onix.tu-dominio.com` en tu cel, entra y agrégala a la pantalla de inicio ([guía 3](docs/guias/3-app-del-cel.md)).
-5. Si te animas, arma el Pin ([guía 4](docs/guias/4-pin.md)).
+1. Install Claude Code and sign in with `claude` ([guide 1](docs/guides/1-computer.md#1-connect-your-claude)).
+2. Download the repo to `C:\dev\onix` (Windows) or `~/dev/onix` (Mac) and run `INSTALAR.bat` or `INSTALAR_MAC.command` ([guide 1](docs/guides/1-computer.md)).
+3. If you want the phone app and answers with the computer off, set up your cloud with your domain ([guide 2](docs/guides/2-own-cloud.md)).
+4. Open `https://onix.tu-dominio.com` on your phone, log in and add it to your home screen ([guide 3](docs/guides/3-phone-app.md)).
+5. If you're up for it, build the Pin ([guide 4](docs/guides/4-pin.md)).
 
-## Guías
+## Guides
 
-| Guía | De qué trata |
+| Guide | What it covers |
 | --- | --- |
-| [1. Tu compu](docs/guias/1-compu.md) | Instalar en Windows y Mac, conectar tu Claude, modelos de voz, permisos de la Mac, la extensión, actualizar y quitar |
-| [2. Tu nube propia](docs/guias/2-nube-propia.md) | Tu dominio, un servidor gratis en Oracle Cloud, abrirlo con Cloudflare, tu app autenticadora, asegurarlo y conectarlo con tu compu |
-| [3. La app del cel](docs/guias/3-app-del-cel.md) | Abrirla en iPhone o Android, agregarla a inicio y qué puedes hacer ahí |
-| [4. El Ónix Pin](docs/guias/4-pin.md) | Piezas, armarlo a mano o con la placa base, imprimir la caja, cargarle el firmware y conectarlo |
-| [5. Configuración](docs/guias/5-configuracion.md) | Las llaves de `config.json` que sí vas a tocar y los servicios opcionales |
-| [6. Problemas comunes](docs/guias/6-problemas.md) | Lo que suele fallar y cómo arreglarlo |
+| [1. Your computer](docs/guides/1-computer.md) | Installing on Windows and Mac, connecting your Claude, voice models, Mac permissions, the extension, updating and uninstalling |
+| [2. Your own cloud](docs/guides/2-own-cloud.md) | Your domain, a free server on Oracle Cloud, opening it with Cloudflare, your authenticator app, securing it and connecting it to your computer |
+| [3. The phone app](docs/guides/3-phone-app.md) | Opening it on iPhone or Android, adding it to the home screen and what you can do there |
+| [4. The Ónix Pin](docs/guides/4-pin.md) | Parts, building it by hand or with the base board, printing the case, flashing the firmware and connecting it |
+| [5. Settings](docs/guides/5-settings.md) | The `config.json` keys you will actually touch and the optional services |
+| [6. Troubleshooting](docs/guides/6-troubleshooting.md) | What usually breaks and how to fix it |
 
-Para ver cómo está hecho por dentro, lee [docs/como-funciona/](docs/como-funciona/). Si quieres ayudar, lee [CONTRIBUTING.md](CONTRIBUTING.md); para reportar una falla de seguridad, [SECURITY.md](SECURITY.md).
+To see how it's built inside, read [docs/how-it-works/](docs/how-it-works/). If you want to help, read [CONTRIBUTING.md](CONTRIBUTING.md); to report a security issue, [SECURITY.md](SECURITY.md).
 
-## Estructura del repo
+## Repo layout
 
-| Carpeta o archivo | Qué hay |
+| Folder or file | What's in it |
 | --- | --- |
-| `app.py` | La app de escritorio: la isla, el oído, la voz y el arranque de todo |
-| `nucleo/` | La lógica, un módulo por tema (`clima.py`, `permisos.py`, `jarvis.py`, `pin.py`...) |
-| `ui/` | La isla y la ventana de la biblioteca (HTML que corre dentro de Qt) |
-| `nube/` | El servidor de tu nube, sus instaladores y los scripts para subirle código |
-| `nube_onix.py` | Ónix en la nube: la que contesta cuando tus compus están apagadas |
-| `app_cel/` | El código de la app del cel (React + Vite); se compila a `nube/app.html` |
-| `app_ios/` | La misma app envuelta para iPhone con Capacitor (opcional, necesita Xcode) |
-| `extension/` | La extensión de Chrome, Brave y Edge para que Ónix maneje tu navegador |
-| `lite/` | Ónix Lite: solo la isla con tu uso de Claude y tus sesiones de Claude Code |
-| `lentes/` | Una app de iPhone para hablarle a Ónix desde unos lentes con micrófono y cámara |
-| `pin/firmware/` | El firmware del Pin (PlatformIO, C++) |
-| `pin/caja/` | La caja del Pin para imprimir (STL, 3MF y los scripts que la generan) |
-| `pin/placa-base-v1/` | La placa base del Pin en KiCad, con sus Gerbers en `fabricacion/` |
-| `tests/` | Las pruebas (`python -m pytest tests`) |
-| `herramientas/` | Utilidades: buscar secretos antes de un commit, fijar dependencias, hooks de git |
-| `docs/` | Las guías, diseño, estilo de código, fallas conocidas y [cómo funciona cada parte](docs/como-funciona/) |
-| `INSTALAR.bat`, `INSTALAR_MAC.command` | Los instaladores de escritorio |
-| `config.defaults.json` | Los valores de fábrica; lo tuyo va en `config.json` (no se sube a git) |
+| `app.py` | The desktop app: the island, the listening, the voice and the startup of everything |
+| `nucleo/` | The logic, one module per topic (`clima.py`, `permisos.py`, `jarvis.py`, `pin.py`...) |
+| `ui/` | The island and the library window (HTML running inside Qt) |
+| `nube/` | Your cloud's server, its installers and the scripts to upload code to it |
+| `nube_onix.py` | Ónix in the cloud: the one that answers when your computers are off |
+| `app_cel/` | The phone app's code (React + Vite); it builds to `nube/app.html` |
+| `app_ios/` | The same app wrapped for iPhone with Capacitor (optional, needs Xcode) |
+| `extension/` | The Chrome, Brave and Edge extension so Ónix can drive your browser |
+| `lite/` | Ónix Lite: just the island with your Claude usage and your Claude Code sessions |
+| `lentes/` | An iPhone app to talk to Ónix from glasses with a mic and a camera |
+| `pin/firmware/` | The Pin's firmware (PlatformIO, C++) |
+| `pin/caja/` | The Pin's case to print (STL, 3MF and the scripts that generate it) |
+| `pin/placa-base-v1/` | The Pin's base board in KiCad, with its Gerbers in `fabricacion/` |
+| `tests/` | The tests (`python -m pytest tests`) |
+| `herramientas/` | Utilities: scanning for secrets before a commit, pinning dependencies, git hooks |
+| `docs/` | The guides, design, code style, known issues and [how each part works](docs/how-it-works/) |
+| `INSTALAR.bat`, `INSTALAR_MAC.command` | The desktop installers |
+| `config.defaults.json` | The defaults; your own values go in `config.json` (it's not uploaded to git) |
 
-## Licencia
+## License
 
-El software va con licencia AGPL-3.0 (archivo [`LICENSE`](LICENSE)). El hardware que está en `pin/` (la placa base, el esquemático, los Gerbers y la caja) va con CC BY-SA 4.0 ([`pin/LICENCIA.md`](pin/LICENCIA.md)).
-
-## In English
-
-Ónix is a personal voice assistant that lives at the top of your screen on Windows or macOS. Simple commands (apps, music, volume, reminders, WhatsApp) run locally without any AI call, and everything else goes to Claude through the Claude Agent SDK, with a permission prompt for anything sensitive. Wake word and speech-to-text run on your computer (Vosk and Whisper).
-
-It also has a self-hosted cloud server (Ubuntu, works on Oracle Cloud's free tier) that answers when your computer is off, published on your own domain through a Cloudflare Tunnel with no open ports and a password plus TOTP login, a phone app served by that server as a PWA, and the Ónix Pin, an ESP32-S3 wearable with a round screen that records lectures.
-
-To use it you need your own Claude account (sign in once with Claude Code) or your own API key. The docs are in Spanish; the commands in each guide work as they are. Software is AGPL-3.0, hardware in `pin/` is CC BY-SA 4.0. Support the project: https://buymeacoffee.com/gamzito
+The software is under the AGPL-3.0 license (file [`LICENSE`](LICENSE)). The hardware in `pin/` (the base board, the schematic, the Gerbers and the case) is under CC BY-SA 4.0 ([`pin/LICENSE.md`](pin/LICENSE.md)).
 
 ---
 
-Diseñado por **Gael Méndez** · México.
+Designed by **Gael Méndez** · Mexico.
 
-Si Ónix te sirvió y quieres apoyar el proyecto: [invítame un café](https://buymeacoffee.com/gamzito).
+If Ónix was useful to you and you want to support the project: [buy me a coffee](https://buymeacoffee.com/gamzito).

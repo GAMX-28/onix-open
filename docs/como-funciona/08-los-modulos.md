@@ -1,13 +1,15 @@
+*[English](../how-it-works/08-los-modulos.md)*
+
 # Los módulos de nucleo/
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77».*
 
 Cada archivo de `nucleo/` es una habilidad: 116 módulos (más un `__init__.py` vacío), 52,730 líneas en la 5.77. La mayoría corre sin Claude; los que lo usan lo dicen en la tercera columna. Esta tabla trae 83; los otros 33, que entraron después de la 4.16, están con su archivo en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Entre paréntesis, las líneas de cada archivo hoy.
 
 ## Por tema
 
-|: 117 270 88
 | Archivo | Qué hace | ¿Usa Claude? |
+| --- | --- | --- |
 | cerebro.py (1,038) | Entiende la orden con patrones rápidos (`entender_rapido`), frases aprendidas y, si no, le pregunta a Claude qué acciones tocan | Solo si no la entiende solo |
 | jarvis.py (3,988) | El Claude prendido todo el tiempo, con las herramientas de Ónix | Sí |
 | acciones.py (1,702) | Todo lo que Ónix sabe hacer en tu compu: apps, páginas, YouTube, WhatsApp, teclas multimedia, volumen, archivos; tocar una canción en la app de Spotify sin la API | No |

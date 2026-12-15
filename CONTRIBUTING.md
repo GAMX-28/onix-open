@@ -1,19 +1,21 @@
-# Cómo contribuir
+*[Español](CONTRIBUTING.es.md)*
 
-Gracias por querer meterle mano a Ónix. Aquí va cómo armar tu entorno, correr las pruebas y cómo se escribe el código en este repo, para que tu cambio entre sin vueltas.
+# How to contribute
 
-## Antes de empezar
+Thanks for wanting to get your hands on Ónix. Here's how to set up your environment, run the tests and how code is written in this repo, so your change gets in without going back and forth.
 
-- Para algo grande (una pantalla nueva, un módulo, cambiar cómo se habla con la nube), abre primero un issue y cuenta qué quieres hacer. Lo chico y claro, mándalo directo.
-- Arregla dentro de la arquitectura que ya existe. Nada de reescribir por gusto.
-- Si algo «no funciona», primero lee `onix.log`: muchas veces no es el código.
-- Revisa [docs/FALLAS_Y_ARREGLOS.md](docs/FALLAS_Y_ARREGLOS.md) antes de arreglar algo: puede que ya haya pasado.
+## Before you start
 
-## Tu entorno
+- For something big (a new screen, a module, changing how it talks to the cloud), first open an issue and say what you want to do. Small, clear stuff, just send it.
+- Fix things inside the architecture that already exists. No rewriting just because.
+- If something "doesn't work", read `onix.log` first: a lot of times it's not the code.
+- Check [docs/FALLAS_Y_ARREGLOS.md](docs/FALLAS_Y_ARREGLOS.md) (bugs and fixes) before fixing something: it may have happened already.
 
-Instala Ónix como dice la [guía 1](docs/guias/1-compu.md). Luego agrega pytest al entorno de Ónix y prende el hook que revisa que no se cuele ninguna llave en tus commits.
+## Your environment
 
-En la Mac o Linux:
+Install Ónix the way [guide 1](docs/guides/1-computer.md) says. Then add pytest to the Ónix environment and turn on the hook that checks that no key sneaks into your commits.
+
+On the Mac or Linux:
 
 ```bash
 cd ~/dev/onix
@@ -21,7 +23,7 @@ cd ~/dev/onix
 git config core.hooksPath herramientas/git-hooks
 ```
 
-En Windows:
+On Windows:
 
 ```powershell
 cd C:\dev\onix
@@ -29,9 +31,9 @@ cd C:\dev\onix
 git config core.hooksPath herramientas/git-hooks
 ```
 
-El hook corre `herramientas/buscar_secretos.py --staged` antes de cada commit. Nunca imprime el valor, solo el archivo y la línea. Si marca algo que es de prueba, pon `secreto-ok` en esa misma línea.
+The hook runs `herramientas/buscar_secretos.py --staged` before every commit. It never prints the value, only the file and the line. If it flags something that is test data, put `secreto-ok` on that same line.
 
-## Pruebas
+## Tests
 
 ```bash
 cd ~/dev/onix
@@ -43,89 +45,89 @@ cd C:\dev\onix
 .venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests
 ```
 
-Lo que hay que saber:
+What you need to know:
 
-- **Las pruebas no tocan tus datos.** `tests/conftest.py` pone `ONIX_DATOS_PRUEBAS` en una carpeta temporal antes de importar nada, así que `config.json`, `onix.log` y lo demás de tu Ónix de verdad no se tocan. No quites eso.
-- **Hay unas cuantas fallas del entorno** (pruebas que necesitan red privada, root o un portal). Corre la suite antes y después de tu cambio y compara: tu cambio no debe agregar ninguna. Si una prueba falla en la suite completa pero pasa sola, es de orden y no es tuya.
-- **Nunca `pkill -f pytest`**: te mata la terminal. Si algo se colgó, busca su PID y mátalo a él.
-- **Nunca dos pytest a la vez.**
-- **Todo bug que arregles lleva su prueba** en `tests/`, una que falle sin el arreglo y pase con él.
-- **Un archivo por falla o tema**, con un nombre que se lea como frase de lo que protege: `test_la_lluvia_que_ya_paso_no_cuenta.py`. Arriba, un docstring con el caso real.
-- **Datos armados en la prueba**: nunca la red real ni la config de nadie. Sincroniza con eventos o barreras, no con `sleep`.
-- **Lo visual se revisa viéndolo**: una captura o un render, y la miras antes de mandar el cambio.
+- **The tests don't touch your data.** `tests/conftest.py` sets `ONIX_DATOS_PRUEBAS` to a temporary folder before importing anything, so `config.json`, `onix.log` and the rest of your real Ónix don't get touched. Don't remove that.
+- **There are a few failures from the environment** (tests that need a private network, root or a portal). Run the suite before and after your change and compare: your change must not add any. If a test fails in the full suite but passes on its own, it's an ordering thing and it's not yours.
+- **Never `pkill -f pytest`**: it kills your terminal. If something hung, find its PID and kill that.
+- **Never two pytest runs at the same time.**
+- **Every bug you fix gets its test** in `tests/`, one that fails without the fix and passes with it.
+- **One file per bug or topic**, with a name that reads like a sentence of what it protects: `test_la_lluvia_que_ya_paso_no_cuenta.py` ("rain that already passed doesn't count"). At the top, a docstring with the real case.
+- **Data built inside the test**: never the real network or anyone's config. Sync with events or barriers, not with `sleep`.
+- **Visual stuff gets checked by looking at it**: a screenshot or a render, and you look at it before sending the change.
 
-## Cómo se escribe el código
+## How code is written
 
-### Nombres
+### Names
 
-- En español, como se dice en México: `hacer_accion`, `buscar_ciudad`, `volver_a_tu_ventana`, `MAX_PASOS`.
-- Sin acentos ni ñ en identificadores ni en nombres de archivo: `pestanas.py`, `tamano`, `caratula`.
-- Un módulo por tema, de una palabra, en `nucleo/`: `clima.py`, `pantalla.py`, `mac.py`.
-- Módulos propios importados con alias de 1 a 3 mayúsculas: `from nucleo import clima as CL`.
-- Constantes en MAYÚSCULAS arriba del módulo; lo privado con guion bajo: `_cache`, `_variantes`.
-- Llaves de `config.json` en español, en snake_case y que digan qué hacen: `pasos_compu`, `avisar_al_cel_si_no_estoy_min`.
+- In Spanish, the way it's said in Mexico: `hacer_accion`, `buscar_ciudad`, `volver_a_tu_ventana`, `MAX_PASOS`.
+- No accents or ñ in identifiers or in file names: `pestanas.py`, `tamano`, `caratula`.
+- One module per topic, one word, in `nucleo/`: `clima.py`, `pantalla.py`, `mac.py`.
+- Our own modules imported with an alias of 1 to 3 capital letters: `from nucleo import clima as CL`.
+- Constants in CAPITALS at the top of the module; private stuff with an underscore: `_cache`, `_variantes`.
+- `config.json` keys in Spanish, in snake_case and saying what they do: `pasos_compu`, `avisar_al_cel_si_no_estoy_min`.
 
-### Comentarios
+### Comments
 
-- Todo en español.
-- El comentario dice por qué, no qué: el caso real que lo causó y qué se intentó antes.
-- Si cambias una decisión, deja la fecha y lo de antes.
-- Una constante lleva su razón a la derecha: `MAX_PASOS = 150  # una PCB completa son más de 100 pasos; con 60 se cortaba`.
-- Un docstring corto arriba de cada módulo y de cada función que no sea obvia: qué regresa y cuándo.
+- Everything in Spanish.
+- The comment says why, not what: the real case that caused it and what was tried before.
+- If you change a decision, leave the date and what it was before.
+- A constant gets its reason on the right: `MAX_PASOS = 150  # una PCB completa son más de 100 pasos; con 60 se cortaba`.
+- A short docstring at the top of each module and of each function that isn't obvious: what it returns and when.
 
-### Estructura
+### Structure
 
-- La lógica en `nucleo/<tema>.py`, la app de escritorio en `app.py`, la isla en `ui/`, el cel en `app_cel/`, la nube en `nube/`.
-- Una función hace una cosa; si crece, sácale ayudantes privados en el mismo módulo.
-- Imports pesados o de una sola plataforma, dentro de la función que los usa.
-- Todo lo de Windows tiene su camino en la Mac (`sys.platform == "darwin"`) y al revés.
-- Nada de Qt fuera del hilo de Qt; red, disco y subprocesos nunca en el hilo de la ventana (traban la isla).
-- Líneas de hasta unas 120 columnas. Sin type hints. f-strings, nunca `.format`. Dinero con `Decimal`, nunca float.
-- Lo que Ónix puede hacer sin Claude (abrir apps, Canvas, el portapapeles) va directo, sin gastar nada.
+- Logic in `nucleo/<tema>.py`, the desktop app in `app.py`, the island in `ui/`, the phone in `app_cel/`, the cloud in `nube/`.
+- A function does one thing; if it grows, pull out private helpers in the same module.
+- Heavy or single-platform imports go inside the function that uses them.
+- Everything for Windows has its path on the Mac (`sys.platform == "darwin"`) and the other way around.
+- No Qt outside the Qt thread; network, disk and subprocesses never on the window thread (they freeze the island).
+- Lines up to about 120 columns. No type hints. f-strings, never `.format`. Money with `Decimal`, never float.
+- What Ónix can do without Claude (opening apps, Canvas, the clipboard) goes direct, without spending anything.
 
-### Errores y logs
+### Errors and logs
 
-- `log = logging.getLogger("onix")` y mensajes en español con el área al inicio: `log.warning("Pin: no pude preparar la voz: %s", e)`.
-- `info` para lo que pasó, `warning` para lo que falló y se recupera, `exception` solo cuando el traceback sirve.
-- Un error nunca tumba a Ónix: al log y una respuesta clara. Nada de `except: pass` mudo en lo importante.
-- En lo que mueve dinero, ante la duda no se hace nada.
-- Nunca claves, tokens ni contraseñas en el log ni en git. Una contraseña nueva va al Llavero de la Mac o al Administrador de credenciales de Windows, como la de Gmail.
-- Reintentos con espera; nunca un bucle que llene el log o castigue una API.
+- `log = logging.getLogger("onix")` and messages in Spanish with the area at the start: `log.warning("Pin: no pude preparar la voz: %s", e)`.
+- `info` for what happened, `warning` for what failed and recovers, `exception` only when the traceback is useful.
+- An error never brings Ónix down: it goes to the log and gets a clear answer. No silent `except: pass` in the important stuff.
+- In anything that moves money, when in doubt nothing gets done.
+- Never keys, tokens or passwords in the log or in git. A new password goes to the Mac Keychain or the Windows Credential Manager, like the Gmail one.
+- Retries with waits; never a loop that fills the log or hammers an API.
 
-### Textos que ve la persona
+### Text the person sees
 
-- Español de México, de tú, corto y sin tecnicismos: nada de rutas, comandos ni nombres internos.
-- Lo que Ónix dice en voz alta: una frase, lo importante primero.
-- **En los textos de la interfaz (la isla, la app, la página, los correos), Ónix nunca habla en primera persona**: «Ónix te avisa», no «te aviso».
-- **Nunca se corta un texto con «…»**: ni ellipsis ni line-clamp. Si no cabe, baja de renglón o se pagina.
-- Sin emojis. Comillas latinas «». Nada que suene a anuncio o a IA.
-- Di la verdad: nunca «listo» si no quedó.
+- Mexican Spanish, using «tú» (informal "you"), short and with no technical terms: no paths, commands or internal names.
+- What Ónix says out loud: one sentence, the important part first.
+- **In interface text (the island, the app, the page, the emails), Ónix never talks in first person**: «Ónix te avisa» ("Ónix lets you know"), not «te aviso» ("I'll let you know").
+- **Text is never cut off with «…»**: no ellipsis and no line-clamp. If it doesn't fit, it wraps to the next line or gets paginated.
+- No emojis. Latin quotes «». Nothing that sounds like an ad or like AI.
+- Tell the truth: never «listo» ("done") if it isn't.
 
-### Diseño
+### Design
 
-Antes de tocar cualquier pantalla de `app_cel/` lee [docs/DESIGN.md](docs/DESIGN.md) completo, incluido el bloque `<onix_aesthetics>` del final.
+Before touching any screen in `app_cel/` read [docs/DESIGN.md](docs/DESIGN.md) in full, including the `<onix_aesthetics>` block at the end.
 
-- **Solo IBM Plex**: Sans para todo, Sans Condensed para los números grandes y Mono únicamente para la línea de estado.
-- **Paleta Obsidiana**: los colores y la letra salen de los tokens de `app_cel/src/marca.css`. Nunca un hex suelto.
-- **Nada morado**, salvo la gomita.
-- Nada decorativo: sin degradados, sin vidrio, sin tarjetas iguales en fila.
-- Botones de 44 pt o más, que se vean como botones. Lo que va en un mismo renglón mide lo mismo.
+- **Only IBM Plex**: Sans for everything, Sans Condensed for big numbers and Mono only for the status line.
+- **Obsidiana palette**: colors and type come from the tokens in `app_cel/src/marca.css`. Never a loose hex.
+- **Nothing purple**, except the gomita (the little jelly blob in the island).
+- Nothing decorative: no gradients, no glass, no identical cards in a row.
+- Buttons 44 pt or bigger, that look like buttons. Things on the same row are the same size.
 
-## Fallas
+## Bugs
 
-Cada falla nueva que encuentres y arregles va en [docs/FALLAS_Y_ARREGLOS.md](docs/FALLAS_Y_ARREGLOS.md), en su sección, con el estilo de las que ya están: un título con las palabras de quien la vio, y abajo **Causa**, **Arreglo (versión)** y qué hacer si le pasa a alguien.
+Every new bug you find and fix goes in [docs/FALLAS_Y_ARREGLOS.md](docs/FALLAS_Y_ARREGLOS.md), in its section, in the style of the ones already there: a title in the words of whoever saw it, and below it **Causa** (Cause), **Arreglo (versión)** (Fix (version)) and what to do if it happens to someone.
 
-## Commits y pull requests
+## Commits and pull requests
 
-- **Chicos y en español**, uno por cambio que se entienda solo, con las pruebas en verde.
-- **El título dice lo que cambia para la persona**, no lo técnico: `6.16: un «sí» o un «no» ya no desaparece del chat`. Sin versión, el área primero: `Pin: ...`, `Nube: ...`, `Fallas: ...`.
-- **Abajo, en viñetas**, el detalle y con qué prueba queda cubierto.
-- **Si cambia lo que hace Ónix**, sube `VERSION` en `app.py` (6.15 → 6.16) en el mismo commit. Si cambia el firmware, sube `VERSION_PIN` en `pin/firmware/src/main.cpp`.
-- **Agrega solo tus archivos** con `git add <rutas>`. Nunca `git add -A` ni `git add .`: en una carpeta de Ónix andando hay `config.json`, respaldos y archivos de la Mac sueltos.
-- Nada de force-push ni de reescribir historia ya publicada.
+- **Small and in Spanish**, one per change that makes sense on its own, with the tests green.
+- **The title says what changes for the person**, not the technical stuff: `6.16: un «sí» o un «no» ya no desaparece del chat` (a "yes" or a "no" no longer disappears from the chat). Without a version, the area first: `Pin: ...`, `Nube: ...`, `Fallas: ...`.
+- **Below, in bullets**, the details and which test covers it.
+- **If what Ónix does changes**, bump `VERSION` in `app.py` (6.15 → 6.16) in the same commit. If the firmware changes, bump `VERSION_PIN` in `pin/firmware/src/main.cpp`.
+- **Add only your files** with `git add <rutas>`. Never `git add -A` or `git add .`: a running Ónix folder has `config.json`, backups and stray Mac files.
+- No force-push and no rewriting history that's already published.
 
-Para mandar tu cambio: haz un fork, una rama con tu cambio y abre un pull request contra `main`. Cuenta qué cambia para quien usa Ónix, cómo lo probaste y qué no pudiste probar.
+To send your change: fork, make a branch with your change and open a pull request against `main`. Say what changes for whoever uses Ónix, how you tested it and what you couldn't test.
 
-## Lo que nunca va en un commit
+## What never goes in a commit
 
-`config.json`, `contactos.json`, `nube_conexion.json`, `.env`, `*.key`, `*.pem`, `pin/firmware/include/config_local.h` y `pin/firmware/include/llave_firma.h`. Tampoco datos personales (nombres reales, correos, teléfonos, IPs, direcciones de servidores) en código, pruebas, docs ni commits. Más en [SECURITY.md](SECURITY.md).
+`config.json`, `contactos.json`, `nube_conexion.json`, `.env`, `*.key`, `*.pem`, `pin/firmware/include/config_local.h` and `pin/firmware/include/llave_firma.h`. Also no personal data (real names, emails, phone numbers, IPs, server addresses) in code, tests, docs or commits. More in [SECURITY.md](SECURITY.md).

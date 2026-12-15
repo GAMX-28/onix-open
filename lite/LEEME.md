@@ -1,3 +1,5 @@
+*[English](README.md)*
+
 # Ónix Lite
 
 La isla de Ónix (la misma gomita, las mismas animaciones y el mismo vidrio) con solo lo de Claude: el uso de tu plan y

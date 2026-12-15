@@ -1,9 +1,11 @@
+*[English](../how-it-works/22-el-firmware-del-pin.md)*
+
 # El firmware del Pin
 
 Es un proyecto de PlatformIO: Arduino sobre ESP-IDF para ESP32-S3, versión **0.9.10** (`VERSION_PIN`). La plataforma está fija en pioarduino 53.03.13, que trae el núcleo de Arduino **3.1.3** (con la versión «stable» ya no compila Arduino_GFX). Un mismo código compila para cinco entornos; cambian los pines, la pantalla, el micrófono y la tabla de particiones.
 
-|: 76 107 110 99 83
 | Entorno | Placa | Pantalla | Micrófono | Flash / particiones |
+| --- | --- | --- | --- | --- |
 | onix-proto | Protoboard: ESP32-S3 N16R8, perilla KY-040 | OLED 1.3" SH1106 128 × 64 por I2C | MAX4466 analógico en GPIO 1 (ADC) | 16 MB, default_16MB.csv |
 | onix-proto-nuevo | El mismo, con las piezas nuevas | Redonda GC9A01 240 × 240 (PROTO_REDONDA) | INMP441 por I2S (PROTO_INMP441) | 16 MB |
 | onix-fase1 | DevKitC-1 N8R8 con módulos | Redonda GC9A01 240 × 240 | INMP441 por I2S | 8 MB, default_8MB.csv |
@@ -12,8 +14,8 @@ Es un proyecto de PlatformIO: Arduino sobre ESP-IDF para ESP32-S3, versión **0.
 
 Todos llevan `-DBOARD_HAS_PSRAM`. La memoria va en `qio_opi`, menos en la Zero, que usa `qio_qspi` porque su flash y sus 2 MB de PSRAM son de 4 líneas. El túnel entra con `TUNEL_NUBE=1`, `CONFIG_WIREGUARD_MAX_PEERS=1` y `CONFIG_WIREGUARD_MAX_SRC_IPS=2` (un solo peer, tu nube). El prototipo saca el Serial por el UART (CH343) y no por USB-CDC (`ARDUINO_USB_CDC_ON_BOOT=0`) porque por ahí se sube y se ve el monitor. La Zero solo tiene el USB del chip, así que su Serial sí va por USB-CDC.
 
-|: 97 65 313
 | Librería | Versión | Para qué |
+| --- | --- | --- |
 | Arduino_GFX | 1.6.0 | El lienzo en memoria y los drivers GC9A01, ST7789 y el W022 propio |
 | ESP32-audioI2S | 3.1.0 | Bajar y decodificar MP3 por HTTP y WAV de LittleFS, salida I2S a la bocina |
 | ArduinoJson | 7.4.2 | Leer el estado y armar los eventos |
@@ -24,8 +26,8 @@ Todos llevan `-DBOARD_HAS_PSRAM`. La memoria va en `qio_opi`, menos en la Zero, 
 
 ## Los archivos
 
-|: 121 66 288
 | Archivo | Líneas | Qué tiene |
+| --- | --- | --- |
 | src/main.cpp | 3,815 | Todo el Pin: pantalla, ojos, micrófono, perilla, red, carátulas, menús, despertador, grabación larga, OTA y el cambio PC-nube |
 | include/tunel.h | 294 | WireGuard: llaves X25519 del Pin en NVS «onix_wg», validación de lo que llega, subir y bajar el túnel |
 | include/conectar.h | 662 | Encontrar la PC (UDP, puerta de enlace, barrido), el modo conectar: red propia, DNS, servidor web, CORS, el QR y las dos secuencias |
@@ -45,8 +47,8 @@ Todos llevan `-DBOARD_HAS_PSRAM`. La memoria va en `qio_opi`, menos en la Zero, 
 
 Del 25 de octubre al 20 de noviembre el firmware pasó por siete versiones. El protocolo con Ónix sigue en `X-Onix-Version: 6`; lo que cambió es cómo se autoriza cada petición, que ya hay batería, y toda la interfaz.
 
-|: 16 84
 | Versión | Qué cambió |
+| --- | --- |
 | 0.7.5 | Solo instala firmwares firmados: `include/firma.h` revisa con Ed25519 lo que firmó la PC que compila |
 | 0.7.6 | No reinstala el firmware que ya trae. Configuración suma «Conectado a», que dice con qué compu habla |
 | 0.7.7 | Firma sus peticiones y revisa las respuestas de tu PC (`include/firma_pc.h`). Mide la batería (`medir_bateria()`) |
@@ -58,8 +60,8 @@ Del 25 de octubre al 20 de noviembre el firmware pasó por siete versiones. El p
 
 Del 21 al 27 de noviembre, con el Pin armado a mano ya en la mano, salieron diez versiones. El protocolo sigue en `X-Onix-Version: 6`. Casi todo es de probar la placa de verdad y de conectarla a cualquier Wi-Fi.
 
-|: 16 84
 | Versión | Qué cambió |
+| --- | --- |
 | 0.9.1 | El micrófono INMP441 con el mismo pasa-altas de cuarto orden a 250 Hz que ya llevaba el analógico, y ganancia x4 en vez de x8. En la primera prueba le llegaba casi puro grave (el bajo de la música del cuarto, el aliento de cerca), saturaba hasta 32% del audio y el Pin creía que siempre había voz |
 | 0.9.2 | La perilla del Pin chico: en la Zero las patas del giro van cruzadas en `pines.h` (sin resoldar), el EC11 es de medio paso (2 cambios por clic) y ya lo sabe al primer descanso, y girar siempre pasa a la siguiente carátula: una lista (tareas, agenda, pendientes, entregas) se abre con un clic |
 | 0.9.3 | Fuera los puntitos de la orilla derecha al girar la perilla |
@@ -75,8 +77,8 @@ Del 21 al 27 de noviembre, con el Pin armado a mano ya en la mano, salieron diez
 
 El ESP32-S3 tiene dos núcleos. El Wi-Fi y lwIP de ESP-IDF viven en el núcleo 0, y `loop()` de Arduino corre en el núcleo 1. Ónix reparte así: **el núcleo 1 solo dibuja y lee botones**, todo lo que espera la red va al 0. Si una petición tarda 25 s, la pantalla sigue a 30 cuadros por segundo.
 
-|: 92 41 52 45 245
 | Tarea | Núcleo | Prioridad | Pila | Qué hace |
+| --- | --- | --- | --- | --- |
 | loop() | 1 | 1 (Arduino) | - | Perilla, botón, decidir qué se ve, dibujar, `audio.loop()` (el decodificador MP3) y, con micrófono I2S o PDM, `leer_mic()` |
 | tarea_mic | 0 | 3 | 4 KB | Solo con el MAX4466: lee el ADC por DMA, filtra y reparte. Es la más alta para no perder muestras |
 | tarea_escribir | 0 | 2 | 6 KB | Escribe a LittleFS o eMMC los pedazos llenos de una grabación larga |
@@ -87,8 +89,8 @@ El ESP32-S3 tiene dos núcleos. El Wi-Fi y lwIP de ESP-IDF viven en el núcleo 0
 
 La voz va por `tarea_volumen_pc` y no por `tarea_red` porque esa se queda hasta 20 s esperando el estado: antes tu pregunta esperaba a que acabara. `loop()` la despierta con `xTaskNotifyGive()` en cuanto hay algo que mandar, y ella duerme en `ulTaskNotifyTake()` con 1 s de tope. Lo compartido se protege con dos mutex: `candado` (ojos, pantalla, carátulas, eventos) y `tunel_mtx` (la configuración del túnel y la llave pública). Los pedazos de una grabación pasan por la cola `cola_trozos` (2 lugares de `Trozo`: puntero, largo, número e id).
 
-|: 187 180 108
 | Búfer | Tamaño | Dónde |
+| --- | --- | --- |
 | `buf_voz`: tu voz al hablarle | 30 s × 16,000 × 2 = 960,000 bytes (15 s en la Zero, `VOZ_MAX_SEG`) | PSRAM |
 | `buf_libre`: una frase de manos libres | 6 s = 192,000 bytes | PSRAM |
 | `vad_previo`: el medio segundo de antes | 8,000 muestras = 16,000 bytes | RAM interna |
@@ -103,8 +105,8 @@ Lo del I2S tiene truco: en el S3 la PSRAM queda antes que la RAM interna en la l
 
 Todo sale igual hacia Ónix, sin importar la placa: **PCM con signo de 16 bits, 16 kHz, mono, little endian, sin encabezado WAV** (`TASA = 16000`). Es lo que come Whisper sin convertir y pesa 32 KB por segundo, que en Wi-Fi no es nada.
 
-|: 92 146 130 107
 | Placa | Cómo lee | DMA y colchón | De crudo a 16 bits |
+| --- | --- | --- | --- |
 | Prototipo (MAX4466) | ADC1 continuo (`adc_continuous`) en GPIO 1, atenuación 12 dB, formato TYPE2 | Búfer de 65,536 bytes (unos 16,000 resultados, ~1 s), cuadros de 1,024 bytes; lee con 50 ms de tope | 12 bits, se le quita el promedio lento (24.8 en punto fijo), pasa-altas y ×16 |
 | INMP441 (Fase 1, proto nuevo y Zero) | I2S estándar Philips en I2S1, slot izquierdo (L/R a GND), MCLK ×256 | 8 descriptores × 512 cuadros = 4,096 muestras (~256 ms) | 24 bits alineados a la izquierda en 32. Desde la 0.9.1 pasa por el mismo pasa-altas de cuarto orden a 250 Hz que el MAX4466 y queda en 16 bits con ganancia x4 (antes x8, que saturaba con la voz de cerca) |
 | M6.9 (4 × IM73D122) | I2S PDM RX en I2S0 (en el S3 el PDM solo va ahí), CLK GPIO 6, datos GPIO 7 | 8 × 512, igual | El periférico ya entrega 16 bits |
@@ -171,8 +173,8 @@ Los pedazos van a LittleFS en la flash (en el prototipo cabe poco) o a la eMMC d
 
 Cuando tu PC no contesta, el Pin habla con tu nube por un túnel WireGuard. Es la única forma: antes había un respaldo por HTTPS directo, pero el núcleo de Arduino y la librería de audio **no revisaban el certificado**, así que el token de la casa le llegaba a quien contestara en esa dirección. Meter las raíces de confianza y revisarlas en cada petición (incluido el reproductor de MP3) no era posible con esas librerías. WireGuard resuelve las dos puntas con llaves fijas: el Pin sabe la llave pública de tu nube y tu nube sabe la del Pin. No hay certificados, ni autoridad, ni nombre de dominio que suplantar.
 
-|: 97 378
 | Pieza | Cómo es |
+| --- | --- |
 | Llaves del Pin | X25519 (Curve25519). `tunel_llaves()`: 32 bytes de `esp_fill_random()` con el radio prendido (así el azar del hardware es bueno), «clamping» igual que `wg genkey`, la pública con `crypto_scalarmult_curve25519_base` de libsodium. Se hacen una vez y se quedan en NVS |
 | Dónde viven | NVS «onix_wg»: `priv` y `pub` en base64 (44 caracteres). La privada **nunca sale**: no se manda ni se imprime, se borra de la RAM con `sodium_memzero` en cuanto la librería la tiene |
 | Azar de libsodium | libsodium busca /dev/urandom, que el ESP32 no tiene: abortaba y el Pin se reiniciaba en bucle. `randombytes_set_implementation()` le da `esp_random()` |
@@ -206,8 +208,8 @@ El firewall de la nube (iptables en raw, mangle y filter, más ip6tables) deja e
 
 ### Qué protege y qué no
 
-|: 236 239
 | Protege | No protege |
+| --- | --- |
 | Lo que va entre el Pin y la nube: cifrado y autenticado de punta a punta | Lo que va entre el Pin y tu PC en tu Wi-Fi: es HTTP sin cifrar, con el token de la casa visible para alguien en tu misma red |
 | Que alguien se haga pasar por tu nube: necesitaría su llave privada, que vive en /etc/wireguard y solo lee root | Un Pin robado: tiene su llave. Se quita con `instalar_wireguard.sh quitar Onix-XXXX` o QUITAR_PIN_NUBE.bat y su llave queda en «revocados» |
 | Que un Pin entre a otra cosa de la nube: solo llega al puerto 8766 y solo a `/pin/*`, nunca a `/cel/*` ni a la app | La disponibilidad: si tu nube o su IP pública se caen, el Pin no tiene a dónde ir |
@@ -237,8 +239,8 @@ El Pin entra a modo conectar si no tiene ningún Wi-Fi guardado, si mantienes la
 
 > **Por qué el iPhone decía «No se puede conectar a la red» (arreglado en la 0.9.10).** El Pin tiene una sola antena para su red y para tu Wi-Fi. Con el modo conectar prendido seguía buscando tu Wi-Fi viejo: `conectar_wifi()` de la tarea de red (hasta 20 s por red guardada) y el reintento automático del núcleo, que vuelve a empezar cada vez que no encuentra la red. Cada búsqueda movía la antena de canal y la red `Onix-XXXX` se movía con ella, así que el iPhone no alcanzaba a entrar. Pasaba sobre todo cuando el Pin no encontraba tu Wi-Fi, que es justo cuando lo quieres conectar. El reintento automático solo se prende mientras prueba la red que escogiste (`cx_entrar_wifi()`).
 
-|: 130 345
 | Ruta del Pin (192.168.4.1) | Qué hace |
+| --- | --- |
 | GET / | La página de `portal.h` (PROGMEM, unos 9 KB): escoges red, contraseña, el usuario si la red lo pide y el código |
 | GET /hola | `{onix_pin: 1, id, version, nube, vinculado}`. `vinculado` dice si el Pin ya tiene su llave con tu PC: entonces la página no pide el código (0.9.9). A la app de tu nube (no a la página del Pin) también le da `wg_pub` y desde ahí la pantalla enseña la huella |
 | GET /redes | Las redes del escaneo, en JSON, con `cuenta: true` en las de escuela u oficina. Desde la 0.9.10 solo reescanea si la lista está vacía o tiene más de 3 min: cada escaneo mueve la antena y el cel que está entrando se caía |
@@ -295,7 +297,7 @@ La compu que tiene al Pin compila y sirve; el Pin baja, verifica y escribe en la
 
 2. Hay nueva si el .bin es más de 120 s más nuevo que `X-Onix-Compilado`. Con `pin.actualizar_solo` (prendido de fábrica) se manda sola cuando el Pin lleva **1 minuto sin usarse** y no está grabando; el mismo .bin, una sola vez. También desde la app: Pin › Actualizar.
 
-3. `actualizar_pin()` revisa que el .bin pese más de 100 KB y empiece con **0xE9** (el byte mágico de una imagen del ESP32), lo guarda en memoria con un id al azar y pone lo firma con la llave Ed25519 de esa compu (`~/.onix/firma_pin.key`; su pública va dentro del firmware, en `include/llave_firma.h`) y pone `actualizar: {id, sha256, n, firma}` en el estado.
+3. `actualizar_pin()` revisa que el .bin pese más de 100 KB y empiece con **0xE9** (el byte mágico de una imagen del ESP32), lo guarda en memoria con un id al azar y lo firma con la llave Ed25519 de esa compu (`~/.onix/firma_pin.key`; su pública va dentro del firmware, en `include/llave_firma.h`) y pone `actualizar: {id, sha256, n, firma}` en el estado.
 
 4. El Pin lo ve. Si ese SHA-256 es el de la partición que ya corre, no lo instala otra vez; si el pedido no trae firma, tampoco («Sin firma. Sigue el de antes»). Si pasa las dos, pasa a la pantalla «Actualizando» (la orilla con el porcentaje y «No lo apagues») y baja `/pin/firmware.bin?id=...` (vale 10 min). Solo sigue si el tamaño es exactamente `n` y `Update.begin(n)` acepta.
 
@@ -303,8 +305,8 @@ La compu que tiene al Pin compila y sirve; el Pin baja, verifica y escribe en la
 
 6. Al final compara el SHA-256 con el que dijo la PC y revisa la firma sobre el tamaño y ese SHA-256 (`firma_valida()`). Solo si las dos pasan, `Update.end(true)` marca la partición nueva para el siguiente arranque y el Pin se reinicia en 1.5 s. Si no, `Update.abort()`: «No se pudo. Sigue el de antes».
 
-|: 113 180 182
 | Partición | 8 MB (Fase 1, M6.9) | 16 MB (prototipo) |
+| --- | --- | --- |
 | nvs | 0x9000, 20 KB | 0x9000, 20 KB |
 | otadata | 0xE000, 8 KB (cuál app arranca) | igual |
 | app0 (ota_0) | 0x10000, 3.2 MB | 0x10000, 6.25 MB |
@@ -320,8 +322,8 @@ La Zero trae 4 MB y el firmware no cabe dos veces: `particiones_zero.csv` deja n
 
 En la 0.9.0 todo lo que dibuja el Pin se rehízo con una sola idea: es la esfera de un reloj. Fondo negro, letra hueso, dos grises cálidos y un solo color que señala algo. Es la paleta de noche de la app (Vitrina), y las constantes están juntas en `main.cpp`:
 
-|: 18 22 60
 | Constante | Color | Para qué |
+| --- | --- | --- |
 | `NEGRO` | 0 (el negro del panel) | El fondo: se pierde con el marco, sin orilla |
 | `TINTA` | `#EDE8DF`, hueso | Lo que se lee, los números y los ojos de fábrica |
 | `TENUE` | `#A69E93` | Etiquetas, el renglón de estado, los vecinos del menú |
@@ -340,8 +342,8 @@ Lo que avanza ya no se dice con un anillo grueso sino con 120 marcas finas en la
 
 - `orilla(fraccion, color, pista)` es lo de siempre: todas las marcas apagadas en `LINEA` y encima las que llevas.
 
-|: 34 66
 | Quién usa la orilla | Cómo |
+| --- | --- |
 | Escuchando | Toda la orilla en ámbar |
 | Un timer | Lo que le queda, en hueso; los últimos 10 s parpadea |
 | Tu carátula con aro | Uso de Claude en ámbar (rojo desde 90%) o cuánto va del día en gris claro |
@@ -390,9 +392,9 @@ Solo IBM Plex, generado desde las TTF de la marca con dos scripts que escriben u
 
 - **Textos sin primera persona:** «Tu Pin está aquí», «Sin acceso a tu Wi-Fi».
 
-[[esferas imagenes/pin | 5 | ojos_hora_clima: Los ojos con hora y clima ; escuchando: Escuchando ; pensando: Pensando ; timer: Un timer corriendo ; aro_claude: Uso de Claude en la orilla ; cargando: Cargando ; pila_baja: Batería baja ; dormido: Dormido ; mute: Mute ; grabando: Grabando ; app_lista: Una lista ; config: Configuración ; aviso_largo: Un aviso ; volumen: Volumen ; ota: Actualizando]]
+*Los ojos con hora y clima · Escuchando · Pensando · Un timer corriendo · Uso de Claude en la orilla · Cargando · Batería baja · Dormido · Mute · Grabando · Una lista · Configuración · Un aviso · Volumen · Actualizando*
 
-^ Renders del firmware 0.9.0 en un simulador de la pantalla redonda de 240 × 240.
+*Renders del firmware 0.9.0 en un simulador de la pantalla redonda de 240 × 240.*
 
 ## La pantalla
 
@@ -412,8 +414,8 @@ Todo se dibuja en un lienzo en memoria (`Arduino_Canvas`, RGB565) del tamaño de
 
 ## La perilla y los botones
 
-|: 80 213 182
 | Gesto | Prototipo y Zero (KY-040 o EC11) | M6.9 (corona por el AXP2101) |
+| --- | --- | --- |
 | Girar | Interrupción en CLK y DT con tabla de cuadratura de 16 estados. Se adapta solo a encoders de 4 o 2 cambios por clic: desde la 0.9.2 sabe que es de medio paso (como el EC11) al primer descanso y no pierde ese clic; antes tardaba tres. Un paso al revés a menos de 80 ms del anterior es rebote. Se revisa cada 30 ms | MT6701 por I2C (0x06), ángulo de 14 bits llevado a 4,096: un clic cada 15° (24 por vuelta). Fase 1: AS5600 (0x36), 12 bits |
 | Soltar | Cuenta tras **120 ms** seguidos sin apretar: el botón rebota | Lo dice el AXP por IRQ (bordes de apretar y soltar) |
 | Clic | Menos de **550 ms**: entrar, elegir o cerrar | Menos de **600 ms**: un toque escucha, otro manda |
@@ -429,8 +431,8 @@ Dormido, el primer giro o clic solo lo despierta. Dentro de una app, 30 s sin to
 
 Lo primero que corre en `setup()` es `axp::iniciar()` por `Wire1` a 400 kHz (dirección 0x34), antes que nada, para dejar los rieles en un estado conocido. El AXP2101 genérico sale de fábrica con DCDC1 a 4, ALDO1, ALDO3, BLDO1 y CPUSLDO prendidos; la M6.9 solo usa algunos:
 
-|: 113 139 223
 | Registro / riel | Valor | Por qué |
+| --- | --- | --- |
 | DCDC1 | 3.3 V, el único DCDC prendido | El sistema. A DCDC2 a 4 se les quita el UVP antes de apagarlos para que no tumben todo al arrancar |
 | ALDO2 | 1.8 V | Micrófonos (pasa por el switch de mute) |
 | ALDO3 | 3.3 V | La corona (MT6701) |
@@ -465,8 +467,8 @@ Si los ojos están en reposo, no suena nada, no hay pantalla de Ónix, no estás
 
 Tres espacios de nombres en la partición nvs. Sobreviven a reinicios y a subir firmware nuevo por Wi-Fi (la OTA no toca nvs).
 
-|: 64 213 198
 | Espacio | Llaves | Qué es |
+| --- | --- | --- |
 | onix_red | `n`, `s0..s4`, `p0..p4`, `u0..u4`, `host`, `puerto`, `token` | Hasta 5 redes Wi-Fi (la última que funcionó primero) con el usuario de las de escuela u oficina, la IP y puerto de tu PC y el token de la casa |
 | onix_wg | `priv`, `pub`, `host`, `puerto`, `srv`, `ip`, `tok`, `on`, `onix`, `mal` | Las llaves del Pin, lo público de tu nube, su IP y llave del túnel, Configuración › Nube, lo que dijo Ónix y si hay que pedirlo otra vez |
 | onix | `alarmas`, `offset` | Tus próximas alarmas en JSON y la diferencia con UTC |

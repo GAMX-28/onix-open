@@ -1,3 +1,5 @@
+*[English](COMMANDS.md)*
+
 # Ónix
 
 Tu asistente de voz. Vive arriba de tu pantalla, te escucha, abre cosas, manda mensajes,

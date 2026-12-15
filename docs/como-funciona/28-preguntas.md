@@ -1,6 +1,8 @@
+*[English](../how-it-works/28-preguntas.md)*
+
 # Preguntas y respuestas
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Se quitaron las preguntas que hablaban de Telegram o de cosas que ya no están en el código.
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Se quitaron las preguntas que hablaban de Telegram o de cosas que ya no están en el código.*
 
 Primero, las preguntas difíciles que haría alguien que sabe de redes, sistemas operativos, seguridad y embebidos. Cada respuesta sale del código actual y dice también lo que falta. Después vienen las preguntas de cómo funciona cada cosa.
 
@@ -36,7 +38,7 @@ Porque el Pin habla con una IP de tu red local, y ahí no hay un certificado que
 
 - Fuera de casa el Pin no usa HTTP en claro hacia internet: va por WireGuard y adentro del túnel usa otra llave que solo sirve desde su IP 10.77.0.X.
 
-- Lo que falta: el firmware que el Pin baja de la PC se revisa con tamaño y SHA-256, que protege contra un archivo corrupto, no contra una PC falsa en tu red que tenga el token. El firmware no va firmado.
+- Lo que falta: no hay Secure Boot. Desde la 0.7.5 el firmware que el Pin baja de la PC va firmado con Ed25519 (`include/firma.h`), así que una PC falsa en tu red ya no le puede meter uno suyo, pero quien tenga el Pin en la mano y un cable USB le puede cargar lo que quiera.
 
 ## ¿Por qué Tailscale y no abrir puertos?
 
@@ -168,8 +170,8 @@ Desde la nube, cada 6 horas, con rclone (`nube/respaldo_drive.py`, lo corre `RES
 
 Porque es el único chip barato que trae todo lo que el Pin necesita en una sola pieza:
 
-|: 157 318
 | Lo que necesita el Pin | Lo que da el ESP32-S3 N16R8 |
+| --- | --- |
 | Hablar con la PC sin el celular | Wi-Fi y Bluetooth integrados. Un nRF52 solo trae Bluetooth y una Raspberry Pi Pico no trae radio |
 | Que la animación no se trabe mientras graba | Dos núcleos a 240 MHz: uno para el micrófono y la red, otro para la pantalla y la perilla |
 | La pantalla redonda a color del Pin final | 8 MB de PSRAM (la «R8»). La imagen completa de 390 × 390 a color pesa unos 300 KB y la RAM interna no alcanza; ahí van también el cifrado del túnel y el HTTPS |

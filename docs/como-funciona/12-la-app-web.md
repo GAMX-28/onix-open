@@ -1,6 +1,8 @@
+*[English](../how-it-works/12-la-app-web.md)*
+
 # La app del cel (web)
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». En noviembre la app cambió de colores y de letra y ganó pantallas nuevas (Tu vida, Proyectos, Tus compus, Seguridad).
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». En noviembre la app cambió de colores y de letra y ganó pantallas nuevas (Tu vida, Proyectos, Tus compus, Seguridad).*
 
 La app es React 18 con Vite 5 y Motion 11, en `app_cel/src` (27 archivos, unas 9,200 líneas). Con `vite-plugin-singlefile` y `assetsInlineLimit` gigante se compila a **un solo archivo** (`dist/index.html`) con el JavaScript, el CSS, las fuentes y las imágenes adentro; ese archivo se copia a `nube/app.html` y lo sirve `servidor.py` en `/`.
 
@@ -10,8 +12,8 @@ Por qué un solo archivo: `servidor.py` no tiene rutas para estáticos ni quiere
 
 Todo pasa por `api(ruta, cuerpo, tipo)` en `base.js`: `fetch` con `credentials: "same-origin"` (manda la galleta) y `cache: "no-store"`. Si hay cuerpo es POST con `X-Onix: 1` y JSON (o el tipo que se le diga, para audio y archivos). Un 401 recarga la página, que es la forma de caer en la pantalla de entrada; cualquier otro error sale como el texto de `error` del JSON.
 
-|: 78 174 223
 | Familia | Quién contesta | Ejemplos |
+| --- | --- | --- |
 | `/app/*` | `servidor.py` y casi todo lo reenvía al puente de Ónix como `/cel/*`, con `Authorization: Bearer <token de la nube>` y un tiempo por ruta. | `/app/orden` → `/cel/texto` (70 s), `/app/ajustes` (30 s), `/app/pantalla` (25 s), `/app/sincro` (240 s), `/app/archivo` (180 s), `/app/pin/*`, `/app/walkie/*` |
 | `/api/*` de grabaciones | La biblioteca de Ónix en 127.0.0.1:8768, con `X-Onix-Llave` (cada cliente tiene la suya). | `lista`, `grabacion/<id>`, `buscar`, `audio`, `exportar`, `preguntar`, `rehacer` (300 s), `papelera` |
 | `/api/*` del panel | `servidor.py` mismo, de `nube.db`. | `/api/datos?dias=7` (1 a 90), `/app/latidos`, `/app/trabajos`, `/app/conector` |
@@ -21,8 +23,8 @@ Todo pasa por `api(ruta, cuerpo, tipo)` en `base.js`: `fetch` con `credentials: 
 
 **Los cambios solo desde la app.** Todo POST a `/app/*` pide además que el `Origin` sea el mismo host (`_misma_pagina`) y el encabezado `X-Onix: 1`. Una página ajena que intente usar tu galleta no puede poner un encabezado propio sin que el navegador pregunte antes (CORS) y `servidor.py` nunca contesta ese permiso. Las claves (`/app/clave`) van, nunca regresan; el campo `_reauth` solo lo puede poner el servidor.
 
-|: 134 68 273
 | Límite | Valor | Por qué |
+| --- | --- | --- |
 | Cuerpo de `/app/*` | 600 MB | Una clase de dos horas en m4a cabe con margen. |
 | `/app/archivo` | 50 MB | Fotos y documentos del + del chat. |
 | `/app/pantalla` | 64 KB | «Pegar» puede traer un texto largo copiado en el cel. |
@@ -34,8 +36,8 @@ Todo pasa por `api(ruta, cuerpo, tipo)` en `base.js`: `fetch` con `credentials: 
 
 Cinco pestañas abajo (Inicio, Grabaciones, Pin, Ónix, Ajustes) y las pantallas que se empujan encima. Siempre abre en Inicio.
 
-|: 79 234 162
 | Pantalla | Qué tiene | De dónde saca los datos |
+| --- | --- | --- |
 | Inicio | Tarjeta de cómo está todo (PC, otra compu, Pin, nube: los ojos son el estado), atajos redondos que se deslizan de lado como el Centro de control, lo que viene (timers, alarmas, recordatorios), órdenes por día y el uso de tu plan. | `/app/latidos` (rápido, al abrir), `/api/datos?dias=7`, `/api/lista`, `/app/inicio`. Cada parte se pinta en cuanto llega; lo que viene se guarda en `localStorage` para salir al instante. |
 | Grabaciones | Por día, el + para subir un audio, la búsqueda que también le pregunta a tus clases, las que se están procesando con su avance y Reintentar. | `/api/lista`, `/api/buscar`, `/api/preguntar`, `/app/trabajos` |
 | Detalle de una grabación | Segmentos Resumen, Transcripción, Mapa, Repaso y Pendientes. Cada párrafo y punto clave trae sus **fuentes**: botones con el minuto donde se dijo que abren la cita (quién, de qué minuto a cuál, el texto) con Oír y Mandar. Reproductor flotante que resalta el renglón que suena, plantillas, versiones, Word, PDF, Markdown, SRT y Anki. | `/api/grabacion/<id>` y las demás de la biblioteca; los archivos se bajan al abrir el menú para que la hoja de compartir de iOS salga en el mismo toque. |
@@ -66,8 +68,8 @@ Cinco pestañas abajo (Inicio, Grabaciones, Pin, Ónix, Ajustes) y las pantallas
 
 `ui.jsx` (527 líneas) tiene las piezas que usan todas las pantallas. Cada una copia un comportamiento de iOS con números concretos, porque «se siente nativo» depende de esos números.
 
-|: 86 389
 | Componente | Cómo funciona |
+| --- | --- |
 | `Pantalla` | La barra de arriba tiene tres estados según el scroll: **0** transparente (hasta 6 px), **1** ya sólida porque el título grande pasa por debajo (6 a 44 px) y **2** con el título chiquito centrado (más de 44 px). Sin título grande pasa de 0 a 2 a los 4 px. Así se copia el título grande de iOS sin medir nada. Jalar para recargar: en el iPhone usa el rebote nativo (`scrollTop` negativo) y solo dibuja los ojos en el hueco; en otros navegadores mueve la lista con el dedo, los primeros 14 px no cuentan y después se pone dura como liga: `120 × (1 - e^(-(dy - 14) / 150))`. Recarga al pasar 64 px y se ve al menos 0.7 s, para que no parezca que no hizo nada. |
 | `Hoja` | La hoja que sube desde abajo, con `createPortal` directo al `<body>` para que nunca quede atrapada en una lista con scroll. Resorte de 32/340. Se cierra jalando la rayita (más de 90 px o 600 px/s) o jalando cualquier parte si lo de adentro ya está hasta arriba (más de 110 px, o rápido: más de 40 px a 0.6 px/ms). Decide en los primeros 8 px si el dedo va vertical u horizontal, para no cerrar al deslizar una fila de chips. |
 | `Fila` | Un `<button>` con ícono, título, subtítulo, valor a la derecha y chevrón. Las rayas entre filas son un `::after` de 0.5 px que empieza en 16 px (54 con ícono), como en Ajustes. |

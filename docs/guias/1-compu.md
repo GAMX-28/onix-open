@@ -1,3 +1,5 @@
+*[English](../guides/1-computer.md)*
+
 # 1. Ónix en tu compu
 
 Esta guía instala Ónix en Windows o en una Mac. En Linux de escritorio no hay instalador: Linux es donde corre la nube ([guía 2](2-nube-propia.md)).

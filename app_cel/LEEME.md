@@ -1,3 +1,5 @@
+*[English](README.md)*
+
 # App del cel de Ónix (código fuente)
 
 React + Vite. Se compila a un solo archivo que va en `nube/app.html`.

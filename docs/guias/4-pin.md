@@ -1,3 +1,5 @@
+*[English](../guides/4-pin.md)*
+
 # 4. El Ónix Pin
 
 El Pin es un control remoto de Ónix que traes puesto: una pantalla redonda con los ojos de Ónix, una corona que giras y aprietas, un botón para grabar y un micrófono. No piensa solo. Manda tu voz y tus clics a tu compu por el Wi-Fi de tu casa; la compu entiende, hace lo que pediste y le regresa la pantalla ya dibujada. Si tu compu está apagada o estás fuera, se va a tu nube por un túnel WireGuard.
@@ -9,7 +11,7 @@ Qué hace:
 - **Carátulas.** Giras la corona para pasar entre la hora, el clima, tu siguiente entrega y lo demás que escojas en la app.
 - **Ojos.** Parpadean, miran a los lados y cambian cuando te escucha, piensa o se duerme.
 
-Esta versión (la armada a mano) no tiene bocina: contesta en la pantalla y la voz sale de tu compu. La duración de la batería todavía no se ha medido.
+Esta versión (la armada a mano) no tiene bocina: contesta en la pantalla y la voz sale de tu compu. La batería dura unas 2 horas y media por carga (con la de 500 mAh).
 
 ## Piezas
 

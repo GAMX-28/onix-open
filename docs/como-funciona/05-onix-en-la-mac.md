@@ -1,11 +1,13 @@
+*[English](../how-it-works/05-onix-en-la-mac.md)*
+
 # Ónix en la Mac
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». La regla de «segunda» y «relevo» de este capítulo es hoy la regla por omisión de `nucleo/compus.py`, que deja tener más de dos compus: ver «Cómo encaja todo».
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». La regla de «segunda» y «relevo» de este capítulo es hoy la regla por omisión de `nucleo/compus.py`, que deja tener más de dos compus: ver «Cómo encaja todo».*
 
 La Mac corre el mismo `app.py` con el mismo `nucleo/`; no hay una versión aparte. Lo que en Windows hacen las APIs del sistema, en la Mac lo hace `nucleo/mac.py` (577 líneas) con lo que ya trae macOS: `osascript`, `open`, `pmset`, `pbcopy`/`pbpaste`, `screencapture`, `afplay`, `say`, `ioreg`, `defaults` e `ifconfig`, más AppKit por PyObjC para la ventana. Cada función regresa algo útil, o None/False si macOS no dejó, y lo apunta en el log (`osa()` corre `osascript -e` con 10 s de tope y regresa None si el código de salida no es 0).
 
-|: 138 337
 | Función de mac.py | Qué hace y con qué |
+| --- | --- |
 | `nivel`, `fijar`, `cambiar`, `silenciar` | El volumen con `get volume settings` / `set volume output volume`. Si la salida no tiene volumen en macOS (bocinas del monitor por HDMI), mueve el `sound volume` de Spotify o Música: así la perilla del Pin sigue sirviendo |
 | `medios`, `que_suena`, `sonando_ahora` | Play/pausa, siguiente y anterior por AppleScript a Spotify o Música (la que esté abierta). `sonando_ahora` lee estado, título, artista y, en Spotify, `artwork url` (solo si es `https://`): la tarjeta de música del Pin sale en la Mac sin conectar la cuenta |
 | `apps_instaladas`, `buscar_app`, `abrir_app`, `cerrar_app` | Recorre `/Applications`, `/System/Applications`, sus `Utilities` y `~/Applications` (caché de 5 min), con nombres en español para las de Apple; busca exacto, palabra completa, prefijo o un error de dedo (`difflib` ≥ 0.82). Cerrar es `quit` por AppleScript y nunca cierra Finder ni a Ónix |
@@ -21,8 +23,8 @@ La Mac corre el mismo `app.py` con el mismo `nucleo/`; no hay una versión apart
 
 `usar_compu` (`nucleo/computadora.py`) es el computer use de Claude: el modelo `claude-sonnet-5-5` con la herramienta `computer_toolset_20260801` pide una acción (una captura, un clic, escribir, una tecla, scroll, zoom), Ónix la hace con el mouse y el teclado de verdad y le regresa la foto nueva, hasta terminar. En Windows ya funcionaba; desde el 27 de noviembre la Mac hace lo mismo. Es lo que hace la demo de KiCad.
 
-|: 30 70
 | Pieza | En la Mac |
+| --- | --- |
 | Teclas y atajos | `control_pc.teclas_mac()` con CoreGraphics (`CGEventCreateKeyboardEvent` y las banderas de los modificadores), igual que el mouse. «cmd» es Command y «ctrl» es Control, sin traducir de Windows. Solo los signos de puntuación van por System Events, que sabe dónde quedan en tu teclado (`_mac_puntuacion`). Antes todo iba por `osascript`: unos 200 ms por tecla y, sin el permiso de Automatización, fallaba sin avisar |
 | Mouse | Clic con modificadores (shift+clic, cmd+clic), clic medio, el botón abajo y arriba para arrastrar (`boton_mac`) y scroll de lado (`rueda_lado_mac`) |
 | La foto | `pantalla._captura_mac()` toma la pantalla de la ventana que tienes al frente (`mac.ventana_de_trabajo()` y `pantalla.monitor_de_caja()`) en JPEG reducido (`control_pc._foto_mac`, con `screencapture -t jpg`); si no hay ventana, la principal. El zoom usa esa misma pantalla a resolución completa. Las coordenadas que pide Claude son pixeles de la foto y se pasan a puntos de la pantalla real, también con Retina |
@@ -52,8 +54,8 @@ Un script de bash (doble clic o `bash INSTALAR_MAC.command`) con `set -e`. Se pu
 
 launchd es el sistema de macOS que arranca y vigila procesos. Un LaunchAgent corre dentro de tu sesión (con acceso a la pantalla, al micrófono y a tu usuario), a diferencia de un LaunchDaemon, que corre como root y sin pantalla. Ónix necesita la isla, así que tiene que ser Agent. En la Mac, launchd hace lo que en Windows hacen Onix.exe y `vigilante.py` juntos (`vigilante.lanzar()` no hace nada fuera de Windows).
 
-|: 125 122 228
 | Llave del plist | Valor | Por qué |
+| --- | --- | --- |
 | `ProgramArguments` | `.venv/bin/python app.py --inicio` | El Python del entorno, sin abrir el menú (como el arranque con Windows) |
 | `WorkingDirectory` | La carpeta de Ónix | `rutas.DATOS` es esa carpeta: ahí viven config.json y onix.log |
 | `RunAtLoad` | true | Arranca al iniciar sesión y al cargarlo con bootstrap |
@@ -69,8 +71,8 @@ Logs: `onix.log` en la carpeta de Ónix (lo mismo que en Windows) y `~/.onix/oni
 
 ## Qué corre y qué no en macOS
 
-|: 103 140 232
 | Pieza | Windows | Mac |
+| --- | --- | --- |
 | Una sola Ónix | Un mutex con nombre | `flock(LOCK_EX \| LOCK_NB)` sobre `~/.onix/onix.lock`; se suelta solo si el proceso muere |
 | La isla | `WindowStaysOnTopHint` + `_mantener_arriba` cada 1.5 s | Nivel `NSStatusWindowLevel`, en todos los escritorios y encima de apps en pantalla completa (`CanJoinAllSpaces \| FullScreenAuxiliary`), `setHidesOnDeactivate_(False)` (una ventana Tool de Qt se escondía al cambiar de app), ventana no opaca y sin sombra, búfer con canal alfa y política `Accessory`: sin ícono en el Dock |
 | El canal con la página | `qwebchannel.js` inyectado | Igual: con PySide6 nuevo el de Qt no cargaba y la isla no abría |
@@ -114,8 +116,8 @@ Del lado de la nube, `_pc_por_tailscale()` descarta cualquier `ts_ip` que no sea
 
 ## Cómo se reparten la PC y la Mac sin pelearse
 
-|: 112 126 237
 | Recurso | Quién | Por qué así |
+| --- | --- | --- |
 | Latir como «pc» | Una a la vez | El relevo de arriba |
 | Túnel WireGuard del Pin | Solo la PC | `_bucle_nube_pc` y dar de alta llaves en la nube no corren si `self.segunda` |
 | Puente del Pin (:8766) | Las dos, con el mismo token | El Pin le habla a la que le conteste; si tu PC no contesta, la busca en el Wi-Fi y encuentra a la Mac |
@@ -128,9 +130,16 @@ Del lado de la nube, `_pc_por_tailscale()` descarta cualquier `ts_ip` que no sea
 
 Cuando la Mac atiende, procesa ella las grabaciones del Pin y las que subes desde la app (Whisper, notas con Haiku, Word). La carpeta queda en `~/Desktop/Ónix/Clases y juntas/<nombre>` de la Mac, pero la app lee Grabaciones de la nube. Así llega:
 
-[[pasos De la carpeta en la Mac a Grabaciones en la app | Grabadora: en la Mac, notas y Word | subir_http: tar.gz en memoria, con Bearer y 900 s de tope | servidor.py: `/api/grabaciones/subir`, hasta 600 MB | pin.py: `/cel/grabaciones/subir` en la misma máquina | recibir_http: revisa y extrae sin salirse de su carpeta | Lista: `biblioteca.sincronizar()`]]
+**De la carpeta en la Mac a Grabaciones en la app**
 
-^ Todo por HTTP: la Mac no usa SSH. El servidor reenvía al puente de la Ónix de la nube, que es quien escribe en disco.
+1. Grabadora: en la Mac, notas y Word
+2. subir_http: tar.gz en memoria, con Bearer y 900 s de tope
+3. servidor.py: `/api/grabaciones/subir`, hasta 600 MB
+4. pin.py: `/cel/grabaciones/subir` en la misma máquina
+5. recibir_http: revisa y extrae sin salirse de su carpeta
+6. Lista: `biblioteca.sincronizar()`
+
+*Todo por HTTP: la Mac no usa SSH. El servidor reenvía al puente de la Ónix de la nube, que es quien escribe en disco.*
 
 1. `Grabadora._procesar_adentro` termina y decide: `if sys.platform == "win32" and EV.nube_por_ssh()` → `sincronizar()`; si no, `subir_http(destino)`. El `win32` es necesario: `nube_por_ssh()` dice que sí cuando la nube usa el puerto 8780 (la del dueño), y la Mac habla con esa misma nube. Si la grabación vino de la app (trae `trabajo`), se sube en el mismo hilo en la etapa «guardando» (96 %), así la barra de la app solo dice «listo» cuando ya está en la nube. Si vino del Pin, se sube en un hilo aparte después de mandarte el Word a la app.
 

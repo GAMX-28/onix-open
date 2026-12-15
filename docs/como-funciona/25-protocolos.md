@@ -1,6 +1,8 @@
+*[English](../how-it-works/25-protocolos.md)*
+
 # Protocolos, puertos y puentes
 
-^ Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Se quitaron los renglones que hablaban de Telegram.
+*Texto de la versión 4.16 (25 de octubre de 2026), revisado el 20 de noviembre contra la 5.20: sin Telegram, con los conteos al día y con cada nombre de archivo y de función comprobado en el código. Lo que cambió después, hasta la 5.77, está en «De la 4.16 a la 5.24» y «De la 5.25 a la 5.77». Se quitaron los renglones que hablaban de Telegram.*
 
 Esta parte es el mapa de cómo se conecta todo en Ónix. Las secciones de la PC, la nube, la app y el Pin explican cada pieza por dentro; aquí está cada enlace entre piezas, con su protocolo, su puerto, su llave, qué viaja, cuánto espera y qué pasa si falla. Todo sale del código: si un número está aquí, está en el archivo que se cita.
 
@@ -16,8 +18,8 @@ Tres reglas explican casi todo el mapa:
 
 Una fila por enlace. El número de la izquierda es el mismo en la parte 2. «La nube» es el servidor de Oracle; en él corren `nube/servidor.py` (8780), el puente de la Ónix de respaldo (8766), la biblioteca de grabaciones (8768), el Walkie (8770) y el portal (8700).
 
-|: 20 98 121 82 154
 | # | De → A | Transporte / protocolo | Puerto | Autenticación |
+| --- | --- | --- | --- | --- |
 | 1 | Pin → PC (buscarla) | UDP broadcast, «ONIX?» | 8769 (el Pin sale de 48769) | Ninguna: solo revela el puerto y el nombre. La PC contesta solo a IPs privadas que no son de Tailscale (`_de_la_red`) |
 | 2 | Pin → PC (todo lo demás) | HTTP/1.1 sin TLS, en tu Wi-Fi | TCP 8766 | `X-Onix-Token` (token de la casa). Audio e imágenes con `?t=` en la URL. 5 tokens malos en 10 min: 30 min fuera (429) |
 | 3 | Pin → nube | WireGuard (X25519) y adentro HTTP a 10.77.0.1 | UDP 51820; adentro TCP 8766 | La llave privada del Pin (WireGuard) y la llave del túnel de ESE Pin, válida solo desde su IP 10.77.0.X. Solo `/pin/*` |
@@ -52,8 +54,8 @@ Una fila por enlace. El número de la izquierda es el mismo en la parte 2. «La 
 
 ## La tabla maestra, parte 2: qué viaja, cuánto espera y qué pasa si falla
 
-|: 20 157 136 162
 | # | Qué viaja (formato) | Tiempo de espera / reintento | Plan B si falla |
+| --- | --- | --- | --- |
 | 1 | «ONIX?» y de regreso `{"onix":1,"puerto":8766,"nombre"}` | 2 intentos de 1.5 s (`descubrir_udp`) | La puerta de enlace con `/pin/hola` (800 ms) y luego toda la red /24 de 8 en 8, 300 ms por tanda (`descubrir_barrido`) |
 | 2 | Voz: PCM 16 bit, 16 kHz, mono, crudo. `/pin/estado`: JSON. Respuestas: MP3 y JPEG. Grabación larga: trozos de 10 s | Voz 30 s; `/pin/estado?v=N` espera hasta 20 s (el Pin corta a 25 s); evento 3 a 6 s | Antes de esperar, `pc_responde()` prueba el puerto en 800 ms. Si no, busca la PC (cada 20 s). 3 fallos: al túnel. 401 o 429: espera 20 s, 40 s... hasta 15 min |
 | 3 | Lo mismo que en 2, cifrado. Solo lo que va a 10.77.0.1 entra al túnel; lo demás sigue por tu Wi-Fi | Saludo hasta 8 s (`tunel_subir(8000)`); keepalive cada 25 s | Cada 60 s revisa si tu PC volvió; cada 5 min la busca por UDP. Sin túnel arriba, `base()` queda vacía y no sale nada |
@@ -91,8 +93,8 @@ Los tres servidores son `ThreadingHTTPServer` de la librería estándar de Pytho
 
 **El portal (**`nube/portal.py`**, puerto 8700, escucha en 127.0.0.1)** Es lo único que está en internet con nombre propio: Cloudflare Tunnel le manda onixpin.com a `http://127.0.0.1:8700` (`clientes.py`, `escribir_tunel()`). Por Tailscale se llega con `tailscale serve` en el 9143.
 
-|: 108 155 109 103
 | Método y ruta | Qué hace | Quién puede | Respuesta |
+| --- | --- | --- | --- |
 | `GET /` | Sin sesión, sin query y sin «OnixApp» en el User-Agent: la página de onixpin.com. Con sesión: 303 a su Ónix. La app de iPhone o un `?para=`: la pantalla de entrar | Cualquiera | 200 HTML o 303 |
 | `GET /inicio`, `GET /web` | La página aunque tengas sesión abierta | Cualquiera | 200 HTML |
 | `GET /web/<archivo>` | Fuentes e imágenes de `nube/web/`. El nombre debe cumplir `[a-z0-9][a-z0-9._-]{0,80}`, sin `..`, y la extensión estar en `WEB_TIPOS` (.html .ttf .woff2 .svg .png .webp .jpg .ico .webmanifest) | Cualquiera | 200, o 404 «no». Caché de 7 días (`max-age=604800`) salvo el HTML (`no-cache`) |
@@ -108,8 +110,8 @@ Encabezados de la página pública: `Content-Security-Policy: default-src 'self'
 
 **Tu nube (**`nube/servidor.py`**, puerto 8780)**
 
-|: 180 150 145
 | Rutas | Quién puede | Para qué |
+| --- | --- | --- |
 | `GET /salud`, `GET/POST /entrar`, `/descargar/*`, `/sw.js`, íconos y manifiesto | Cualquiera que llegue al puerto | Entrar, el instalador y la actualización (solo código), el service worker |
 | `GET /`, `/app/*`, `/api/datos`, las de la biblioteca | Galleta `onix_panel`. Los POST además piden `X-Onix: 1` y Origin igual al Host (`_misma_pagina`) | La app y el panel |
 | `/api/latido`, `/api/eventos`, `/api/compartido`, `/api/pc`, `/api/tunel/*`, `/api/foto_pc`, `/api/pendientes_pc`, `/api/grabaciones/subir`, `/api/push`, `/api/pin/wg`, `/api/walkie/*`, `/api/mcp` | `Authorization: Bearer` con el token de la nube (`_token_ok`) | Las compus y la Ónix de la nube |
@@ -121,8 +123,8 @@ En la nube del dueño este servidor escucha en todas las interfaces (`ONIX_HOST`
 
 **El puente (**`nucleo/pin.py`**, TCP 8766 y UDP 8769)**
 
-|: 149 166 160
 | Rutas | Quién puede | Notas |
+| --- | --- | --- |
 | `GET /pin/hola` | Cualquiera en la red | Solo contesta `{"onix":1}`: sirve para que el Pin encuentre a tu PC |
 | `POST /pin/vincular` | Un Pin nuevo con el código de 6 números de la app | Antes de tener token; 5 intentos por código, 15 min |
 | `/pin/*` (estado, voz, evento, grabación, audio, imagen, firmware, walkie, app) | `X-Onix-Token` desde tu Wi-Fi, o la llave del túnel de ESE Pin desde SU IP 10.77.0.X | Audio, imágenes y walkie aceptan el token en `?t=` porque el reproductor del Pin no manda encabezados |
@@ -141,8 +143,8 @@ La isla es una página local (`ui/index.html`) dentro de un `QWebEngineView` de 
 
 3. **Si el canal no llega.** La página intenta encontrar `qt.webChannelTransport` 50 veces cada 100 ms. En Windows y Mac, si PySide6 no carga su `qwebchannel.js`, Ónix inyecta el de `ui/` con un `QWebEngineScript` al crear el documento, y a los 6 s escribe en el log si la página ve el canal.
 
-|: 63 71 166 175
 | Mensaje | Sentido | Campos | Qué pasa |
+| --- | --- | --- | --- |
 | `tarjeta` | Python → página | `tipo_tj`: `lista` (`items`), `musica` (`titulo`, `texto`, `portada`), `dato` (`valor`, `etiqueta`), `clima` (`temp`, `maxi`, `mini`, `ciudad`, `descripcion`) | `tarjeta(m)` la dibuja debajo de la respuesta. Se borra sola cuando la isla pasa a escuchando, siguiendo, oyendo o pensando (otra orden) |
 | `medios` | página → Python | `que`: `anterior`, `pausa` o `siguiente` | Los botones de la tarjeta de música. En otro hilo: primero `spotify.control(que)` (la API) y, si no se pudo, las teclas de medios del sistema (`A.medios`) |
 | `color` | página → Python | `color`: `lila`, `orquidea`, `chicle` o `perla` | `Cerebro.cambiar_color` ignora cualquier otro valor, guarda `color_isla` en config.json y llama `aplicar_apariencia()` |
@@ -285,8 +287,8 @@ Google no deja entrar con su cuenta desde adentro del navegador de una app (`nub
 
 Sin valores: qué tipo de llave existe, quién la crea, dónde se guarda y cómo se cambia. Las rutas de configuración se nombran en general; ninguna llave se imprime en los logs.
 
-|: 100 95 158 122
 | Secreto | Quién lo genera | Dónde se guarda | Cómo se rota |
+| --- | --- | --- | --- |
 | Token de la casa (`X-Onix-Token`) | La PC al conectar el primer Pin (`secrets.token_urlsafe(24)`) | Config local de la PC; NVS del Pin (`onix_red`); el Atajo del iPhone | `nube\CAMBIAR_TOKEN.bat`: cambia PC y firmware a la vez; luego reconectar el Pin |
 | Llave privada WireGuard del Pin | El Pin, una vez (X25519, azar del hardware) | NVS del Pin (`onix_wg`); nunca sale. La nube solo tiene la pública | Quitar el Pin (`pin_wg.py quitar` o «no era mi Pin») y conectarlo otra vez |
 | Llave del túnel de cada Pin | La nube al darlo de alta | NVS del Pin; la nube guarda solo su SHA-256 | Igual: quitarlo y conectarlo de nuevo con un código |

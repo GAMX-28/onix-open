@@ -1,3 +1,5 @@
+*[English](../how-it-works/01-como-encaja.md)*
+
 # Cómo encaja todo
 
 Ónix no vive en una sola compu. Son cinco piezas que se hablan entre sí: tus compus (la PC con Windows, la Mac y las que agregues), la nube, la app del cel, el Ónix Pin y Claude. Este capítulo dice quién le habla a quién; los demás entran a cada pieza.
@@ -10,14 +12,12 @@
 
 El código de Python son unas 76,000 líneas: `app.py` (7,103), `nucleo/` (117 módulos, 52,730, más 1,074 de `nucleo/video/`) y `nube/` (33 archivos, 15,304). La app del cel son unas 15,600 líneas de JSX, JS y CSS en `app_cel/src/`, y el firmware del Pin 3,815 líneas en `src/main.cpp` más sus `include/`. Las cuentas son de `wc -l` sobre la versión 5.77 de Ónix (rama `main`) y la 0.9.10 del Pin, al 27 de noviembre de 2026.
 
-[[figura mapa]]
-
-^ Las flechas salen de quien abre la conexión. Nadie le abre conexión al Pin: él pregunta. Claude entra solo si el cerebro rápido no entendió la orden.
+*Las flechas salen de quien abre la conexión. Nadie le abre conexión al Pin: él pregunta. Claude entra solo si el cerebro rápido no entendió la orden.*
 
 ## Quién habla con quién
 
-|: 20 42 38
 | De → a | Cómo | Para qué |
+| --- | --- | --- |
 | Compu → nube | `POST /api/compu` cada 15 s, más `/api/latido` y `/api/eventos`, con el token de la nube (`nucleo/eventos.py`, `nucleo/compus.py`) | Decir que está prendida y qué puede hacer, y saber si le toca atender |
 | App → nube | https a `nube/servidor.py`, rutas `/app/*`, con una sesión por dispositivo (`nube/seguridad_app.py`) | Todo lo de la app |
 | Nube → la compu que atiende | Las rutas `/cel/*` del puente (`nucleo/pin.py`, puerto 8766). Si no le llega directo, por el túnel en el que la compu pregunta (`nucleo/tunel_pc.py`) | Lo que pides en la app y solo vive en la compu: pantalla, ajustes, firma |
@@ -39,8 +39,8 @@ Antes era «la PC y, si no late, la Mac». Ahora puedes tener las compus que qui
 4. Las demás laten como «segunda» y quedan de relevo, en ese orden.
 5. Con todas apagadas atiende `nube_onix.py`, y el Pin entra por WireGuard.
 
-|: 30 34 36
 | Situación | Quién atiende | La app y el Pin |
+| --- | --- | --- |
 | Varias compus prendidas | La primera en tu orden | Le llegan a esa; en App › Tus compus puedes ver las demás |
 | La primera se apaga | La siguiente prendida, cuando la primera lleva 45 s sin latir | Siguen igual, con la que tomó el lugar |
 | Todas apagadas | `nube_onix.py` | La app habla con la nube; el Pin, por el túnel |
@@ -52,8 +52,8 @@ Una compu nueva se agrega desde App › Tus compus › Agregar compu, que da un 
 
 Este documento se escribió con la versión 4.16 (25 de octubre de 2026) y se revisó el 20 de noviembre contra el código de la 5.20 de Ónix y la 0.9.0 del Pin. El 21 de noviembre se le agregó lo de la 5.21 a la 5.24, que está en «De la 4.16 a la 5.24». El 27 de noviembre, lo de la 5.25 a la 5.77 y del Pin 0.9.1 a la 0.9.10, que está en «De la 5.25 a la 5.77»; ese día también se pusieron al día los conteos y los capítulos que esos cambios tocan. No todos los capítulos se revisaron igual, y conviene saberlo antes de confiar en un número.
 
-|: 34 66
 | Capítulos | Cómo se revisaron |
+| --- | --- |
 | Cómo encaja todo, De la 4.16 a la 5.24, El celular, Claude Code y MCP | Escritos de nuevo con el código de la 5.20, y lo de la 5.21 a la 5.24 con el de la 5.24 |
 | De la 5.25 a la 5.77, y lo de usar la compu en «Ónix en la Mac» y «Jarvis» | Escritos el 27 de noviembre con el código de la 5.77 y los mensajes de cada versión |
 | El puente del Pin, El firmware del Pin, Las carátulas propias del Pin, El hardware | Revisados renglón por renglón contra el firmware 0.9.0, `nucleo/pin.py`, `nucleo/pin_pantallas.py` y los CONEXIONES del repo. El 27 de noviembre se les agregó lo del firmware 0.9.1 a la 0.9.10 (modo conectar, redes, QR) y las carátulas nuevas de la rama `pin-joya` |
